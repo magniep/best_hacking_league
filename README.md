@@ -69,10 +69,10 @@ Ramka pokazuje najbliższe zadanie tej osoby, liczone ze zdarzeń:
 
 Przyciski:
 
-- **Potrzebuję leku** (bordowy) – Proszę, aby ktoś przywiózł mi go do domu
-- **Mam lek** ♥ – Oddam nadmiar komuś, kto go potrzebuje
+- **Potrzebuję leku** (bordowy) – Potrzebuję, aby ktoś przywiózł mi LEK do domu
+- **Mam lek** ♥ – Mam lek do oddania
 - **Edytuj rutyny** ♥ – Trasy, którymi i tak jeżdżę i mogę coś przewieźć
-- **Dyżur w punkcie** ♥ – Wydaję i przyjmuję paczki w wybranych godzinach
+- **Dyżur w punkcie** ♥ – Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz
 
 ### Formularze
 

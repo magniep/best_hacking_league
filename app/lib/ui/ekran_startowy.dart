@@ -39,13 +39,13 @@ class EkranStartowy extends StatelessWidget {
                   const Expanded(child: MojeZadanie()),
                   _przycisk(BigChoiceButton(
                     title: 'Potrzebuję leku',
-                    subtitle: 'Proszę, aby ktoś przywiózł mi go do domu',
+                    subtitle: 'Potrzebuję, aby ktoś przywiózł mi LEK do domu',
                     color: AppColors.bordowy,
                     onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                   )),
                   _przycisk(BigChoiceButton(
                     title: 'Mam lek',
-                    subtitle: 'Oddam nadmiar komuś, kto go potrzebuje',
+                    subtitle: 'Mam lek do oddania',
                     heart: true,
                     onPressed: () => _otworz(context, const PosiadamFormularz()),
                   )),
@@ -57,7 +57,7 @@ class EkranStartowy extends StatelessWidget {
                   )),
                   _przycisk(BigChoiceButton(
                     title: 'Dyżur w punkcie',
-                    subtitle: 'Wydaję i przyjmuję paczki w wybranych godzinach',
+                    subtitle: 'Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz',
                     heart: true,
                     onPressed: () => _otworz(context, const PomocWPunkcieFormularz()),
                   )),
