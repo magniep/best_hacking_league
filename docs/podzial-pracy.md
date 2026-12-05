@@ -1,0 +1,133 @@
+# Podział pracy na 4 osoby
+
+Podział według warstw z [`technologie.md`](technologie.md). Każda osoba ma swój
+folder w kodzie, a styk z innymi to kilka interfejsów ustalonych z góry. Do czasu
+integracji każdy pracuje na atrapach, więc nikt nie czeka na nikogo.
+
+## Wspólna część: gotowa w `app/`
+
+Bez niej praca równoległa rozjechałaby się przy łączeniu. Jest już napisana,
+**ale nie była kompilowana** (powstała na komputerze bez Fluttera). Pierwsza
+osoba z Flutterem robi kroki z [`app/README.md`](../app/README.md)
+(`flutter create .`, `flutter analyze`, `flutter test`) i poprawia ewentualne
+błędy, zanim reszta zacznie na niej budować.
+
+1. **Szkielet projektu Flutter** z folderami `lib/komunikacja`, `lib/dane`,
+   `lib/logika`, `lib/ui`, `lib/mapa`. Stan: `provider`.
+2. **Model zdarzenia** ([`lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart)):
+   12 typów z dokładnymi polami treści (tabela w
+   [`technologie.md`](technologie.md#typy-zdarzeń)). To najważniejszy kontrakt.
+3. **Interfejsy między warstwami** z atrapami, żeby nikt nie czekał:
+
+   | Interfejs        | Plik                              | Kto dostarcza → kto używa | Atrapa |
+   |------------------|-----------------------------------|---------------------------|--------|
+   | `MagazynZdarzen` | `lib/dane/magazyn_zdarzen.dart`   | osoba 2 → wszyscy         | `MagazynWPamieci` |
+   | `Transport`      | `lib/komunikacja/transport.dart`  | osoba 1 → osoba 2         | (`FakeTransport` pisze osoba 1) |
+   | `Planer`         | `lib/logika/planer.dart`          | osoba 4 → osoba 2         | `PlanerBezPrzesiadek` |
+   | `PunktPrzekazania`, `Rutyna`, `Dyzur` | `lib/dane/model.dart` | wspólne | – |
+
+4. **Wspólne dane demo** ([`lib/dane/dane_demo.dart`](../app/lib/dane/dane_demo.dart)):
+   10 punktów (te same co w `map/data/przyklad.geojson`), 7 rutyn i dyżury.
+   Stałe ID, wszystkie rutyny codziennie (demo jest w niedzielę). Scenariusz:
+   insulina sztafetą Tomek → Anna → Marek, a Bartek jeździ tą samą trasą co Anna
+   15 min później (konflikt „dwie osoby biorą”).
+
+---
+
+## Osoba 1: Komunikacja i serwery
+
+Foldery: `lib/komunikacja`, `server/`.
+
+- **Protokół wymiany:** skrót bazy → listy ID → brakujące zdarzenia,
+  zamknięcia (DOSTARCZONE, ANULOWANE) najpierw.
+- **`LanTransport`:** wykrywanie laptopów w sieci lokalnej (UDP) i wymiana (TCP),
+  plus przycisk **„laptopy są blisko”**, który udaje spotkanie.
+- **`FakeTransport`:** dwa magazyny w jednym procesie, żeby reszta mogła
+  testować bez sieci.
+- **Serwer w Dart:** czysty magazyn zdarzeń, ta sama wymiana, synchronizacja
+  serwer–serwer, przycisk „internet wrócił”.
+- **Na atrapie:** prosty magazyn w pamięci zamiast SQLite od osoby 2.
+- **Gotowe, gdy:** dwa laptopy po kliknięciu „są blisko” mają identyczne bazy,
+  a po wyłączeniu jednego serwera drugi dalej działa.
+- **Ryzyko na 1. godzinę:** zapora Windows i hotspot (czy UDP przechodzi).
+
+## Osoba 2: Dane i reguły
+
+Foldery: `lib/dane`, `lib/logika`. Serce aplikacji.
+
+- **SQLite:** tabela zdarzeń (`drift` albo `sqflite_common_ffi`), usuwanie
+  przeterminowanych zdarzeń.
+- **Stan liczony ze zdarzeń:**
+  - status zgłoszenia: Otwarte → Przyjęte → W punkcie X → Kurier wziął → Gotowe,
+  - etapy osi czasu z godziną („stan na 14:05”),
+  - **otwarty / zamknięty punkt** z grafiku dyżurów i zgłoszeń „nikogo nie ma”.
+- **Reguły bez serwera:** kolejka chętnych z oknem czasowym, reguła zwycięzcy
+  (wcześniejszy odbiór, potem mniejsze ID), wygasanie BIORĘ, wybór dawcy po 30 min.
+- **Kogo powiadomić:** tylko osobę wskazaną na najbliższy odcinek.
+- **Na atrapie:** `Planer`, który zwraca prostą trasę bez przesiadek.
+- **Gotowe, gdy:** testy jednostkowe pokazują, że dwa urządzenia z tymi samymi
+  zdarzeniami liczą ten sam stan, a konflikt dwóch BIORĘ rozstrzyga się tak samo
+  na obu.
+
+## Osoba 3: Ekrany
+
+Folder: `lib/ui`.
+
+- **Zgłoszenie w 3 krokach:** duże przyciski kategorii, nazwa, **dom
+  zamawiającego zaznaczony na mapie** (tu wpinamy mapę osoby 4 w trybie
+  `zaznaczDom`), ważność 48 h.
+- **Oferta dawcy:** ilość, punkt „zaniosę tutaj” (mapa osoby 4 w trybie
+  `wybierzPunkt` albo lista najbliższych), do kiedy; przycisk „nie dam rady”.
+- **Oś czasu zamawiającego:** etapy z godzinami, szacowany czas dostawy.
+- **Ekran kuriera:** „Twój odcinek: weź K7-B2 z punktu X”, przyciski **Biorę**,
+  **Zostawiłem w punkcie Y**, **Nikogo nie ma**, oraz „nie jedź” dla przegranego
+  konfliktu.
+- **Moja rutyna i mój dyżur:** formularze zapisu.
+- **Pasek synchronizacji:** „Synchronizuj teraz”, „laptopy są blisko”, liczba
+  zdarzeń, czas ostatniej synchronizacji.
+- **Wygląd pod kryterium jury:** wysoki kontrast, duże elementy, minimum kliknięć.
+- **Na atrapie:** stan z ręcznie wpisanych zdarzeń.
+- **Gotowe, gdy:** cały przepływ da się przeklikać na atrapie, od zgłoszenia do
+  „Gotowe do odbioru”.
+
+## Osoba 4: Mapa i trasy
+
+Foldery: `lib/mapa`, `lib/logika/planer`. Wszystko, co geograficzne.
+
+- **Widget `MapaPunktow`:** zielone i szare punkty, **zaznaczanie domu**
+  zamawiającego (krok 3 zgłoszenia), panel **„Zaniosę tutaj”** dla dawcy, lista
+  najbliższych punktów, ręczne „Jestem tutaj”. Szczegóły:
+  [`map/README.md`](../map/README.md).
+- **Podkład offline:** PMTiles, a jako plan B własny podkład z OSM.
+- **Planer CSA:** najwcześniejsze dotarcie z przesiadkami w punktach, tylko gdy
+  punkt jest otwarty, z preferencją mniejszej liczby przesiadek. Czysta funkcja
+  bez interfejsu, łatwa do testowania.
+- **Prawdziwa lista punktów** w Warszawie.
+- **Gotowe, gdy:** mapa działa bez internetu, a CSA dla danych demo znajduje
+  trasę z przesiadką.
+
+---
+
+## Harmonogram
+
+| Kiedy                | Co |
+|----------------------|----|
+| Na start             | Pierwsza osoba z Flutterem uruchamia szkielet z `app/` i poprawia błędy kompilacji |
+| Do ok. 6:00          | Każdy kończy swoją część na atrapach. Częste commity, każdy na swojej gałęzi |
+| 6:00–9:00            | **Integracja:** podmiana atrap na prawdziwe części, łączenie gałęzi do `main` |
+| 9:00–11:00           | **Próba scenariusza demo** na 2–3 laptopach, poprawki, **nagranie demo jako plan B** |
+| Do 11:45 (niedziela) | Prezentacja **wysłana mailem** (wymóg regulaminu), dokumentacja w `docs/` |
+
+**Prezentację i dokumentację** bierze osoba, która pierwsza skończy swoją część,
+najpewniej osoba 4, bo jej część najmniej zależy od innych. Każdy dopisuje 2–3
+zdania o swojej części do `docs/`.
+
+## Scenariusz demo, czyli cel integracji
+
+1. Laptop A: zgłoszenie „Insulina” z dostawą do domu na Żoliborzu (dom
+   zaznaczony na mapie).
+2. „Laptopy są blisko”: laptop B dostaje zgłoszenie i powiadomienie „to jest na
+   Twojej trasie”.
+3. Laptopy B i C klikają „Biorę” → konflikt → C widzi „nie jedź”.
+4. B: „Zostawiłem w punkcie” → oś czasu na laptopie A się aktualizuje.
+5. „Internet wrócił” → 2 serwery, jeden wyłączony na żywo, a wszystko dalej działa.

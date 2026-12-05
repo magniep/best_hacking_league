@@ -1,0 +1,16 @@
+{
+  "type": "FeatureCollection",
+  "_opis": "Dane przykładowe. Nazwy punktów są ogólne, położenia orientacyjne. Do podmiany na prawdziwą listę punktów przekazania.",
+  "features": [
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.066,52.131]},"properties":{"kind":"point","id":"P01","name":"Apteka – Kabaty","category":"apteka","address":"Ursynów, okolice stacji metra Kabaty","open":true,"openUntil":"20:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.015,52.195]},"properties":{"kind":"point","id":"P02","name":"Parafia – Wierzbno","category":"parafia","address":"Mokotów, okolice stacji metra Wierzbno","open":true,"openUntil":"18:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.0145,52.2195]},"properties":{"kind":"point","id":"P03","name":"Dom kultury – Plac Zbawiciela","category":"dom_kultury","address":"Śródmieście, okolice placu Zbawiciela","open":true,"openUntil":"21:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[20.985,52.269]},"properties":{"kind":"point","id":"P04","name":"Biblioteka – Plac Wilsona","category":"biblioteka","address":"Żoliborz, okolice placu Wilsona","open":true,"openUntil":"19:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.035,52.2545]},"properties":{"kind":"point","id":"P05","name":"Spółdzielnia – Dworzec Wileński","category":"inne","address":"Praga-Północ, okolice Dworca Wileńskiego","open":true,"openUntil":"17:30"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.06,52.235]},"properties":{"kind":"point","id":"P06","name":"Sklep – Saska Kępa","category":"sklep","address":"Praga-Południe, Saska Kępa","open":true,"openUntil":"22:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[20.985,52.2195]},"properties":{"kind":"point","id":"P07","name":"Dom kultury – Plac Narutowicza","category":"dom_kultury","address":"Ochota, okolice placu Narutowicza","open":true,"openUntil":"20:00"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[20.984,52.23]},"properties":{"kind":"point","id":"P08","name":"Harcówka – Rondo Daszyńskiego","category":"inne","address":"Wola, okolice ronda Daszyńskiego","open":true,"openUntil":"18:30"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[20.972,52.272]},"properties":{"kind":"point","id":"P09","name":"Parafia – Marymont","category":"parafia","address":"Bielany, okolice stacji metra Marymont","open":false,"openUntil":null}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.1,52.241]},"properties":{"kind":"point","id":"P10","name":"Apteka – Grochów","category":"apteka","address":"Praga-Południe, Grochów","open":false,"openUntil":null}}
+  ]
+}

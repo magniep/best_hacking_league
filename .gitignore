@@ -6,3 +6,7 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Pliki mapy offline (30-60 MB) - generowane lokalnie, nie do repo
+*.pmtiles
+*.mbtiles
