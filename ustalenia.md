@@ -2,7 +2,7 @@
 
 Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet. Ludzie przewożą rzeczy przy okazji swoich codziennych tras (rutyn). Wszystko działa peer to peer przez Bluetooth, bez serwera. Opis funkcji: `pomysl.txt`.
 
-Założenia: system działa bez służb, bo te mają za dużo pracy, więc ludzie pomagają sobie sami. Wolontariuszy jest dużo i są uczciwi.
+Założenia: system działa bez służb, bo te mają za dużo pracy, więc ludzie pomagają sobie sami. Wolontariuszy jest dużo i są uczciwi. Rutyn jest dużo (na tym system stoi), a ludzie się przemieszczają, więc zgłoszenia wychodzą z mieszkań.
 
 ## Komunikacja: plotka zamiast sieci
 - Bluetooth sięga ok. 10–50 m, więc ciągłej sieci przez miasto nie będzie. Dane jadą w telefonach ludzi (store-carry-forward: przechowaj, przewieź, przekaż dalej).
@@ -18,13 +18,14 @@ Założenia: system działa bez służb, bo te mają za dużo pracy, więc ludzi
 - Rutyny traktujemy jak rozkład jazdy: każda rutyna to kurs między **punktami przekazania** o danej godzinie.
 - Algorytm: CSA (Connection Scan Algorithm), czyli najwcześniejsze dotarcie z przesiadkami. Wybieramy trasy z najmniejszą liczbą przesiadek.
 - Paczkę można zostawić i odebrać w punkcie tylko wtedy, gdy trwa w nim czyjś dyżur.
+- Ostatni odcinek: z punktu najbliżej odbiorcy do jego domu. Dostarcza kurier, którego rutyna przechodzi obok.
 - Pełna trasa służy tylko do szacunku czasu dostawy. Wiążący jest tylko najbliższy odcinek, a w każdym punkcie następny liczymy od nowa na świeższych danych.
 - "Chcę od kogokolwiek" = najpierw znaleźć dawcę, potem zwykłe zlecenie A→B, gdzie A to punkt, do którego dawca sam doniósł rzecz.
 
 ## Zgłoszenie (3 kroki)
 1. Kategoria z dużych przycisków: leki, woda, jedzenie, dziecko, inne.
-2. Nazwa: krótki tekst, np. "Insulina X, 1 wkład".
-3. Cel: punkt odbioru z mapy albo z listy najbliższych.
+2. Nazwa i dawka, np. "Letrox 75, 1 opakowanie".
+3. Adres domu (dostawa zawsze do domu: odbiorcy to ludzie chorzy albo bardzo przestraszeni, którzy nie mogą wyjść).
 Czas ważności: domyślnie 48 h, można zmienić.
 
 ## Punkty przekazania
@@ -42,7 +43,7 @@ Czas ważności: domyślnie 48 h, można zmienić.
 
 ## "Chcę od kogokolwiek": wybór dawcy
 1. Zgłoszenie "potrzebuję X" dostaje własne ID.
-2. Dawcy wysyłają tylko ofertę: ilość, punkt, do którego sami doniosą rzecz, i termin, np. "2 paczki ryżu, punkt Parafia św. X, do dziś 18:00". Oferta nie szuka kuriera.
+2. Dawcy wysyłają tylko ofertę: nazwa (przy lekach z dawką), ilość, punkt, do którego sami doniosą rzecz, i termin, np. "Letrox 75, 2 opakowania, punkt Parafia św. X, do dziś 18:00". Oferta nie szuka kuriera.
 3. Każdy telefon sam liczy tę samą regułę, bez głosowania: po 30 min wygrywa dawca, którego punkt daje najszybszą trasę do celu, i który ma wolną ilość. Dawca przyjmuje najwyżej tyle zgłoszeń, ile ma sztuk. Zamawiający może wysłać "wybrany: X", co ma pierwszeństwo, ale nie cofa tego, co już fizycznie się stało.
 4. Wybrany dawca sam zanosi rzecz do swojego punktu i klika "Zostawiłem w punkcie X". Od tej chwili to zwykły przewóz paczki z punktu do punktu.
 5. Plan awaryjny:
@@ -52,7 +53,7 @@ Czas ważności: domyślnie 48 h, można zmienić.
 6. Dalej działają punkty z dyżurami, więc tam zakładamy, że nic się nie sypie.
 
 ## Statusy dla zamawiającego
-- Oś czasu z etapami: Przyjęte przez dawcę → Zostawione w punkcie X → Kurier wziął → W punkcie Y → Gotowe do odbioru.
+- Oś czasu z etapami: Przyjęte przez dawcę → Zostawione w punkcie X → Kurier wziął → W punkcie Y → Dostarczone do domu.
 - Każdy etap pokazuje godzinę, kiedy się wydarzył ("stan na 14:05"), bo informacja dochodzi z opóźnieniem.
 - Szacowany czas dostawy z planu trasy.
 - Powiadomienie na telefonie zamawiającego, gdy dojdzie nowy etap.
@@ -73,7 +74,8 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - **Szafka:** lista rzeczy, które ktoś jest gotów oddać. "Chcę od kogokolwiek" trafia tylko do osób w pobliżu, które mają tę rzecz w szafce.
 
 ## Technologia
-- Flutter: ten sam kod na laptopie (demo) i później na Androidzie.
+- Technologia jeszcze otwarta (Flutter albo Python), da się dostosować później. Test Anny: Python + Bluetooth (RFCOMM) między dwoma ThinkPadami. Mapa w `osm_demo` też jest w Pythonie.
+- Flutter (jeśli wybrany): ten sam kod na laptopie (demo) i później na Androidzie.
 - Komunikacja schowana za jedną warstwą (propozycja):
   - na laptopach: sieć lokalna bez internetu (np. hotspot) + przycisk "laptopy są blisko", który udaje spotkanie przez Bluetooth,
   - na telefonach: Google Nearby Connections (działa offline: Bluetooth i Wi-Fi Direct).
@@ -104,8 +106,8 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - **Instalacja w kryzysie.** Sklep z aplikacjami nie działa. Rozwiązania: aplikacja rozsyła się sama z telefonu na telefon i jest przydatna na co dzień.
 - **Bateria:** skanowanie co kilkadziesiąt sekund, powerbanki w punktach przekazania.
 - **Mapa:** mapa offline (OpenStreetMap) wgrana wcześniej, ok. 30–60 MB dla Warszawy. GPS działa bez internetu. Mapą zajmuje się osobna osoba w zespole.
-- **Prywatność:** w danych tylko punkt przekazania najbliżej odbiorcy. Dokładny adres na kartce na paczce.
-- **Leki na receptę od obcych** są ryzykowne. Leki tylko z apteki albo od rodziny.
+- **Prywatność:** adres jest w danych (zakładamy uczciwość), ale aplikacja pokazuje go tylko kurierowi ostatniego odcinka.
+- **Leki od innych ludzi:** dozwolone. Zakładamy, że zamawiający wie, czego potrzebuje i jak to brać. Zgłoszenie i oferta zawsze podają nazwę i dawkę (np. Letrox 75).
 - **Motywacja:** kurier nie zbacza z trasy, więc pomoc prawie nic go nie kosztuje. Nagrody tylko symboliczne, bez płacenia.
 
 ## Odrzucone
@@ -120,6 +122,11 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - Wskazanie kuriera i rozstrzygnięcie konfliktu na żywo.
 - Na slajdach: "od kogokolwiek", szafka, nagrody, symulator miasta, wersja na telefony.
 - Argumenty na prezentację: twierdzenie CAP (przy zerwanej sieci wybieramy dostępność i akceptujemy rzadkie podwójne kursy); punktem odniesienia w kryzysie jest kartka na klatce schodowej, nie UberEats.
+
+## Na prezentację (bez implementacji)
+- Senior bez smartfona: zamówienie w jego imieniu składa sąsiad (coraz więcej starszych osób ma smartfony).
+- Gdy w punkcie są 2 wolontariusze, jeden może roznosić paczki do domów.
+- Dostawa może potrwać (godziny, czasem dni): mówimy o tym otwarcie, aplikacja też o tym informuje.
 
 ## Plany rozwoju (poza MVP)
 - Zasięg zgłoszenia: najpierw blisko celu, promień rośnie z czasem (opłaca się dopiero przy dużej skali).

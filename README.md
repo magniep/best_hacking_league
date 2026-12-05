@@ -55,11 +55,11 @@ dzień tygodnia/od/do/w godzinach.
 (Rutyna zapisuje się na moim koncie jako jakiś json i jest rozsyłana do wszystkich jak się da)
 
 POTRZEBUJĘ
-Lista z opcjami do wyboru.
+Lista z opcjami do wyboru: nazwa i dawka (np. Letrox 75), ilość, mój adres (dostawa do domu).
 (lista do wygenerowania)
 
 POSIADAM
-Lista z opcjami do wyboru/ile mam
+Lista z opcjami do wyboru: nazwa i dawka (np. Letrox 75), ile mam, do którego punktu mogę to zanieść i do kiedy.
 (posiadana rzecz zapisuje się na moim koncie i jest rozsyłana do wszystkich jak się da)
 
 
@@ -74,12 +74,21 @@ jaki punkt/godziny i dzień
 
 POWIADOMIENIE
 
-Czy masz dalej X i możesz przewieżć je w czwartek w swojej rutynie tutaj [ADRES}] w pobliżu punkttu do którego rutynowo podróżujesz?
+Do dawcy:
+Czy masz dalej X (np. Letrox 75) i możesz zanieść je do punktu [PUNKT] do [GODZINA]?
 
-TAK -> super, wysyłam
-Jak paczka zorientuje się po drodze że jest wtórna/druga/nadmiarowa, bo ktoś już to dostarczył, to zostaje u swojej osoby i teraz ta osoba/punkt paczkowy ma nadmiar tego
+TAK -> zanoszę i klikam "Zostawiłem w punkcie"
+NIE -> pytanie idzie do następnego dawcy
 
-NIE -> nic
+Do kuriera z rutyną:
+Czy możesz w czwartek w swojej rutynie zabrać paczkę [KOD] z punktu [A] do punktu [B]?
+
+TAK -> super, zabieram
+NIE -> pytanie idzie do następnej osoby
+
+Jak paczka zorientuje się po drodze, że jest wtórna/druga/nadmiarowa, bo ktoś już to dostarczył, to zostaje w punkcie, w którym jest, jako zapas dla następnej osoby.
+
+Dostawa zawsze do domu odbiorcy (chory albo boi się wyjść). Ostatni odcinek: z punktu najbliżej odbiorcy do jego domu. Adres widzi tylko kurier tego odcinka.
 
 
 
@@ -89,12 +98,14 @@ NIE -> nic
 
 POTWIERDZENIE ODBIORU
 
-tak, dostałem to, rzeczywiscie to mam
+tak, dostałem to do domu, rzeczywiście to mam
 
 
 
 
 ## trzymane info w bazie na telefonie
+
+Szczegóły w `ustalenia.md` (jedna tabela zdarzeń).
 
 
 słownik posiadanych nadmiat=rów wraz z ich ilością.
