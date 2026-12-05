@@ -1,11 +1,38 @@
-kolejność:
-1. gogle maps z offline nieprzejezdnymi trasami
-2. zgłaszanie przez 1 sluzbe lub k uzytkownikow
-3. dwie kolejki (zgloszen i napraw) dla sluzb - po priorytecie drogi (wcześniej ustalonym)
-4. ludzie widza szacowany czas napraw (po typie zgłoszenia + miejscu w kolejce)
+Platforma do zarządzania ruchem w sytuacjach kryzysowych.
+
+Najważniejsze featury:
+1. google maps z offline nieprzejezdnymi trasami
+	- apka obliczająca trasę ode mnie do celu, przy czym nawet jak nie mam inyternetu, to mogę dodać sobie info "ta droga widzę że jest nieprzejezdna" i wtedy lokalnie trasa mi się przeliczy na nową, bez tej drogi.
+	- graf dróg z oznaczeniem: na ile droga jest przejezdna z czasem ostatniej aktualizacji jej stanu
+	- wyznaczanie tras: najbezpieczniejszej (najbardziej przejezdnej według mapy którą dysponujemy), potencjalnie najszybszej (może prowadzić przez niepewne drogi żeby oszczędzić czas jeśli fartownie będą przejezdne), "średniej"
+	- wyznaczanie trasy zawsze lokalnie na podstawie najnowszego znanego stanu
+	- aktualizowanie informacji kiedy możemy
+	- najnowszy snapshot to to co dostaliśmy od innych + to co dodaliśmy sami
+	- w razie możliwości używa gps, kiedy go brakuje to po prostu nie pokazuje lokalizacji i trzeba manualnie wybrać obecną
+2. zgłaszanie problemów przez użytkowników drogi w trakcie jazdy
+	- kiedy użytkownik widzi nieprzejezdną drogę, wysyła powiadomienie i co się stało (trasa tego zgłaszającego usera przelicza się automatycznie lokalnie u niego bez sieci)
+	- niektórzy użytkownicy mają większy przywilej (służby typu pogotowie, dostawy jedzenia itp.)
+	- zgłoszenie uprzywilejowane jest od razu traktowane jako pewne, zgłoszenie zwykłe ma pewność zależną od liczby zgłoszeń
+3. zarzadzanie naprawami
+	- jednostka przyjmuje tylko zgłoszenia: krytyczne w promieniu 30km, albo niekrytyczne tylko w swoim regionie. Resztę ignoruje.
+	- przyjęte zgłoszenia wrzuca na kolejkę priorytetową według priorytetu zepsutego obiektu
+	- (kwestia userow, nie nasza, zakładamy że tak robią: kiedy patrol jest wolny, od razu wysyłamy go do zdarzenia z topu kolejki. jeśli patrol przyjedzie na miejsce i nikt nie zajmuje się awarią (patrz niżej), to zgłasza to przez radio do jednostki i zostaje na miejscu. jeśli patrol nie potwierdzi awarii lub ktoś tam czeka, to wraca do bazy)
+	- apka potrafi wziąć zdarzenie z dowolnego miejsca kolejki i powiedzieć 1 z 2 rzezcy: 1. zaklepuję tę naprawę i zajmnie mi około X (rozsyłamy), 2. ktoś już tam jest- wywalam to ze swojej kolejki (rozsyłamy że już ktoś się tym zajmuje, może czyjś patrol oszczędzi czas)
+	- apka potrafi rozesłać komunikat "naprawiłem tę drogę, teraz jest przejezdna"
+4. ludzie widza szacowany czas napraw (o ile jest im znany). Czas naprawy ustawia jednostka, która właśnie zaklepała tę naprawę.
 
 
-pomysły na przyszlosc:
-1. ludzie jako siec
+
+
+
+Kwestie projektowe:
+1. podział na warstwę komunikacji i aplikacji
+	- warstwa komunikacji jest abstrakcją na sposób wysyłania informacji - albo bezpośrednio internetowo od/do serwerów, albo przez komunikację peer-to-peer między urządzeniami użytkowników
+	- warstwa aplikacji użytkownika wykorzystuje przesyłane komunikaty typu "droga zablokowana", "droga będzie przejezdna za X godzin" itp.
+	- warstwa aplikacji służb naprawczych wysyła komunikaty typu "naprawiam drogę, będzie dobra za X godzin"
+
+
+pomysły na bliską przyszlosc (po 22):
+1. łączenie regionów w jeden, jeśli jednpstka zostanie wysadzona
 2. szukanie najbliższego X
 3. antyatakowy system (oznaczanie złych zgloszen)
