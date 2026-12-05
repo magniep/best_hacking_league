@@ -1,0 +1,50 @@
+Przykłady sytuacji w których nasza aplikacja by była bardzo cenna:
+
+1. Atak zimy w Teksasie (2021) — czysta moc modelu „jadę tak czy siak”
+Sytuacja z życia: Ulice Houston i Austin pokrył czarny lód, blackouty wyłączyły część stacji bazowych, a służby 911 i kurierzy stanęli. Tysiące ludzi bez aut 4x4 utknęły w wyziębionych domach bez insuliny, wody czy butli tlenowych. W tym samym czasie po tych samych ulicach i tak jeździli pracownicy szpitali, energetycy i właściciele ciężkich pickupów 4x4.
+
+Dlaczego aplikacja byłaby idealna: Zamiast wołać w eter na radiu CB albo liczyć na losową kreskę zasięgu na Facebooku, pielęgniarka jadąca 4x4 na dyżur widziałaby w telefonie potrzeby leżące dokładnie przy jej trasie (np. „odbierz insulinę z otwartej apteki X i podrzuć 300 m od twojej drogi do szpitala”). Zero dodatkowego ryzyka i zero pustych przebiegów.
+
+2. Zamieszki i blokada sieci w Ałmaty (2022) — przewaga sztafety nad kursem bezpośrednim
+Sytuacja z życia: Władze odcięły internet w całym kraju na 5 dni. W centrum dwumilionowego miasta trwały strzelaniny i ataki na karetki, ale obrzeża były względnie spokojne. Zwykły mieszkaniec bał się przejechać przez środek miasta, żeby zdobyć lek czy mleko modyfikowane dla dziecka z drugiego końca aglomeracji.
+
+Dlaczego aplikacja byłaby idealna: Po pierwsze, działałaby mimo państwowego wyłączenia sieci. Po drugie, transport pośredni (nie bezpośrednio) rozwiązałby problem niebezpiecznego centrum: zamiast jednego kierowcy ryzykującego przejazd przez strefę starć, mała paczka mogłaby obejść centrum po bezpieczniejszych obrzeżach w 2–3 krótkich skokach między ludźmi poruszającymi się tylko po swoich dzielnicach.
+
+3. Blackouty w Kijowie i Charkowie (2022–2023) — zastąpienie papierowych list z klatki
+Sytuacja z życia: Po uderzeniach w infrastrukturę energetyczną prąd i zasięg GSM znikały na całe dni. W blokach stawały windy, więc osoby starsze z 10. piętra nie były w stanie wyjść, a apteki działały wybiórczo. Mieszkańcy organizowali „sztafety na kartkach”: jedna osoba jadąca autem zbierała odręczne listy od sąsiadów.
+
+Dlaczego aplikacja byłaby idealna: Zasięg takiej pomocy przestałby się ograniczać do jednej klatki schodowej. Prośba wpisana offline przez starszą osobę „przeskakiwałaby” między telefonami sąsiadów i przechodniów (jak poczta podawana z rąk do rąk), aż dotarłaby do telefonu kogoś, kto za godzinę i tak jedzie w stronę dzielnicy z działającą apteką i wraca tą samą trasą.
+
+4. Powódź w aglomeracji Walencji (2024) — łączenie różnych środków transportu
+Sytuacja z życia: Zalane przedmieścia (np. Paiporta) straciły prąd, zasięg i ponad 200 aptek, a ulice zablokowały wraki i błoto. Tymczasem samo centrum Walencji, oddalone o kilkanaście minut, funkcjonowało normalnie. Każdego dnia tysiące ludzi szło pieszo przez mosty z miasta do odciętych dzielnic i z powrotem.
+
+Dlaczego aplikacja byłaby idealna: Sztafeta świetnie łączy auto + pieszego. Osoba z centrum, która i tak jedzie samochodem w stronę granicy zalanej strefy, podwozi leki pod most i przekazuje je wolontariuszowi idącemu pieszo do konkretnej dzielnicy. Bez sieci nikt nie musiałby na ślepo szukać, kto dokąd idzie.
+
+5. Portoryko po huraganie Maria (2017) i Chartum (2023–2024) — brak jednego „dyspozytora”
+Sytuacja z życia: W Portoryko po zniszczeniu ponad 90% masztów rolę dyspozytorów przejęli nieliczni krótkofalowcy — to oni spisywali prośby o leki i szukali kierowców jadących w górę wyspy. W Chartumie podczas walk i miesięcznego braku sieci młodzi ludzie z komitetów sąsiedzkich przenosili leki tylko po „swoich” dzielnicach, bo przekroczenie granicy strefy kontrolowanej przez inną frakcję groziło śmiercią.
+
+Dlaczego aplikacja byłaby idealna: Znosi wąskie gardło w postaci centralnego dyspozytora i pozwala każdemu poruszać się wyłącznie w promieniu, który zna i na którym czuje się bezpiecznie. Z wielu małych, lokalnych kursów składa się jedna długa trasa z punktu A do punktu B.
+
+
+
+Dowody na altruizm ludzi:
+
+Wspólnota altruistyczna (altruistic community): W obliczu nagłego zagrożenia (kataklizm, blackout, atak) codzienne podziały znikają. Zamiast paniki i paraliżu u większości ludzi włącza się silna potrzeba sprawczości i pomagania innym — w psychologii kryzysu nazywa się to fazą heroiczną.
+
+Spadek zwykłej przestępczości: W pierwszych dniach po dużych katastrofach naturalnych wskaźniki przestępczości w dotkniętych miastach statystycznie częściej spadają, niż rosną. Medialne doniesienia o masowym szabrownictwie w większości przypadków okazują się później przesadzone albo dotyczą pojedynczych incydentów.
+
+Problem to nie brak chęci, tylko brak koordynacji: W literaturze socjologicznej zjawisko to nazywa się czasem „drugą katastrofą” lub problemem zbieżności (convergence) — ludzie masowo chcą pomóc, ale bez informacji wiozą złe rzeczy w złe miejsca. I tu idealnie wchodzi Twoja aplikacja: ona nie próbuje tworzyć altruizmu z niczego, tylko kanalizuje energię, która i tak się pojawia.
+
+
+
+Przykłady z życia "popisów" altruistycznych:
+
+Polska po 24 lutego 2022 (pomoc uchodźcom z Ukrainy): Zanim powstały systemy państwowe i międzynarodowe, zwykli obywatele sami wsiedli w prywatne auta, pojechali na granicę, wozili obcych ludzi po całej Polsce i organizowali zrzutki oraz transporty leków — oddolnie, bez żadnego nakazu i wynagrodzenia.
+
+Powodzie w Polsce (1997 i 2024): W 1997 roku mieszkańcy Wrocławia całymi nocami bez wezwania układali worki z piaskiem. W 2024 roku w ciągu kilkudziesięciu godzin od zalania Kłodzka, Lądka-Zdroju czy Stronia Śląskiego ruszyły tysiące prywatnych aut i busów z wodą, powerbankami i lekami od zupełnie obcych ludzi z całej Polski.
+
+Walencja (2024) – „Most Solidarności”: Gdy zalane przedmieścia straciły prąd, drogi i zasięg, dziesiątki tysięcy zwykłych mieszkańców centrum Walencji samorzutnie ruszyły pieszo przez mosty (nazwane potem Puente de la Solidaridad), niosąc na plecach wodę, jedzenie i leki dla nieznajomych w odciętych dzielnicach.
+
+Nowy Jork, 11 września 2001 – „Boatlift”: Po zamknięciu mostów i tuneli na dolnym Manhattanie utknęło około pół miliona ludzi. Na jedno wezwanie przez radio morskie zjechały się setki cywilnych łodzi, holowników i prywatnych jachtów. Zwykli cywile ewakuowali blisko 500 tys. obcych osób w niecałe 9 godzin — to większa ewakuacja morska niż spod Dunkierki, przeprowadzona bez żadnego planu z góry.
+
+„Cajun Navy” w USA (Katrina 2005, Harvey 2017, Helene 2024): Zwykli mieszkańcy Luizjany i Teksasu z prywatnymi łodziami i autami 4x4 za każdym razem sami organizują się i wjeżdżają w zalane dzielnice, dowożąc leki (np. insulinę) i ratując ludzi, do których służby nie zdążyły dotrzeć.
