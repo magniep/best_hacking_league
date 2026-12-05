@@ -1,0 +1,27 @@
+Chcemy zrobić rozwiązanie które opiera się na pomocy ludzko ludzkiej w sytuacji kryzysowej gdy zawodzą służby i internet.
+Działamy na przerywanym internecie - w momencie braku sieci robimy peer to peer przez bloototh.
+Jakie chcemy mieć featury:
+    - chcę coś od kogokolwiek - wysyłam powiadomienie w stylu potrzebuję leku na astmę
+    - kurier z A do B - Potrzebuję coś dostarczyć punktu A do Punktu B 
+    - jestem osobą z rutyną: jeżdże x razy w tygodniu od A do B o danaj godzinie i mogę coś po drodze załatwic
+    - jestem skłonny przechowywać paczki w moim mieszkaniu żeby inne osoby mogły je tu zostawiać lub brać i jechać z nimi 
+      dalej, i mogę to robić w danych dniach i w danych godzinach.
+
+Jakie widzimy problemy:
+1. Jak zachęcić ludzi do zainstalowania aplikacji
+2. Ludzie mogą nie być aż tak altruistyczni - może jakiś system nagród?
+3. Jaki sensowny algorytm do komunikacji tych paczek?
+4. Nie chcemy żeby to była tablica ogłoszeń tylko żeby aplikacja jakoś sama filstrowała czy tobie wyysłać powiadomienie
+   o danym problemie tylko czy będziesz nośnikiem do wysłania problemu dalej - nie chcemy zaspamiać ludzi powiadomieniami
+   tylko robić takie matche - widać że to jest na trasie twojej rutyny więc czy możesz proszę to zrobić.
+5. Czy są jakies komunikaty zwrotne że coś się już dzieje z tą paczką (ktoś przyjął zgłoszenie) i jak to się potem usuwa
+   z zapytań innych użytkowników - taka synchronizacja między ludzmi, którzy odbierają komunikaty - chyba że najpierw
+   ktos dostaje powiadomienie, jak nie przyjmie w jakimś czasie to się traci, ktos inny dostaje itd - oceń ten pomysł.
+
+
+
+
+
+Dodatki:
+placenie?
+wolontaiusz do paczkomatu?
