@@ -4,10 +4,12 @@ Mapa Warszawy działająca bez internetu z punktami przekazania paczek:
 zielone są otwarte (trwa dyżur), szare zamknięte. Mapa nie pokazuje paczek
 ani ich statusu (to robi oś czasu u zamawiającego).
 
-Mapa ma dwa zadania:
+Mapa ma trzy zadania:
 1. **pokazać punkty** i ich stan,
-2. **pozwolić wybrać punkt** jako cel zgłoszenia (krok 3 zgłoszenia:
-   „punkt odbioru z mapy albo z listy najbliższych”).
+2. **zamawiający zaznacza swój dom**: cel dostawy (krok 3 zgłoszenia).
+   Dostawa jest do domu, a nie do punktu,
+3. **dawca wybiera punkt**, do którego sam zaniesie rzecz („zaniosę tutaj”),
+   z mapy albo z listy najbliższych punktów.
 
 ## Docelowo: Flutter, `flutter_map`
 
@@ -28,23 +30,28 @@ widgety (`MarkerLayer`), więc jest nawet prościej.
 ### Proponowany interfejs widgetu
 
 Mapa nie wie nic o zdarzeniach ani synchronizacji. Dostaje listę punktów
-i zgłasza, co wybrał użytkownik:
+i zgłasza, co wybrał użytkownik. `PunktPrzekazania` jest już w kodzie:
+[`app/lib/dane/model.dart`](../app/lib/dane/model.dart).
 
 ```dart
-class PunktPrzekazania {
-  final String id, name, category, address;
-  final LatLng polozenie;
-  final bool open;
-  final String? openUntil; // "HH:MM", null gdy zamknięty
-}
+enum TrybMapy { podglad, zaznaczDom, wybierzPunkt }
 
 MapaPunktow(
   punkty: List<PunktPrzekazania>,
-  mojaPozycja: LatLng?,                       // z GPS albo ustawiona ręcznie
-  onWybrano: (PunktPrzekazania p) {...},     // „Wybierz ten punkt” w kroku 3
-  onUstawionoPozycje: (LatLng p) {...},      // ręczne „Jestem tutaj”
+  tryb: TrybMapy,
+  mojaPozycja: LatLng?,                            // z GPS albo ustawiona ręcznie
+  dom: LatLng?,                                    // zaznaczony dom (tryb zaznaczDom)
+  onZaznaczonoDom: (LatLng dom) {...},            // zamawiający, krok 3 zgłoszenia
+  onWybranoPunkt: (PunktPrzekazania p) {...},     // dawca, „Zaniosę tutaj”
+  onUstawionoPozycje: (LatLng p) {...},           // ręczne „Jestem tutaj”
 )
 ```
+
+- **`zaznaczDom`**: dotknięcie mapy stawia znacznik domu (można go przesunąć),
+  przycisk „To mój dom” zatwierdza. Punkty są widoczne, ale nieklikalne.
+- **`wybierzPunkt`**: dotknięcie punktu otwiera panel z przyciskiem
+  **„Zaniosę tutaj”**. Zamknięte punkty są widoczne, ale nie da się ich wybrać.
+- **`podglad`**: tylko oglądanie (punkty i ich szczegóły).
 
 Gdy warstwa danych przeliczy stan punktów (np. ktoś zaczął dyżur), przekazuje
 nową listę i widget się przerysowuje.
@@ -76,12 +83,14 @@ Plik mapy (`*.pmtiles`, `*.mbtiles`) nie trafia do repo (jest w `.gitignore`).
 - test przy wyłączonym Wi-Fi,
 - opisać tutaj, skąd wziąć plik mapy i jak go wygenerować.
 
-**Osoba B: punkty i wybór celu**
-- widget `MapaPunktow` z punktami wg palety (niżej) i nazwami,
-- dotknięcie punktu: dolny panel z nazwą, „Otwarte do 18:00” / „Zamknięte”,
-  adresem i dużym przyciskiem **„Wybierz ten punkt”**,
-- **lista najbliższych punktów** posortowana po odległości od mojej pozycji
-  (otwarte na górze), jako alternatywa dla mapy,
+**Osoba B: punkty, dom i wybór punktu**
+- widget `MapaPunktow` z punktami wg palety (niżej) i nazwami, w trzech trybach
+  (`podglad`, `zaznaczDom`, `wybierzPunkt`),
+- **zaznaczanie domu** zamawiającego: znacznik domu, przycisk „To mój dom”,
+- dotknięcie punktu (tryb dawcy): dolny panel z nazwą, „Otwarte do 18:00” /
+  „Zamknięte”, adresem i dużym przyciskiem **„Zaniosę tutaj”**,
+- **lista najbliższych punktów** dla dawcy, posortowana po odległości od jego
+  pozycji (otwarte na górze), jako alternatywa dla mapy,
 - **ręczne ustawienie pozycji** (np. przytrzymanie na mapie: „Jestem tutaj”),
   bo laptop nie ma GPS,
 - legenda (zielony = otwarty, szary = zamknięty),
@@ -154,9 +163,10 @@ Zasady:
 | Punkt otwarty            | zielony `#1B7F3B`    | pełne koło, biała obwódka, nazwa obok               |
 | Punkt zamknięty          | szary `#8A8F98`      | puste koło (sama obwódka), nazwa ciemnoszara `#5F6368` |
 | Moja pozycja (GPS)       | niebieski `#2979FF`  | kropka z jasną poświatą (standard z nawigacji)      |
+| Dom zamawiającego        | granat `#1F4E9E`     | ikona domku na znaczniku (pinezce), większa niż punkty |
 
-Kontrast z białym tłem (sprawdzony): zielony 5.1:1, czyli powyżej 4.5:1
-(WCAG AA dla tekstu). Szary `#8A8F98` ma 3.3:1: wystarcza dla kształtów
+Kontrast z białym tłem (sprawdzony): zielony 5.1:1, granat 8.0:1, czyli
+powyżej 4.5:1 (WCAG AA dla tekstu). Szary `#8A8F98` ma 3.3:1: wystarcza dla kształtów
 (próg 3:1), ale tekst zamkniętych punktów jest ciemniejszy (`#5F6368`).
 
 Kolory trzymamy w jednym miejscu w kodzie (w prototypie `src/kolory.js`),
@@ -168,6 +178,7 @@ class KoloryMapy {
   static const punktZamkniety = Color(0xFF8A8F98);
   static const tekstZamkniety = Color(0xFF5F6368);
   static const mojaPozycja    = Color(0xFF2979FF);
+  static const dom            = Color(0xFF1F4E9E);
   static const tekst          = Color(0xFF1A1A1A);
   static const obwodka        = Color(0xFFFFFFFF);
 }

@@ -1,0 +1,99 @@
+// Wspólne dane do demo i testów.
+//
+// Punkty są te same co w map/data/przyklad.geojson (test to sprawdza).
+// Zdarzenia demo mają STAŁE ID (`demo-...`): każdy laptop wczytuje te same
+// zdarzenia, więc po synchronizacji nie powstają duplikaty.
+//
+// Wszystkie rutyny jeżdżą codziennie, bo demo jest w niedzielę.
+
+import 'package:latlong2/latlong.dart';
+
+import 'model.dart';
+import 'zdarzenie.dart';
+
+/// Uwaga: LatLng(szerokość, długość), czyli odwrotnie niż w GeoJSON.
+final List<PunktPrzekazania> punktyDemo = [
+  PunktPrzekazania(id: 'P01', name: 'Apteka – Kabaty', category: 'apteka', address: 'Ursynów, okolice stacji metra Kabaty', polozenie: LatLng(52.1310, 21.0660)),
+  PunktPrzekazania(id: 'P02', name: 'Parafia – Wierzbno', category: 'parafia', address: 'Mokotów, okolice stacji metra Wierzbno', polozenie: LatLng(52.1950, 21.0150)),
+  PunktPrzekazania(id: 'P03', name: 'Dom kultury – Plac Zbawiciela', category: 'dom_kultury', address: 'Śródmieście, okolice placu Zbawiciela', polozenie: LatLng(52.2195, 21.0145)),
+  PunktPrzekazania(id: 'P04', name: 'Biblioteka – Plac Wilsona', category: 'biblioteka', address: 'Żoliborz, okolice placu Wilsona', polozenie: LatLng(52.2690, 20.9850)),
+  PunktPrzekazania(id: 'P05', name: 'Spółdzielnia – Dworzec Wileński', category: 'inne', address: 'Praga-Północ, okolice Dworca Wileńskiego', polozenie: LatLng(52.2545, 21.0350)),
+  PunktPrzekazania(id: 'P06', name: 'Sklep – Saska Kępa', category: 'sklep', address: 'Praga-Południe, Saska Kępa', polozenie: LatLng(52.2350, 21.0600)),
+  PunktPrzekazania(id: 'P07', name: 'Dom kultury – Plac Narutowicza', category: 'dom_kultury', address: 'Ochota, okolice placu Narutowicza', polozenie: LatLng(52.2195, 20.9850)),
+  PunktPrzekazania(id: 'P08', name: 'Harcówka – Rondo Daszyńskiego', category: 'inne', address: 'Wola, okolice ronda Daszyńskiego', polozenie: LatLng(52.2300, 20.9840)),
+  PunktPrzekazania(id: 'P09', name: 'Parafia – Marymont', category: 'parafia', address: 'Bielany, okolice stacji metra Marymont', polozenie: LatLng(52.2720, 20.9720)),
+  PunktPrzekazania(id: 'P10', name: 'Apteka – Grochów', category: 'apteka', address: 'Praga-Południe, Grochów', polozenie: LatLng(52.2410, 21.1000)),
+];
+
+const _codziennie = [1, 2, 3, 4, 5, 6, 7];
+
+/// (id, autor, nazwa, z, do, odjazd, przyjazd)
+///
+/// Scenariusz:
+/// - insulina z Kabat (P01) na Żoliborz (P04) sztafetą: Tomek → Anna → Marek,
+/// - Bartek jeździ tą samą trasą co Anna 15 min później: konflikt „dwie osoby biorą”,
+/// - Kasia daje drugą drogę na Żoliborz przez Wolę.
+const _rutyny = [
+  ('demo-rutyna-tomek', 'demo-tomek', 'Tomek, do pracy', 'P01', 'P02', '07:30', '08:00'),
+  ('demo-rutyna-anna', 'demo-anna', 'Anna, na zajęcia', 'P02', 'P03', '12:15', '12:40'),
+  ('demo-rutyna-bartek', 'demo-bartek', 'Bartek, na zakupy', 'P02', 'P03', '12:30', '12:55'),
+  ('demo-rutyna-marek', 'demo-marek', 'Marek, do domu', 'P03', 'P04', '16:00', '16:40'),
+  ('demo-rutyna-ola', 'demo-ola', 'Ola, do mamy', 'P05', 'P06', '11:00', '11:20'),
+  ('demo-rutyna-piotr', 'demo-piotr', 'Piotr, na trening', 'P07', 'P08', '14:45', '15:00'),
+  ('demo-rutyna-kasia', 'demo-kasia', 'Kasia, do pracy', 'P08', 'P04', '17:00', '17:30'),
+];
+
+/// (punkt, początek, koniec). P09 i P10 nie mają dyżuru: są zamknięte.
+/// Końce zgodne z `openUntil` w map/data/przyklad.geojson.
+const _dyzury = [
+  ('P01', '08:00', '20:00'),
+  ('P02', '07:00', '18:00'),
+  ('P03', '09:00', '21:00'),
+  ('P04', '10:00', '19:00'),
+  ('P05', '08:00', '17:30'),
+  ('P06', '09:00', '22:00'),
+  ('P07', '08:00', '20:00'),
+  ('P08', '08:00', '18:30'),
+];
+
+/// Zdarzenia RUTYNA i DYŻUR na dany dzień. Stałe ID: dla tego samego dnia
+/// każde urządzenie dostaje identyczny zbiór.
+List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
+  final poczatekDnia = DateTime(dzien.year, dzien.month, dzien.day);
+  final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
+
+  final rutyny = [
+    for (final (id, autor, nazwa, z, doP, odjazd, przyjazd) in _rutyny)
+      Zdarzenie(
+        id: id,
+        autor: autor,
+        utworzono: poczatekDnia,
+        wazneDo: poczatekDnia.add(domyslnaWaznosc(TypZdarzenia.rutyna)),
+        tresc: TrescRutyna(
+          nazwa: nazwa,
+          zPunktu: z,
+          doPunktu: doP,
+          dni: _codziennie,
+          odjazd: minutyZGodziny(odjazd),
+          przyjazd: minutyZGodziny(przyjazd),
+        ),
+      ),
+  ];
+
+  final dyzury = [
+    for (final (punkt, od, doG) in _dyzury)
+      Zdarzenie(
+        id: 'demo-dyzur-$punkt-$dataId',
+        autor: 'demo-dyzurny-$punkt',
+        utworzono: poczatekDnia,
+        wazneDo: poczatekDnia.add(const Duration(days: 1)),
+        tresc: TrescDyzur(
+          punktId: punkt,
+          poczatek: poczatekDnia.add(Duration(minutes: minutyZGodziny(od))),
+          koniec: poczatekDnia.add(Duration(minutes: minutyZGodziny(doG))),
+        ),
+      ),
+  ];
+
+  return [...rutyny, ...dyzury];
+}

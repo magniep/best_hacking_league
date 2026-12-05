@@ -1,0 +1,496 @@
+// WSPÓLNY KONTRAKT. Zmiana tego pliku dotyka wszystkich: najpierw ustalcie ją z resztą.
+//
+// Wszystkie dane aplikacji to lista małych, niezmiennych zdarzeń. Zdarzeń się
+// nie zmienia ani nie nadpisuje: stan zgłoszenia liczy się z ich listy,
+// a połączenie danych dwóch urządzeń to suma zbiorów (po `id`).
+
+import 'package:latlong2/latlong.dart';
+import 'package:uuid/uuid.dart';
+
+enum TypZdarzenia {
+  /// Ktoś regularnie jeździ z punktu A do punktu B o danej godzinie.
+  rutyna,
+
+  /// Wolontariusz ma zmianę w punkcie przekazania (punkt jest wtedy otwarty).
+  dyzur,
+
+  /// Zgłoszenie: „potrzebuję X do domu” (od kogokolwiek albo z punktu A).
+  zlecenie,
+
+  /// Dawca: „mam X, zaniosę do punktu P do godziny T” (odpowiedź na zlecenie).
+  oferta,
+
+  /// Zamawiający sam wybiera ofertę („wybrany: X”), ma pierwszeństwo przed regułą.
+  wyborDawcy,
+
+  /// Kurier: „biorę odcinek z punktu A do punktu B, odbiorę o godzinie T”.
+  biore,
+
+  /// Kurier odebrał paczkę z punktu.
+  odebrane,
+
+  /// Kurier albo dawca zostawił paczkę w punkcie („Zostawiłem w punkcie X”).
+  przekazane,
+
+  /// Paczka dotarła do celu. Zamyka zgłoszenie.
+  dostarczone,
+
+  /// Zgłoszenie anulowane. Zamyka zgłoszenie.
+  anulowane,
+
+  /// Cofnięcie własnego BIORĘ albo OFERTY („nie dam rady”).
+  rezygnacja,
+
+  /// „W punkcie nikogo nie ma” – punkt traktujemy jako zamknięty.
+  punktPusty,
+}
+
+/// Kategorie z dużych przycisków w kroku 1 zgłoszenia.
+enum Kategoria { leki, woda, jedzenie, dziecko, inne }
+
+/// Priorytety wymiany: wyższy jedzie pierwszy przy spotkaniu urządzeń.
+abstract final class Priorytet {
+  static const zwykly = 0;
+  static const pilny = 1;
+
+  /// Zamknięcia (DOSTARCZONE, ANULOWANE) najpierw, żeby nikt nie jechał na próżno.
+  static const zamkniecie = 2;
+}
+
+class Zdarzenie {
+  /// Unikalne ID zdarzenia (UUID; w danych demo stałe `demo-...`).
+  final String id;
+  final TypZdarzenia typ;
+
+  /// Losowe ID urządzenia, które utworzyło zdarzenie. Potrzebne do reguły
+  /// zwycięzcy („przy remisie mniejsze ID”) i do kolejki chętnych.
+  final String autor;
+
+  /// Którego zgłoszenia dotyczy. Dla ZLECENIA równe jego własnemu `id`.
+  /// Dla zdarzeń niezwiązanych ze zgłoszeniem (RUTYNA, DYŻUR, PUNKT_PUSTY) null.
+  final String? idZgloszenia;
+
+  final Tresc tresc;
+  final DateTime utworzono;
+
+  /// Po tym czasie urządzenie samo usuwa zdarzenie.
+  final DateTime wazneDo;
+  final int priorytet;
+
+  Zdarzenie({
+    required this.id,
+    required this.autor,
+    required this.tresc,
+    required this.utworzono,
+    required this.wazneDo,
+    this.idZgloszenia,
+    int? priorytet,
+  })  : typ = tresc.typ,
+        priorytet = priorytet ?? domyslnyPriorytet(tresc);
+
+  /// Nowe zdarzenie z losowym ID i bieżącym czasem.
+  factory Zdarzenie.nowe({
+    required String autor,
+    required Tresc tresc,
+    String? idZgloszenia,
+    DateTime? teraz,
+    Duration? waznosc,
+  }) {
+    final czas = teraz ?? DateTime.now();
+    final id = const Uuid().v4();
+    return Zdarzenie(
+      id: id,
+      autor: autor,
+      tresc: tresc,
+      utworzono: czas,
+      wazneDo: czas.add(waznosc ?? domyslnaWaznosc(tresc.typ)),
+      // Zlecenie samo jest zgłoszeniem: jego ID to ID zgłoszenia.
+      idZgloszenia: tresc is TrescZlecenie ? id : idZgloszenia,
+    );
+  }
+
+  bool przeterminowane(DateTime teraz) => !teraz.isBefore(wazneDo);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'typ': typ.name,
+        'autor': autor,
+        'idZgloszenia': idZgloszenia,
+        'tresc': tresc.toJson(),
+        'utworzono': _czasDoJson(utworzono),
+        'wazneDo': _czasDoJson(wazneDo),
+        'priorytet': priorytet,
+      };
+
+  factory Zdarzenie.fromJson(Map<String, dynamic> j) {
+    final typ = TypZdarzenia.values.byName(j['typ'] as String);
+    return Zdarzenie(
+      id: j['id'] as String,
+      autor: j['autor'] as String,
+      idZgloszenia: j['idZgloszenia'] as String?,
+      tresc: Tresc.fromJson(typ, j['tresc'] as Map<String, dynamic>),
+      utworzono: _czasZJson(j['utworzono']),
+      wazneDo: _czasZJson(j['wazneDo']),
+      priorytet: j['priorytet'] as int?,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) => other is Zdarzenie && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => 'Zdarzenie(${typ.name}, $id)';
+}
+
+Duration domyslnaWaznosc(TypZdarzenia typ) => switch (typ) {
+      TypZdarzenia.rutyna => const Duration(days: 30),
+      TypZdarzenia.dyzur => const Duration(days: 7),
+      TypZdarzenia.zlecenie => const Duration(hours: 48),
+      _ => const Duration(hours: 72),
+    };
+
+int domyslnyPriorytet(Tresc tresc) => switch (tresc) {
+      TrescDostarczone() || TrescAnulowane() => Priorytet.zamkniecie,
+      TrescZlecenie(pilne: true) => Priorytet.pilny,
+      _ => Priorytet.zwykly,
+    };
+
+// ---------------------------------------------------------------------------
+// Treść zdarzenia: osobna klasa dla każdego typu.
+// Nowe pola dopisujemy jako OPCJONALNE, żeby stare zdarzenia dalej się wczytywały.
+// ---------------------------------------------------------------------------
+
+sealed class Tresc {
+  const Tresc();
+
+  TypZdarzenia get typ;
+  Map<String, dynamic> toJson();
+
+  static Tresc fromJson(TypZdarzenia typ, Map<String, dynamic> j) => switch (typ) {
+        TypZdarzenia.rutyna => TrescRutyna.fromJson(j),
+        TypZdarzenia.dyzur => TrescDyzur.fromJson(j),
+        TypZdarzenia.zlecenie => TrescZlecenie.fromJson(j),
+        TypZdarzenia.oferta => TrescOferta.fromJson(j),
+        TypZdarzenia.wyborDawcy => TrescWyborDawcy.fromJson(j),
+        TypZdarzenia.biore => TrescBiore.fromJson(j),
+        TypZdarzenia.odebrane => TrescOdebrane.fromJson(j),
+        TypZdarzenia.przekazane => TrescPrzekazane.fromJson(j),
+        TypZdarzenia.dostarczone => TrescDostarczone.fromJson(j),
+        TypZdarzenia.anulowane => TrescAnulowane.fromJson(j),
+        TypZdarzenia.rezygnacja => TrescRezygnacja.fromJson(j),
+        TypZdarzenia.punktPusty => TrescPunktPusty.fromJson(j),
+      };
+}
+
+/// Rutyna to „kurs” w rozkładzie jazdy dla planera (CSA).
+/// Godziny jako minuty od północy (np. 12:15 = 735), żeby planer liczył prosto.
+class TrescRutyna extends Tresc {
+  /// Opis do wyświetlenia, np. „Anna, do pracy”.
+  final String nazwa;
+  final String zPunktu;
+  final String doPunktu;
+
+  /// Dni tygodnia jak w `DateTime.weekday`: 1 = poniedziałek … 7 = niedziela.
+  final List<int> dni;
+  final int odjazd;
+  final int przyjazd;
+
+  const TrescRutyna({
+    required this.nazwa,
+    required this.zPunktu,
+    required this.doPunktu,
+    required this.dni,
+    required this.odjazd,
+    required this.przyjazd,
+  });
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.rutyna;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'nazwa': nazwa,
+        'zPunktu': zPunktu,
+        'doPunktu': doPunktu,
+        'dni': dni,
+        'odjazd': odjazd,
+        'przyjazd': przyjazd,
+      };
+
+  factory TrescRutyna.fromJson(Map<String, dynamic> j) => TrescRutyna(
+        nazwa: j['nazwa'] as String,
+        zPunktu: j['zPunktu'] as String,
+        doPunktu: j['doPunktu'] as String,
+        dni: (j['dni'] as List).cast<int>(),
+        odjazd: j['odjazd'] as int,
+        przyjazd: j['przyjazd'] as int,
+      );
+}
+
+class TrescDyzur extends Tresc {
+  final String punktId;
+  final DateTime poczatek;
+  final DateTime koniec;
+
+  const TrescDyzur({required this.punktId, required this.poczatek, required this.koniec});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.dyzur;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'punktId': punktId,
+        'poczatek': _czasDoJson(poczatek),
+        'koniec': _czasDoJson(koniec),
+      };
+
+  factory TrescDyzur.fromJson(Map<String, dynamic> j) => TrescDyzur(
+        punktId: j['punktId'] as String,
+        poczatek: _czasZJson(j['poczatek']),
+        koniec: _czasZJson(j['koniec']),
+      );
+}
+
+/// Zgłoszenie w 3 krokach: kategoria, nazwa, dom zamawiającego (zaznaczony na mapie).
+class TrescZlecenie extends Tresc {
+  final Kategoria kategoria;
+
+  /// Krótki tekst, np. „Insulina X, 1 wkład”.
+  final String nazwa;
+
+  /// Dom zamawiającego: cel dostawy, zaznaczony na mapie w kroku 3.
+  final LatLng dom;
+
+  /// Punkt startowy przy zleceniu A→B. Null = „chcę od kogokolwiek”
+  /// (punkt startowy wyznacza dopiero wybrana oferta dawcy: „zaniosę tutaj”).
+  final String? zPunktu;
+
+  /// Kod napisany markerem na paczce, np. „K7-B2”. Przy „od kogokolwiek”
+  /// nadaje go dawca w zdarzeniu PRZEKAZANE.
+  final String? kodPaczki;
+  final bool pilne;
+
+  const TrescZlecenie({
+    required this.kategoria,
+    required this.nazwa,
+    required this.dom,
+    this.zPunktu,
+    this.kodPaczki,
+    this.pilne = false,
+  });
+
+  bool get odKogokolwiek => zPunktu == null;
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.zlecenie;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'kategoria': kategoria.name,
+        'nazwa': nazwa,
+        'dom': {'lat': dom.latitude, 'lon': dom.longitude},
+        'zPunktu': zPunktu,
+        'kodPaczki': kodPaczki,
+        'pilne': pilne,
+      };
+
+  factory TrescZlecenie.fromJson(Map<String, dynamic> j) {
+    final dom = j['dom'] as Map<String, dynamic>;
+    return TrescZlecenie(
+      kategoria: Kategoria.values.byName(j['kategoria'] as String),
+      nazwa: j['nazwa'] as String,
+      dom: LatLng((dom['lat'] as num).toDouble(), (dom['lon'] as num).toDouble()),
+      zPunktu: j['zPunktu'] as String?,
+      kodPaczki: j['kodPaczki'] as String?,
+      pilne: j['pilne'] as bool? ?? false,
+    );
+  }
+}
+
+/// Odpowiedź dawcy na „chcę od kogokolwiek”. Nie szuka kuriera:
+/// dawca sam doniesie rzecz do swojego punktu.
+class TrescOferta extends Tresc {
+  final int ilosc;
+  final String punktId;
+  final DateTime doKiedy;
+
+  const TrescOferta({required this.ilosc, required this.punktId, required this.doKiedy});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.oferta;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'ilosc': ilosc,
+        'punktId': punktId,
+        'doKiedy': _czasDoJson(doKiedy),
+      };
+
+  factory TrescOferta.fromJson(Map<String, dynamic> j) => TrescOferta(
+        ilosc: j['ilosc'] as int,
+        punktId: j['punktId'] as String,
+        doKiedy: _czasZJson(j['doKiedy']),
+      );
+}
+
+class TrescWyborDawcy extends Tresc {
+  /// ID zdarzenia OFERTA, które wybrał zamawiający.
+  final String idOferty;
+
+  const TrescWyborDawcy({required this.idOferty});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.wyborDawcy;
+
+  @override
+  Map<String, dynamic> toJson() => {'idOferty': idOferty};
+
+  factory TrescWyborDawcy.fromJson(Map<String, dynamic> j) =>
+      TrescWyborDawcy(idOferty: j['idOferty'] as String);
+}
+
+/// Kurier bierze jeden odcinek. Reguła zwycięzcy przy konflikcie:
+/// wcześniejszy `odbior`, przy remisie mniejszy `autor`.
+class TrescBiore extends Tresc {
+  final String zPunktu;
+  final String doPunktu;
+
+  /// Planowana godzina odbioru paczki z `zPunktu`.
+  final DateTime odbior;
+
+  /// ID zdarzenia RUTYNA, w ramach której kurier jedzie (jeśli jest).
+  final String? idRutyny;
+
+  const TrescBiore({
+    required this.zPunktu,
+    required this.doPunktu,
+    required this.odbior,
+    this.idRutyny,
+  });
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.biore;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'zPunktu': zPunktu,
+        'doPunktu': doPunktu,
+        'odbior': _czasDoJson(odbior),
+        'idRutyny': idRutyny,
+      };
+
+  factory TrescBiore.fromJson(Map<String, dynamic> j) => TrescBiore(
+        zPunktu: j['zPunktu'] as String,
+        doPunktu: j['doPunktu'] as String,
+        odbior: _czasZJson(j['odbior']),
+        idRutyny: j['idRutyny'] as String?,
+      );
+}
+
+class TrescOdebrane extends Tresc {
+  final String punktId;
+  final String kodPaczki;
+
+  const TrescOdebrane({required this.punktId, required this.kodPaczki});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.odebrane;
+
+  @override
+  Map<String, dynamic> toJson() => {'punktId': punktId, 'kodPaczki': kodPaczki};
+
+  factory TrescOdebrane.fromJson(Map<String, dynamic> j) => TrescOdebrane(
+        punktId: j['punktId'] as String,
+        kodPaczki: j['kodPaczki'] as String,
+      );
+}
+
+class TrescPrzekazane extends Tresc {
+  final String punktId;
+  final String kodPaczki;
+
+  const TrescPrzekazane({required this.punktId, required this.kodPaczki});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.przekazane;
+
+  @override
+  Map<String, dynamic> toJson() => {'punktId': punktId, 'kodPaczki': kodPaczki};
+
+  factory TrescPrzekazane.fromJson(Map<String, dynamic> j) => TrescPrzekazane(
+        punktId: j['punktId'] as String,
+        kodPaczki: j['kodPaczki'] as String,
+      );
+}
+
+class TrescDostarczone extends Tresc {
+  final String punktId;
+
+  const TrescDostarczone({required this.punktId});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.dostarczone;
+
+  @override
+  Map<String, dynamic> toJson() => {'punktId': punktId};
+
+  factory TrescDostarczone.fromJson(Map<String, dynamic> j) =>
+      TrescDostarczone(punktId: j['punktId'] as String);
+}
+
+class TrescAnulowane extends Tresc {
+  final String? powod;
+
+  const TrescAnulowane({this.powod});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.anulowane;
+
+  @override
+  Map<String, dynamic> toJson() => {'powod': powod};
+
+  factory TrescAnulowane.fromJson(Map<String, dynamic> j) =>
+      TrescAnulowane(powod: j['powod'] as String?);
+}
+
+class TrescRezygnacja extends Tresc {
+  /// ID cofanego zdarzenia (BIORĘ albo OFERTA) tego samego autora.
+  final String idZdarzenia;
+
+  const TrescRezygnacja({required this.idZdarzenia});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.rezygnacja;
+
+  @override
+  Map<String, dynamic> toJson() => {'idZdarzenia': idZdarzenia};
+
+  factory TrescRezygnacja.fromJson(Map<String, dynamic> j) =>
+      TrescRezygnacja(idZdarzenia: j['idZdarzenia'] as String);
+}
+
+/// „Nikogo nie ma” w punkcie o czasie `utworzono` zdarzenia.
+class TrescPunktPusty extends Tresc {
+  final String punktId;
+
+  const TrescPunktPusty({required this.punktId});
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.punktPusty;
+
+  @override
+  Map<String, dynamic> toJson() => {'punktId': punktId};
+
+  factory TrescPunktPusty.fromJson(Map<String, dynamic> j) =>
+      TrescPunktPusty(punktId: j['punktId'] as String);
+}
+
+// Czas w JSON zawsze w UTC (ISO 8601), żeby urządzenia z różnymi ustawieniami
+// porównywały go tak samo. Po odczycie wraca do czasu lokalnego: ekrany pokazują
+// godziny lokalne, a `==` na DateTime rozróżnia UTC i czas lokalny.
+// Do porównań momentów używajcie isBefore / isAfter / isAtSameMomentAs.
+String _czasDoJson(DateTime t) => t.toUtc().toIso8601String();
+DateTime _czasZJson(Object? s) => DateTime.parse(s as String).toLocal();

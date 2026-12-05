@@ -1,0 +1,25 @@
+name: pomoc_sasiedzka
+description: Pomoc sąsiedzka w kryzysie, bez internetu i bez serwera.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+# Tylko pakiety potrzebne wspólnej części. Każda osoba dopisuje swoje
+# (np. drift / sqflite_common_ffi, flutter_map, geolocator) w swojej gałęzi.
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2
+  uuid: ^4.5.1
+  crypto: ^3.0.6
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

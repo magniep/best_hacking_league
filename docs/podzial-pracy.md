@@ -4,38 +4,33 @@ Podział według warstw z [`technologie.md`](technologie.md). Każda osoba ma sw
 folder w kodzie, a styk z innymi to kilka interfejsów ustalonych z góry. Do czasu
 integracji każdy pracuje na atrapach, więc nikt nie czeka na nikogo.
 
-## Najpierw razem (ok. 45 min, przed rozejściem się)
+## Wspólna część: gotowa w `app/`
 
-Bez tego praca równoległa rozjedzie się przy łączeniu.
+Bez niej praca równoległa rozjechałaby się przy łączeniu. Jest już napisana,
+**ale nie była kompilowana** (powstała na komputerze bez Fluttera). Pierwsza
+osoba z Flutterem robi kroki z [`app/README.md`](../app/README.md)
+(`flutter create .`, `flutter analyze`, `flutter test`) i poprawia ewentualne
+błędy, zanim reszta zacznie na niej budować.
 
-1. **Szkielet projektu Flutter.** Zakłada go jedna osoba i wypycha do repo.
-   Foldery: `lib/komunikacja`, `lib/dane`, `lib/logika`, `lib/ui`, `lib/mapa`.
-   Zarządzanie stanem: najprostsze, czyli `provider` + `ChangeNotifier`.
-2. **Model zdarzenia.** Klasa `Zdarzenie` i **dokładne pola `tresc` dla każdego
-   typu**: RUTYNA, ZLECENIE, BIORĘ, ODEBRANE, PRZEKAZANE, DOSTARCZONE, ANULOWANE,
-   a do tego DYŻUR i OFERTA. To najważniejszy kontrakt w całym projekcie.
-3. **Interfejsy między warstwami:**
-   ```dart
-   abstract class Transport {                // osoba 1 → osoba 2
-     Stream<List<Zdarzenie>> get odebrane;
-     Future<void> synchronizuj(MagazynZdarzen magazyn);
-   }
+1. **Szkielet projektu Flutter** z folderami `lib/komunikacja`, `lib/dane`,
+   `lib/logika`, `lib/ui`, `lib/mapa`. Stan: `provider`.
+2. **Model zdarzenia** ([`lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart)):
+   12 typów z dokładnymi polami treści (tabela w
+   [`technologie.md`](technologie.md#typy-zdarzeń)). To najważniejszy kontrakt.
+3. **Interfejsy między warstwami** z atrapami, żeby nikt nie czekał:
 
-   abstract class MagazynZdarzen {           // osoba 2 → wszyscy
-     Future<void> dodaj(Zdarzenie z);
-     Future<List<Zdarzenie>> wszystkie();
-     String skrot();
-     Stream<void> get zmiany;
-   }
+   | Interfejs        | Plik                              | Kto dostarcza → kto używa | Atrapa |
+   |------------------|-----------------------------------|---------------------------|--------|
+   | `MagazynZdarzen` | `lib/dane/magazyn_zdarzen.dart`   | osoba 2 → wszyscy         | `MagazynWPamieci` |
+   | `Transport`      | `lib/komunikacja/transport.dart`  | osoba 1 → osoba 2         | (`FakeTransport` pisze osoba 1) |
+   | `Planer`         | `lib/logika/planer.dart`          | osoba 4 → osoba 2         | `PlanerBezPrzesiadek` |
+   | `PunktPrzekazania`, `Rutyna`, `Dyzur` | `lib/dane/model.dart` | wspólne | – |
 
-   abstract class Planer {                   // osoba 4 → osoba 2
-     PlanTrasy? zaplanuj(String zPunktu, String doPunktu, DateTime od,
-                         List<Rutyna> rutyny, List<Dyzur> dyzury);
-   }
-   ```
-4. **Wspólne dane do demo:** 10 punktów (już są w
-   [`map/data/przyklad.geojson`](../map/data/przyklad.geojson)) i rutyny 5–6
-   fikcyjnych osób, np. „Anna, Wierzbno → Plac Zbawiciela, pon–pt 12:15”.
+4. **Wspólne dane demo** ([`lib/dane/dane_demo.dart`](../app/lib/dane/dane_demo.dart)):
+   10 punktów (te same co w `map/data/przyklad.geojson`), 7 rutyn i dyżury.
+   Stałe ID, wszystkie rutyny codziennie (demo jest w niedzielę). Scenariusz:
+   insulina sztafetą Tomek → Anna → Marek, a Bartek jeździ tą samą trasą co Anna
+   15 min później (konflikt „dwie osoby biorą”).
 
 ---
 
@@ -78,8 +73,11 @@ Foldery: `lib/dane`, `lib/logika`. Serce aplikacji.
 
 Folder: `lib/ui`.
 
-- **Zgłoszenie w 3 krokach:** duże przyciski kategorii, nazwa, cel (tu wpinamy
-  mapę albo listę od osoby 4), ważność 48 h.
+- **Zgłoszenie w 3 krokach:** duże przyciski kategorii, nazwa, **dom
+  zamawiającego zaznaczony na mapie** (tu wpinamy mapę osoby 4 w trybie
+  `zaznaczDom`), ważność 48 h.
+- **Oferta dawcy:** ilość, punkt „zaniosę tutaj” (mapa osoby 4 w trybie
+  `wybierzPunkt` albo lista najbliższych), do kiedy; przycisk „nie dam rady”.
 - **Oś czasu zamawiającego:** etapy z godzinami, szacowany czas dostawy.
 - **Ekran kuriera:** „Twój odcinek: weź K7-B2 z punktu X”, przyciski **Biorę**,
   **Zostawiłem w punkcie Y**, **Nikogo nie ma**, oraz „nie jedź” dla przegranego
@@ -96,8 +94,9 @@ Folder: `lib/ui`.
 
 Foldery: `lib/mapa`, `lib/logika/planer`. Wszystko, co geograficzne.
 
-- **Widget `MapaPunktow`:** zielone i szare punkty, panel z **„Wybierz ten
-  punkt”**, lista najbliższych, ręczne „Jestem tutaj”. Szczegóły:
+- **Widget `MapaPunktow`:** zielone i szare punkty, **zaznaczanie domu**
+  zamawiającego (krok 3 zgłoszenia), panel **„Zaniosę tutaj”** dla dawcy, lista
+  najbliższych punktów, ręczne „Jestem tutaj”. Szczegóły:
   [`map/README.md`](../map/README.md).
 - **Podkład offline:** PMTiles, a jako plan B własny podkład z OSM.
 - **Planer CSA:** najwcześniejsze dotarcie z przesiadkami w punktach, tylko gdy
@@ -113,7 +112,7 @@ Foldery: `lib/mapa`, `lib/logika/planer`. Wszystko, co geograficzne.
 
 | Kiedy                | Co |
 |----------------------|----|
-| Teraz + 45 min       | Kontrakty i szkielet (razem) |
+| Na start             | Pierwsza osoba z Flutterem uruchamia szkielet z `app/` i poprawia błędy kompilacji |
 | Do ok. 6:00          | Każdy kończy swoją część na atrapach. Częste commity, każdy na swojej gałęzi |
 | 6:00–9:00            | **Integracja:** podmiana atrap na prawdziwe części, łączenie gałęzi do `main` |
 | 9:00–11:00           | **Próba scenariusza demo** na 2–3 laptopach, poprawki, **nagranie demo jako plan B** |
@@ -125,7 +124,8 @@ zdania o swojej części do `docs/`.
 
 ## Scenariusz demo, czyli cel integracji
 
-1. Laptop A: zgłoszenie „Insulina” do punktu na Żoliborzu.
+1. Laptop A: zgłoszenie „Insulina” z dostawą do domu na Żoliborzu (dom
+   zaznaczony na mapie).
 2. „Laptopy są blisko”: laptop B dostaje zgłoszenie i powiadomienie „to jest na
    Twojej trasie”.
 3. Laptopy B i C klikają „Biorę” → konflikt → C widzi „nie jedź”.
