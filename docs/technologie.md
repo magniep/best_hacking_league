@@ -1,40 +1,40 @@
 # Technologie
 
-Aplikacja mobilna we **Flutterze (język Dart)**, na **Androida**.
-Telefony wymieniają się danymi bezpośrednio przez Bluetooth i Wi-Fi,
-bez internetu i bez serwera.
+Aplikacja we **Flutterze (język Dart)**. Na hackathonie działa na **laptopach
+z Windows**, a ten sam kod trafi później na **Androida**. Urządzenia wymieniają
+się danymi bez internetu i bez centralnego serwera.
 
 > Ten plik jest też częścią wymaganej dokumentacji projektu
 > („informacja na temat wykorzystanych rozwiązań i technologii”).
 
-## Dlaczego Flutter i Android
+## Dlaczego Flutter
 
-- **Jeden kod, szybki rozwój.** Hot reload pozwala zobaczyć zmianę w UI w sekundę,
-  a to ma znaczenie przy 24 godzinach pracy.
-- **Komunikacja offline wymaga aplikacji natywnej.** Przeglądarka nie ma dostępu
-  do Bluetooth i Wi-Fi Direct w potrzebnym zakresie, a Flutter ma gotową wtyczkę.
-- **Android, nie iPhone.** Na iPhonie Apple ogranicza Bluetooth w tle, a Android
-  i iPhone nie łączą się bezpośrednio przez te same API. iPhone trafia do planów
-  rozwoju.
-- **Demo na fizycznych telefonach.** Emulator nie ma prawdziwego Bluetootha,
-  więc do testów komunikacji potrzebne są 3–4 telefony z Androidem.
+- **Jeden kod na laptopy (demo) i telefony (docelowo).** Logika, baza i ekrany
+  są wspólne; różni się tylko sposób przesyłania danych.
+- **Szybki rozwój.** Hot reload pokazuje zmianę w UI w sekundę, a to ma
+  znaczenie przy 24 godzinach pracy.
+- **Demo na laptopach.** Emulator nie ma prawdziwego Bluetootha, a laptopy są
+  pewniejsze na scenie. Spotkanie dwóch telefonów udaje przycisk
+  „laptopy są blisko”.
+- **iPhone poza MVP.** Apple ogranicza Bluetooth w tle, a Android i iPhone nie
+  łączą się bezpośrednio przez te same API.
 
 ## Pakiety
 
-| Do czego                       | Pakiet                                   | Uwagi |
-|--------------------------------|------------------------------------------|-------|
-| Komunikacja telefon–telefon    | `nearby_connections`                     | Nakładka na Google Nearby Connections (Bluetooth + Wi-Fi Direct), działa w pełni offline. Strategia `P2P_CLUSTER` (każdy z każdym). Wymaga Usług Google Play na telefonie. |
-| Baza danych w telefonie        | `sqflite` (albo `drift`)                 | SQLite. Przechowuje listę zdarzeń (RUTYNA, ZLECENIE, BIORĘ, …). |
-| Mapa                           | `maplibre_gl`                            | MapLibre, ten sam silnik i format stylu co prototyp w `map/`. Plan B: `flutter_map` + wtyczka do PMTiles. |
-| Lokalizacja                    | `geolocator`                             | GPS działa bez internetu. |
-| Uprawnienia                    | `permission_handler`                     | Bluetooth (skan, rozgłaszanie, łączenie), Wi-Fi w pobliżu, lokalizacja. |
-| Powiadomienia                  | `flutter_local_notifications`            | Tylko dla osoby wskazanej na najbliższy odcinek. |
-| Skrót bazy przy spotkaniu      | `crypto`                                 | SHA-256 ze zbioru ID zdarzeń: równe skróty = brak wymiany. |
-| Unikalne ID                    | `uuid`                                   | ID zdarzeń i losowe ID telefonu. |
-| Praca w tle (poza MVP)         | `flutter_foreground_task`                | Android wymaga usługi pierwszoplanowej, żeby skanować przy wygaszonym ekranie. Na demo wystarczy otwarta aplikacja. |
+| Do czego                    | Pakiet                                      | Uwagi |
+|-----------------------------|---------------------------------------------|-------|
+| Baza danych                 | `sqflite_common_ffi` (albo `drift`)         | SQLite. **Zwykły `sqflite` nie działa na Windows.** `drift` działa wszędzie i daje typowane zapytania. |
+| Mapa                        | `flutter_map`                               | MapLibre we Flutterze nie działa na komputerze. Mapa offline: patrz `map/README.md`. |
+| Komunikacja na laptopach    | `dart:io` (gniazda UDP/TCP)                 | Sieć lokalna bez internetu (np. hotspot z telefonu albo router bez łącza). Bez dodatkowych pakietów. |
+| Komunikacja na telefonach   | `nearby_connections`                        | Google Nearby Connections (Bluetooth + Wi-Fi Direct), w pełni offline. Tylko Android, poza demo. |
+| Serwer (gdy wraca internet) | Dart (`dart:io` albo `shelf`)               | Ten sam język co aplikacja, ten sam kod wymiany. |
+| Lokalizacja                 | `geolocator`                                | GPS bez internetu. Na laptopie zwykle brak GPS, więc pozycję wybiera się ręcznie. |
+| Powiadomienia               | `flutter_local_notifications`               | Tylko dla osoby wskazanej na najbliższy odcinek i dla zamawiającego. |
+| Skrót bazy                  | `crypto`                                    | SHA-256 ze zbioru ID zdarzeń: równe skróty = brak wymiany. |
+| Unikalne ID                 | `uuid`                                      | ID zdarzeń i losowe ID urządzenia. |
 
-Wyznaczanie trasy (CSA) i reguły wyboru kuriera piszemy sami w czystym Dart,
-bez bibliotek. To mało kodu i działa lokalnie na danych z telefonu.
+Wyznaczanie trasy (CSA), kolejkę chętnych i regułę zwycięzcy piszemy sami
+w czystym Dart, bez bibliotek. To mało kodu i działa lokalnie.
 
 ## Architektura
 
@@ -42,47 +42,82 @@ Cztery warstwy. Każda zależy tylko od warstwy pod sobą, więc można je pisa�
 równolegle.
 
 ```
-┌─────────────────────────────────────────────┐
-│ UI (ekrany, mapa)                           │
-├─────────────────────────────────────────────┤
-│ Logika: stan zleceń z listy zdarzeń,        │
-│ CSA (trasa A→B), kolejka chętnych,          │
-│ reguła zwycięzcy, wygasanie rezerwacji      │
-├─────────────────────────────────────────────┤
-│ Dane: SQLite, lista niezmiennych zdarzeń    │
-├─────────────────────────────────────────────┤
-│ Komunikacja: interfejs Transport            │
-│  ├─ NearbyTransport   (telefony, Bluetooth) │
-│  └─ FakeTransport     (testy, bez telefonów)│
-└─────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────┐
+│ UI: zgłoszenie w 3 krokach, mapa punktów,        │
+│     oś czasu paczki, przycisk „Synchronizuj”     │
+├──────────────────────────────────────────────────┤
+│ Logika: stan zleceń z listy zdarzeń, CSA,        │
+│ kolejka chętnych, reguła zwycięzcy, wygasanie    │
+├──────────────────────────────────────────────────┤
+│ Dane: SQLite, jedna tabela niezmiennych zdarzeń  │
+├──────────────────────────────────────────────────┤
+│ Komunikacja: interfejs Transport                 │
+│  ├─ LanTransport     laptopy, sieć lokalna       │
+│  │                   + przycisk „laptopy są blisko” │
+│  ├─ ServerTransport  serwer, gdy wraca internet  │
+│  ├─ NearbyTransport  telefony (poza demo)        │
+│  └─ FakeTransport    testy w jednym procesie     │
+└──────────────────────────────────────────────────┘
 ```
 
 **Interfejs `Transport`** ukrywa sposób przesyłania. Logika mówi tylko „oto
-zdarzenia, których sąsiad nie ma”. `FakeTransport` pozwala testować logikę
-w jednym procesie, bez fizycznych telefonów, a później można dopisać np.
-przekaźnik przez internet, gdy sieć wraca, bez zmian w reszcie aplikacji.
+zdarzenia, których sąsiad nie ma”. Wymiana wygląda tak samo z każdym
+partnerem, czy to inny laptop, telefon czy serwer:
+
+1. skrót bazy (SHA-256 z posortowanych ID zdarzeń),
+2. jeśli różny: pełne listy ID,
+3. brakujące zdarzenia, **zamknięcia (DOSTARCZONE, ANULOWANE) najpierw**.
+
+## Baza danych
+
+Jedna tabela zdarzeń:
+
+| Kolumna          | Typ      | Opis                                                   |
+|------------------|----------|--------------------------------------------------------|
+| `id`             | UUID     | Unikalne ID zdarzenia                                  |
+| `typ`            | tekst    | RUTYNA, ZLECENIE, BIORĘ, ODEBRANE, PRZEKAZANE, DOSTARCZONE, ANULOWANE |
+| `id_zgloszenia`  | UUID     | Którego zgłoszenia dotyczy                             |
+| `tresc`          | JSON     | Dane zależne od typu (punkt, godzina, kategoria, …)    |
+| `utworzono`      | czas     | Kiedy powstało                                         |
+| `wazne_do`       | czas     | Po tym czasie urządzenie samo je usuwa                 |
+| `priorytet`      | liczba   | Pilne wymieniane w pierwszej kolejności                |
+
+Zdarzeń się nie zmienia ani nie nadpisuje. Stan zgłoszenia liczy się z ich
+listy, a połączenie danych dwóch urządzeń to suma zbiorów.
+
+## Serwery (gdy wraca internet)
+
+- Serwer to **tylko magazyn zdarzeń**, bez własnej logiki. Synchronizuje się
+  tym samym sposobem co dwa urządzenia.
+- Serwerów może być wiele, żaden nie jest główny. Synchronizują się między sobą.
+- Awaria serwera niczego nie psuje: każde urządzenie ma pełną kopię danych.
+- Na demo: 2 serwery na 2 laptopach, przycisk „internet wrócił” i wyłączenie
+  jednego serwera na żywo.
 
 ## Struktura repozytorium
 
-| Folder  | Co tam jest |
-|---------|-------------|
-| `app/`  | Aplikacja Flutter |
-| `map/`  | Prototyp mapy w przeglądarce: kontrakt danych GeoJSON, paleta, dane przykładowe. Styl i dane przenosimy do `maplibre_gl`. |
-| `docs/` | Dokumentacja |
+| Folder    | Co tam jest |
+|-----------|-------------|
+| `app/`    | Aplikacja Flutter |
+| `server/` | Serwer w Dart (magazyn zdarzeń) |
+| `map/`    | Prototyp mapy w przeglądarce: kontrakt danych GeoJSON, paleta, dane przykładowe. Wzór dla mapy we Flutterze. |
+| `docs/`   | Dokumentacja |
 
 ## Przygotowanie komputera
 
-1. Flutter SDK (`flutter doctor` ma nie pokazywać błędów dla Androida).
-2. Android Studio z Android SDK.
-3. Telefon z Androidem: włączone opcje programisty i debugowanie USB.
-4. W projekcie `minSdkVersion` co najmniej 23.
+1. **Flutter SDK.** `flutter doctor` ma nie pokazywać błędów dla „Windows”.
+2. **Visual Studio** (nie VS Code) z obciążeniem „Programowanie aplikacji
+   klasycznych w języku C++”. Bez tego aplikacja na Windows się nie zbuduje.
+3. Włączona obsługa Windows we Flutterze: `flutter config --enable-windows-desktop`.
+4. Na później (telefony): Android Studio z Android SDK.
 
 ## Do sprawdzenia w pierwszej godzinie
 
-- **Czas nawiązania połączenia w Nearby Connections** między dwoma telefonami.
-  Jeśli jest za długi, plan B: najważniejsze dane w samym sygnale Bluetooth,
-  bez łączenia.
-- **Czy `maplibre_gl` wczytuje plik mapy offline** (PMTiles albo MBTiles)
-  na Androidzie. Jeśli nie, przechodzimy na `flutter_map`.
-- **Uprawnienia Bluetooth na Androidzie 12+**: trzeba o nie poprosić w aplikacji,
-  inaczej Nearby nic nie znajdzie.
+- **Mapa offline we `flutter_map` na Windows:** kafelki wektorowe (PMTiles)
+  czy rastrowe (MBTiles). Szczegóły w `map/README.md`.
+- **Wykrywanie laptopów w sieci lokalnej:** czy rozgłaszanie UDP przechodzi
+  przez hotspot i zaporę Windows. Zapora zapyta o zgodę dla aplikacji: trzeba
+  zezwolić w sieci **prywatnej**.
+- **SQLite na Windows:** czy `sqflite_common_ffi` albo `drift` startuje
+  bez dodatkowych plików.
+- Na telefony (po demo): ile trwa nawiązanie połączenia w Nearby Connections.

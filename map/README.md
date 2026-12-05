@@ -2,57 +2,120 @@
 
 Mapa Warszawy działająca bez internetu z punktami przekazania paczek:
 zielone są otwarte (trwa dyżur), szare zamknięte. Mapa nie pokazuje paczek
-ani ich statusu.
+ani ich statusu (to robi oś czasu u zamawiającego).
 
-Działa w przeglądarce (MapLibre GL JS). Te same pliki stylu i danych zadziałają
-w aplikacji na Androida (MapLibre Native albo WebView), więc nic się nie zmarnuje,
-niezależnie od tego, czy demo będzie na laptopach, czy na telefonach.
+Mapa ma dwa zadania:
+1. **pokazać punkty** i ich stan,
+2. **pozwolić wybrać punkt** jako cel zgłoszenia (krok 3 zgłoszenia:
+   „punkt odbioru z mapy albo z listy najbliższych”).
 
-## Uruchomienie
+## Docelowo: Flutter, `flutter_map`
 
-Strona musi być serwowana przez HTTP (moduły JS i `fetch` nie działają z `file://`):
+Aplikacja jest we Flutterze, a demo na laptopach z Windows. MapLibre we
+Flutterze nie działa na komputerze, więc mapę robimy w **`flutter_map`**
+(+ `latlong2` do współrzędnych i odległości). Ogólny opis technologii:
+[`docs/technologie.md`](../docs/technologie.md).
 
+### Co przenosimy z prototypu bez zmian
+
+- **kontrakt danych** (niżej): lista punktów z polem `open`,
+- **paletę i kształty**: pełne zielone koło = otwarty, puste szare = zamknięty,
+- **dane przykładowe**: [`data/przyklad.geojson`](data/przyklad.geojson).
+
+Kod JS i warstwy MapLibre się nie przenoszą. W `flutter_map` punkty to zwykłe
+widgety (`MarkerLayer`), więc jest nawet prościej.
+
+### Proponowany interfejs widgetu
+
+Mapa nie wie nic o zdarzeniach ani synchronizacji. Dostaje listę punktów
+i zgłasza, co wybrał użytkownik:
+
+```dart
+class PunktPrzekazania {
+  final String id, name, category, address;
+  final LatLng polozenie;
+  final bool open;
+  final String? openUntil; // "HH:MM", null gdy zamknięty
+}
+
+MapaPunktow(
+  punkty: List<PunktPrzekazania>,
+  mojaPozycja: LatLng?,                       // z GPS albo ustawiona ręcznie
+  onWybrano: (PunktPrzekazania p) {...},     // „Wybierz ten punkt” w kroku 3
+  onUstawionoPozycje: (LatLng p) {...},      // ręczne „Jestem tutaj”
+)
 ```
-cd map
-python -m http.server 8123
-```
 
-i otworzyć http://localhost:8123.
+Gdy warstwa danych przeliczy stan punktów (np. ktoś zaczął dyżur), przekazuje
+nową listę i widget się przerysowuje.
 
-Na razie podkład mapy i biblioteka MapLibre są pobierane z internetu.
-Wersja offline to zadanie osoby A (niżej).
+## Mapa podkładowa offline
 
-## Struktura
+To główna rzecz do sprawdzenia w pierwszej godzinie. Kolejność prób:
 
-| Plik                     | Co to jest                                                |
-|--------------------------|-----------------------------------------------------------|
-| `index.html`             | Strona z mapą                                             |
-| `src/mapa.js`            | Wczytanie danych i warstwy na mapie                       |
-| `src/kolory.js`          | Paleta w jednym miejscu                                   |
-| `data/przyklad.geojson`  | Dane przykładowe zgodne z kontraktem                      |
+1. **Kafelki wektorowe z pliku PMTiles**: `vector_map_tiles` + wtyczka do
+   PMTiles. Mały plik (30–60 MB dla Warszawy, `pmtiles extract` z Protomaps,
+   bbox Warszawy, maxzoom 15). Trzeba sprawdzić, czy działa na Windows.
+2. **Plan B: własny prosty podkład z OpenStreetMap.** Główne ulice, Wisła i
+   granice dzielnic jako GeoJSON, rysowane przez `PolylineLayer` /
+   `PolygonLayer`. Kilka MB, zero dodatkowych pakietów, działa wszędzie.
+   Graf dróg Warszawy ma już skrypt na gałęzi `osm_demo`; można z niego
+   wyeksportować główne ulice.
+
+**Nie pobierajcie hurtowo kafelków z `tile.openstreetmap.org`.** Zasady OSM
+tego zabraniają, a serwer blokuje takie pobieranie.
+
+Plik mapy (`*.pmtiles`, `*.mbtiles`) nie trafia do repo (jest w `.gitignore`).
 
 ## Podział pracy
 
-**Osoba A: mapa działa offline**
-- wygenerować `warszawa.pmtiles` (Protomaps, `pmtiles extract`, bbox Warszawy, maxzoom 15),
-- lokalny styl w wysokim kontraście, który czyta ten plik (biblioteka `pmtiles` + `maplibregl.addProtocol`),
-- spakować lokalnie czcionkę **Noto Sans Regular** (tylko jej używają nasze etykiety; podkład może wymagać też Bold i Italic) i ikony stylu,
-- wgrać MapLibre GL JS do `vendor/` zamiast CDN,
-- serwer musi obsługiwać zapytania „Range” (PMTiles ich wymaga; `python -m http.server`
-  ich **nie** obsługuje, więc potrzebny jest inny serwer albo plan B z MBTiles),
+**Osoba A: podkład działa offline**
+- sprawdzić wariant 1 (PMTiles we `flutter_map` na Windows), a jeśli nie
+  działa w ciągu ok. godziny, przejść na wariant 2,
+- stonowany, jasny podkład, żeby nasze punkty były najmocniejsze na ekranie,
 - test przy wyłączonym Wi-Fi,
-- podmiana stałej `STYL_MAPY` w `src/mapa.js`.
+- opisać tutaj, skąd wziąć plik mapy i jak go wygenerować.
 
-**Osoba B: co widać na mapie**
-- dolny panel zamiast okienka (popup) po kliknięciu, duże elementy dotykowe,
-- odświeżanie na żywo, gdy punkt się otwiera albo zamyka (`mapa.getSource('punkty').setData(...)`),
+**Osoba B: punkty i wybór celu**
+- widget `MapaPunktow` z punktami wg palety (niżej) i nazwami,
+- dotknięcie punktu: dolny panel z nazwą, „Otwarte do 18:00” / „Zamknięte”,
+  adresem i dużym przyciskiem **„Wybierz ten punkt”**,
+- **lista najbliższych punktów** posortowana po odległości od mojej pozycji
+  (otwarte na górze), jako alternatywa dla mapy,
+- **ręczne ustawienie pozycji** (np. przytrzymanie na mapie: „Jestem tutaj”),
+  bo laptop nie ma GPS,
 - legenda (zielony = otwarty, szary = zamknięty),
 - prawdziwa lista punktów przekazania w Warszawie zamiast danych przykładowych.
 
+Osoba B nie czeka na osobę A: do czasu podkładu offline pracuje na zwykłym
+podkładzie z internetu albo na samych punktach na pustym tle.
+
+## Prototyp w przeglądarce (ten folder)
+
+Strona w `index.html` (MapLibre GL JS) to szybki prototyp: pokazuje kontrakt,
+paletę i dane przykładowe na prawdziwej mapie. Nie jest częścią aplikacji.
+
+Uruchomienie (strona musi być serwowana przez HTTP):
+
+```
+python -m http.server 8123 --bind 127.0.0.1 --directory map
+```
+
+i otworzyć http://localhost:8123. Podkład i biblioteka MapLibre są pobierane
+z internetu.
+
+| Plik                     | Co to jest                                  |
+|--------------------------|---------------------------------------------|
+| `index.html`             | Strona z mapą                               |
+| `src/mapa.js`            | Wczytanie danych i warstwy na mapie         |
+| `src/kolory.js`          | Paleta w jednym miejscu                     |
+| `data/przyklad.geojson`  | Dane przykładowe zgodne z kontraktem        |
+
 ## Kontrakt danych
 
-Mapa dostaje **jeden plik GeoJSON** (`FeatureCollection`) z listą punktów
-przekazania. Każdy obiekt ma pole `properties.kind` (na razie zawsze `"point"`),
+Dane przykładowe są w **jednym pliku GeoJSON** (`FeatureCollection`) z listą
+punktów przekazania. W aplikacji te same pola trafiają do klasy
+`PunktPrzekazania` (wyżej). Każdy obiekt ma pole `properties.kind` (na razie zawsze `"point"`),
 żeby w przyszłości dało się dodać inne rodzaje obiektów bez zmiany formatu.
 Mapa nie wie nic o synchronizacji ani o zdarzeniach. Dostaje gotową listę
 punktów ze stanem i tylko ją rysuje.
@@ -70,7 +133,7 @@ Geometria: `Point`.
 | `name`      | string            | Nazwa do wyświetlenia, np. `"Parafia św. Barbary"`          |
 | `category`  | string            | `parafia`, `dom_kultury`, `apteka`, `sklep`, `biblioteka`, `inne` |
 | `address`   | string            | Adres punktu (to miejsce publiczne, nie prywatne)           |
-| `open`      | boolean           | Czy teraz trwa czyjś dyżur                                  |
+| `open`      | boolean           | Czy teraz trwa czyjś dyżur. Liczy go warstwa danych z grafiku dyżurów i zgłoszeń „w punkcie nikogo nie ma”. |
 | `openUntil` | string \| null    | Do której trwa dyżur, `"HH:MM"`; `null`, gdy zamknięty      |
 
 Przykład: [`data/przyklad.geojson`](data/przyklad.geojson).
@@ -96,5 +159,16 @@ Kontrast z białym tłem (sprawdzony): zielony 5.1:1, czyli powyżej 4.5:1
 (WCAG AA dla tekstu). Szary `#8A8F98` ma 3.3:1: wystarcza dla kształtów
 (próg 3:1), ale tekst zamkniętych punktów jest ciemniejszy (`#5F6368`).
 
-Kolory są zebrane w jednym miejscu w kodzie (`src/kolory.js`), żeby zmiana palety
-była zmianą jednej linijki.
+Kolory trzymamy w jednym miejscu w kodzie (w prototypie `src/kolory.js`),
+żeby zmiana palety była zmianą jednej linijki. We Flutterze:
+
+```dart
+class KoloryMapy {
+  static const punktOtwarty   = Color(0xFF1B7F3B);
+  static const punktZamkniety = Color(0xFF8A8F98);
+  static const tekstZamkniety = Color(0xFF5F6368);
+  static const mojaPozycja    = Color(0xFF2979FF);
+  static const tekst          = Color(0xFF1A1A1A);
+  static const obwodka        = Color(0xFFFFFFFF);
+}
+```
