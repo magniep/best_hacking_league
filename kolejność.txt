@@ -1,0 +1,11 @@
+kolejność:
+1. gogle maps z offline nieprzejezdnymi trasami
+2. zgłaszanie przez 1 sluzbe lub k uzytkownikow
+3. dwie kolejki (zgloszen i napraw) dla sluzb - po priorytecie drogi (wcześniej ustalonym)
+4. ludzie widza szacowany czas napraw (po typie zgłoszenia + miejscu w kolejce)
+
+
+pomysły na przyszlosc:
+1. ludzie jako siec
+2. szukanie najbliższego X
+3. antyatakowy system (oznaczanie złych zgloszen)
