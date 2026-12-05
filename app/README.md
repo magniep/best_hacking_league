@@ -4,20 +4,20 @@ Szkielet wspólnej części: model zdarzenia, interfejsy między warstwami
 i dane demo. Opis technologii: [`docs/technologie.md`](../docs/technologie.md),
 podział pracy: [`docs/podzial-pracy.md`](../docs/podzial-pracy.md).
 
-> **Ten szkielet nie był jeszcze kompilowany.** Powstał na komputerze bez
-> Fluttera. Pierwsza osoba z Flutterem robi kroki niżej i poprawia ewentualne
-> błędy, zanim reszta zacznie na nim budować.
+Szkielet został skompilowany i uruchomiony na Linuksie (Flutter 3.47):
+`flutter analyze` nie zgłasza błędów, a `flutter test` przechodzi. Na Windows
+i Androidzie jeszcze nie był budowany.
 
 ## Pierwsze uruchomienie (jednorazowo)
 
 W folderze `app/`:
 
 ```
-flutter create --platforms=windows,android --project-name pomoc_sasiedzka .
+flutter create --platforms=linux,windows,android --project-name pomoc_sasiedzka .
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d windows
+flutter run -d linux      # albo: -d windows
 ```
 
 `flutter create .` w istniejącym folderze tylko **dodaje brakujące pliki**
@@ -26,6 +26,9 @@ flutter run -d windows
 `test/widget_test.dart`, przywróćcie naszą wersję (`git checkout -- lib/main.dart`)
 i usuńcie wygenerowany `test/widget_test.dart`.
 
+`flutter create` dopisuje też do `analysis_options.yaml` blok `analyzer: exclude`
+z folderami platform. Jest nieszkodliwy; można go zostawić albo cofnąć.
+
 Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
 (szczegóły w `docs/technologie.md`).
 
@@ -33,10 +36,10 @@ Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
 
 | Folder            | Osoba | Co tam jest |
 |-------------------|-------|-------------|
-| `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart` |
+| `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart`, `urzadzenie.dart` (losowe ID urządzenia = `autor` zdarzeń) |
 | `lib/komunikacja/`| 1     | `transport.dart` (interfejs) |
-| `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera tras, osoba 4) |
-| `lib/ui/`         | 3     | Ekrany |
+| `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera tras, osoba 4), `rutyny.dart` (`aktywneRutyny`: rutyny bez tych, z których autor zrezygnował) |
+| `lib/ui/`         | 3     | Ekran startowy, cztery formularze, `components/` (własne przyciski i pola). Spis: [`lib/ui/README.md`](lib/ui/README.md) |
 | `lib/mapa/`       | 4     | Mapa punktów |
 | `test/`           | wszyscy | Testy wspólnej części |
 
@@ -47,5 +50,13 @@ Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
   powiedzcie reszcie, potem zmieniajcie.
 - Nowe pole w treści zdarzenia dopisujemy jako **opcjonalne**, żeby starsze
   zdarzenia dalej dało się wczytać.
+- Zmiany w kontrakcie po szkielecie: nowy typ zdarzenia `mamNadmiar`
+  (`TrescMamNadmiar`: nazwa, ilość; punkt i termin opcjonalne) dla przycisku „Posiadam”
+  oraz opcjonalne pole `adres` w `TrescZlecenie`.
+- `TrescRezygnacja` wskazująca na ID rutyny oznacza jej usunięcie przez autora
+  (wcześniej opisana tylko dla BIORĘ i OFERTY). Planer powinien brać rutyny
+  przez `aktywneRutyny` z `lib/logika/rutyny.dart`.
+- Dane trzymamy na demo w pamięci (`MagazynWPamieci`), bez SQLite. Opis:
+  „Trzymanie danych” w [głównym README](../README.md).
 - Dane demo mają **stałe ID** (`demo-...`). Każdy laptop wczytuje te same
   zdarzenia, więc po synchronizacji nie powstają duplikaty.

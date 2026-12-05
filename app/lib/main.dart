@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import 'dane/dane_demo.dart';
 import 'dane/magazyn_zdarzen.dart';
+import 'dane/urzadzenie.dart';
 import 'logika/planer.dart';
+import 'ui/ekran_startowy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +18,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<MagazynZdarzen>.value(value: magazyn),
+        Provider<Urzadzenie>.value(value: Urzadzenie.losowe()),
         // Osoba 4 podmienia atrapę na planer CSA.
         Provider<Planer>.value(value: const PlanerBezPrzesiadek()),
       ],
@@ -36,30 +39,6 @@ class Aplikacja extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const EkranStartowy(),
-    );
-  }
-}
-
-/// Tymczasowy ekran: pokazuje, że szkielet działa. Osoba 3 zastępuje go swoimi ekranami.
-class EkranStartowy extends StatelessWidget {
-  const EkranStartowy({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final magazyn = context.read<MagazynZdarzen>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pomoc sąsiedzka – szkielet')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Punkty przekazania: ${punktyDemo.length}'),
-            Text('Zdarzenia w magazynie: ${magazyn.identyfikatory().length}'),
-            const SizedBox(height: 8),
-            SelectableText('Skrót bazy: ${magazyn.skrot().substring(0, 12)}…'),
-          ],
-        ),
-      ),
     );
   }
 }

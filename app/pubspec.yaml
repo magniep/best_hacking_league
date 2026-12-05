@@ -15,6 +15,7 @@ dependencies:
   uuid: ^4.5.1
   crypto: ^3.0.6
   latlong2: ^0.9.1
+  cupertino_icons: ^2.0.0
 
 dev_dependencies:
   flutter_test:
