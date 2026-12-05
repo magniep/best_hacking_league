@@ -16,6 +16,7 @@ Założenia: system działa bez służb, bo te mają za dużo pracy, więc ludzi
 
 ## Trasa A → B
 - Rutyny traktujemy jak rozkład jazdy: każda rutyna to kurs między **punktami przekazania** o danej godzinie.
+- Rutyny jednorazowe (kryzysowe): w blackoucie zwykłe dojazdy do pracy znikają, więc można jednym kliknięciem dodać kurs tylko na dany dzień, np. "jutro idę po wodę do punktu X", "jadę na dyżur do szpitala".
 - Algorytm: CSA (Connection Scan Algorithm), czyli najwcześniejsze dotarcie z przesiadkami. Wybieramy trasy z najmniejszą liczbą przesiadek.
 - Paczkę można zostawić i odebrać w punkcie tylko wtedy, gdy trwa w nim czyjś dyżur.
 - Ostatni odcinek: z punktu najbliżej odbiorcy do jego domu. Dostarcza kurier, którego rutyna przechodzi obok.
@@ -74,7 +75,8 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - **Szafka:** lista rzeczy, które ktoś jest gotów oddać. "Chcę od kogokolwiek" trafia tylko do osób w pobliżu, które mają tę rzecz w szafce.
 
 ## Technologia
-- Technologia jeszcze otwarta (Flutter albo Python), da się dostosować później. Test Anny: Python + Bluetooth (RFCOMM) między dwoma ThinkPadami. Mapa w `osm_demo` też jest w Pythonie.
+- Demo: 2 laptopy z Linuksem, prawdziwy Bluetooth (test Anny: Python + RFCOMM między dwoma ThinkPadami).
+- Język i biblioteki jeszcze otwarte (Flutter albo Python), da się dostosować później.
 - Flutter (jeśli wybrany): ten sam kod na laptopie (demo) i później na Androidzie.
 - Komunikacja schowana za jedną warstwą (propozycja):
   - na laptopach: sieć lokalna bez internetu (np. hotspot) + przycisk "laptopy są blisko", który udaje spotkanie przez Bluetooth,
@@ -108,6 +110,10 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - **Mapa:** mapa offline (OpenStreetMap) wgrana wcześniej, ok. 30–60 MB dla Warszawy. GPS działa bez internetu. Mapą zajmuje się osobna osoba w zespole.
 - **Prywatność:** adres jest w danych (zakładamy uczciwość), ale aplikacja pokazuje go tylko kurierowi ostatniego odcinka.
 - **Leki od innych ludzi:** dozwolone. Zakładamy, że zamawiający wie, czego potrzebuje i jak to brać. Zgłoszenie i oferta zawsze podają nazwę i dawkę (np. Letrox 75).
+- **Rutyny w blackoucie się sypią** (zamknięte biura i szkoły, stojące tramwaje, stacje paliw bez prądu). Odpowiedź: rutyny jednorazowe.
+- **Wrażliwe dane w każdym telefonie:** adres + nazwa leku to dane o zdrowiu (RODO). Złodziej z aplikacją widzi, kto jest chory i sam w domu oraz gdzie leżą leki. Odpowiedź: szyfrowanie adresu (plany rozwoju).
+- **Zalew fałszywych zgłoszeń** z jednego zepsutego albo złośliwego urządzenia. Odpowiedź: limit zgłoszeń na urządzenie (niżej).
+- **Start od zera:** nikt nie instaluje aplikacji kryzysowej przed kryzysem. Jury zapyta, skąd będą ludzie.
 - **Motywacja:** kurier nie zbacza z trasy, więc pomoc prawie nic go nie kosztuje. Nagrody tylko symboliczne, bez płacenia.
 
 ## Odrzucone
@@ -118,8 +124,11 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 
 ## Zakres na hackathon
 - Rutyny, punkty przekazania i zlecenie A→B.
-- Wymiana danych między 2–3 laptopami (udawane spotkania Bluetooth).
+- Wymiana danych przez prawdziwy Bluetooth między 2 laptopami z Linuksem.
 - Wskazanie kuriera i rozstrzygnięcie konfliktu na żywo.
+- Rutyny jednorazowe.
+- Limit zgłoszeń: np. 5 na dobę na urządzenie. Każde urządzenie samo ignoruje nadmiarowe zgłoszenia z tego samego ID. Bez podpisów chroni przed błędem i zwykłym nadużyciem, nie przed kimś, kto celowo zmienia ID.
+- Pole `wersja` w treści każdego zdarzenia, żeby późniejsze zmiany formatu (np. szyfrowanie adresu) nie psuły starszych wersji aplikacji.
 - Na slajdach: "od kogokolwiek", szafka, nagrody, symulator miasta, wersja na telefony.
 - Argumenty na prezentację: twierdzenie CAP (przy zerwanej sieci wybieramy dostępność i akceptujemy rzadkie podwójne kursy); punktem odniesienia w kryzysie jest kartka na klatce schodowej, nie UberEats.
 
@@ -131,6 +140,7 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 ## Plany rozwoju (poza MVP)
 - Zasięg zgłoszenia: najpierw blisko celu, promień rośnie z czasem (opłaca się dopiero przy dużej skali).
 - Podpisy cyfrowe zdarzeń.
+- Szyfrowanie adresu kluczem punktu docelowego: klucze punktów są wgrane razem z listą punktów, a kurier dostaje adres dopiero przy odbiorze paczki w punkcie.
 - Wersja na telefony z prawdziwym Bluetooth; iPhone.
 - Mieszkania prywatne jako punkty przekazania.
 - LoRa / Meshtastic dla większego zasięgu.
