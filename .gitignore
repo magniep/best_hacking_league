@@ -6,3 +6,8 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# open_street_map_demo: pliki generowane przez graf_warszawy_z_pliku.py
+open_street_map_demo/cache/
+open_street_map_demo/*.graphml
+open_street_map_demo/dane_osm/
