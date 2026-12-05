@@ -21,15 +21,9 @@ Założenia: system działa bez służb, bo te mają za dużo pracy, więc ludzi
 - Pełna trasa służy tylko do szacunku czasu dostawy. Wiążący jest tylko najbliższy odcinek, a w każdym punkcie następny liczymy od nowa na świeższych danych.
 - "Chcę od kogokolwiek" = najpierw znaleźć dawcę, potem zwykłe zlecenie A→B, gdzie A to punkt, do którego dawca sam doniósł rzecz.
 
-## Zgłoszenie (3 kroki)
-1. Kategoria z dużych przycisków: leki, woda, jedzenie, dziecko, inne.
-2. Nazwa: krótki tekst, np. "Insulina X, 1 wkład".
-3. Cel: punkt odbioru z mapy albo z listy najbliższych.
-Czas ważności: domyślnie 48 h, można zmienić.
-
 ## Punkty przekazania
 - Stałe miejsca: parafie, domy kultury, sklepy, apteki, spółdzielnie mieszkaniowe, siedziby organizacji, harcówki. Właściciele zgadzają się na to przed kryzysem. Lista punktów jest wgrana do aplikacji wcześniej.
-- Punkt = miejsce + grafik dyżurów wolontariuszy (wolontariusz obsługuje punkt na swojej zmianie). Wolontariusz zapisuje się na zmianę w aplikacji, a grafik rozchodzi się przez Bluetooth. Punkt jest otwarty tylko wtedy, gdy ktoś ma aktywną zmianę.
+- Punkt = miejsce + grafik dyżurów wolontariuszy. Wolontariusz zapisuje się na zmianę w aplikacji, a grafik rozchodzi się przez Bluetooth. Punkt jest otwarty tylko wtedy, gdy ktoś ma aktywną zmianę.
 - Telefon albo laptop dyżurnego (na agregacie lub powerbanku) rozsyła dane wszystkim, którzy przechodzą obok.
 - Mieszkania prywatne jako punkty: poza MVP.
 - Każda paczka ma kod napisany markerem (np. K7-B2). Bez kodów QR.
@@ -51,13 +45,6 @@ Czas ważności: domyślnie 48 h, można zmienić.
    - dawca może kliknąć "nie dam rady", co cofa zgłoszenie od razu.
 6. Dalej działają punkty z dyżurami, więc tam zakładamy, że nic się nie sypie.
 
-## Statusy dla zamawiającego
-- Oś czasu z etapami: Przyjęte przez dawcę → Zostawione w punkcie X → Kurier wziął → W punkcie Y → Gotowe do odbioru.
-- Każdy etap pokazuje godzinę, kiedy się wydarzył ("stan na 14:05"), bo informacja dochodzi z opóźnieniem.
-- Szacowany czas dostawy z planu trasy.
-- Powiadomienie na telefonie zamawiającego, gdy dojdzie nowy etap.
-- Bez śledzenia kuriera na żywo, płatności i czatu.
-
 ## Kolizje (dwie osoby biorą to samo zlecenie)
 Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szybko wykryć i zmniejszyć ich koszt:
 1. **Punkt wydaje paczkę tylko raz**, pierwszemu kurierowi, po kodzie paczki.
@@ -73,37 +60,15 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 - **Szafka:** lista rzeczy, które ktoś jest gotów oddać. "Chcę od kogokolwiek" trafia tylko do osób w pobliżu, które mają tę rzecz w szafce.
 
 ## Technologia
-- Flutter: ten sam kod na laptopie (demo) i później na Androidzie.
-- Komunikacja schowana za jedną warstwą (propozycja):
-  - na laptopach: sieć lokalna bez internetu (np. hotspot) + przycisk "laptopy są blisko", który udaje spotkanie przez Bluetooth,
-  - na telefonach: Google Nearby Connections (działa offline: Bluetooth i Wi-Fi Direct).
-- Mapa na laptopach: `flutter_map` z mapą offline (MapLibre we Flutterze nie działa na komputerze).
-- Baza: jedna tabela zdarzeń w SQLite: ID (UUID), typ, ID zgłoszenia, treść, data utworzenia, data ważności, priorytet.
-- Wymiana: skrót bazy → jeśli różny, pełne listy ID → brakujące zdarzenia, zamknięcia pierwsze. Przeterminowane zdarzenia telefon sam usuwa.
-- Bateria: nadawanie "jestem tu" cały czas (tanie), nasłuch w impulsach (np. 5 s co 30 s).
-- Przycisk "Synchronizuj teraz": ciągły nasłuch przez ok. minutę, np. po wejściu do sklepu albo punktu.
-- Tryb ciągły (stały nasłuch) dla dyżurnych w punktach, którzy mają ładowarkę i chcą pomagać.
+- Android + Google Nearby Connections (działa offline: Bluetooth i Wi-Fi Direct).
 - Podpisy cyfrowe: poza MVP, bo zakładamy uczciwość. Każdy telefon ma losowe ID. Podpisy idą na slajd jako zabezpieczenie na przyszłość.
 - iPhone działa tylko przy otwartej aplikacji. W tle Apple ogranicza Bluetooth. Na hackathon iPhone tylko jako plan rozwoju.
-
-## Gdy wraca internet
-- Telefon z internetem synchronizuje się z serwerem tym samym sposobem co z innym telefonem: skrót → listy ID → brakujące zdarzenia.
-- Serwer to tylko magazyn zdarzeń, bez własnej logiki. Reguły (kolejka chętnych, zamknięcia, kolizje) działają tak samo.
-- Wymiana przez Bluetooth działa dalej równolegle, bo część ludzi nadal jest bez sieci. Telefony, które dostały dane z serwera, wiozą je do nich.
-- Serwerów może być wiele i żaden nie jest główny. Serwery synchronizują się między sobą tak samo jak telefony. Telefon ma listę serwerów i łączy się z dowolnym działającym.
-- Gdzie stoją serwery:
-  - chmura poza strefą klęski (inne miasta, kraje), dostępna, gdy wróci choć trochę łącza,
-  - punkty ze Starlinkiem (jak ukraińskie Punkty Niezłomności),
-  - urządzenie w punkcie bez internetu (laptop, stary telefon z hotspotem, Raspberry Pi): rozsyła własne Wi-Fi i ludzie w promieniu kilkudziesięciu metrów synchronizują się z nim od razu.
-- Jedno urządzenie na punkt wystarczy. Dane to kilka MB, serwer kilkadziesiąt MB RAM. Ograniczeniem jest prąd (powerbank, agregat), nie pamięć.
-- Awaria serwera niczego nie psuje: każdy telefon ma pełną kopię danych, a przy braku serwerów zostaje Bluetooth.
-- Na demo: 2 serwery na 2 laptopach, przycisk "internet wrócił", wyłączenie jednego serwera na żywo.
 
 ## Ryzyka
 - **Tempo to godziny, nie minuty.** System służy potrzebom na dziś i jutro, nie zastępuje 112.
 - **Instalacja w kryzysie.** Sklep z aplikacjami nie działa. Rozwiązania: aplikacja rozsyła się sama z telefonu na telefon i jest przydatna na co dzień.
 - **Bateria:** skanowanie co kilkadziesiąt sekund, powerbanki w punktach przekazania.
-- **Mapa:** mapa offline (OpenStreetMap) wgrana wcześniej, ok. 30–60 MB dla Warszawy. GPS działa bez internetu. Mapą zajmuje się osobna osoba w zespole.
+- **Mapa:** mapa offline (OpenStreetMap, np. MapLibre) wgrana wcześniej, ok. 30–60 MB dla Warszawy. GPS działa bez internetu. Mapą zajmuje się osobna osoba w zespole.
 - **Prywatność:** w danych tylko punkt przekazania najbliżej odbiorcy. Dokładny adres na kartce na paczce.
 - **Leki na receptę od obcych** są ryzykowne. Leki tylko z apteki albo od rodziny.
 - **Motywacja:** kurier nie zbacza z trasy, więc pomoc prawie nic go nie kosztuje. Nagrody tylko symboliczne, bez płacenia.
@@ -116,17 +81,18 @@ Bez serwera nie da się ich wykluczyć w 100%. Da się je za to ograniczyć, szy
 
 ## Zakres na hackathon
 - Rutyny, punkty przekazania i zlecenie A→B.
-- Wymiana danych między 2–3 laptopami (udawane spotkania Bluetooth).
+- Wymiana danych przez Bluetooth między 3–4 Androidami.
 - Wskazanie kuriera i rozstrzygnięcie konfliktu na żywo.
-- Na slajdach: "od kogokolwiek", szafka, nagrody, symulator miasta, wersja na telefony.
-- Argumenty na prezentację: twierdzenie CAP (przy zerwanej sieci wybieramy dostępność i akceptujemy rzadkie podwójne kursy); punktem odniesienia w kryzysie jest kartka na klatce schodowej, nie UberEats.
+- Na slajdach: "od kogokolwiek", szafka, nagrody, symulator miasta.
 
-## Plany rozwoju (poza MVP)
-- Zasięg zgłoszenia: najpierw blisko celu, promień rośnie z czasem (opłaca się dopiero przy dużej skali).
-- Podpisy cyfrowe zdarzeń.
-- Wersja na telefony z prawdziwym Bluetooth; iPhone.
-- Mieszkania prywatne jako punkty przekazania.
-- LoRa / Meshtastic dla większego zasięgu.
-
-## Do sprawdzenia
+## Do omówienia (z zewnętrznej propozycji)
+- SQLite w telefonie + wymiana "plotką".
+- Przycisk "Synchronizuj teraz" (krótkie intensywne szukanie sąsiadów, np. w sklepie).
+- Zgłoszenie w 3 polach: kategoria, nazwa, cel + czas ważności.
+- Bateria: nadawanie cały czas, skanowanie co 10–30 s (nie "2 s co kilka minut").
+- Zasięg zgłoszenia: limit odległości od celu rosnący z czasem zamiast limitu przeskoków.
 - Do sprawdzenia w 1. godzinie: ile trwa nawiązanie połączenia w Nearby Connections. Plan B: najważniejsze dane w samym sygnale Bluetooth, bez łączenia.
+
+## Otwarte decyzje
+- Czy dodać opcjonalny przekaźnik w sieci, gdy internet wraca?
+- "Wolontariusz do paczkomatu": co to znaczy?
