@@ -102,20 +102,3 @@ zadania do wykonania które zadeklarowaliśmy sie wykonać.
 
 
 
-
-## Stack technologiczny
-
-Aplikacja na system Android, bez serwera. Telefony iPhone odpadają (ograniczenia Bluetootha w tle), więc wybór frameworka Flutter wynika z tego, że ktoś w zespole go zna, a nie z cross-platformowości.
-
-| Warstwa | Wybór |
-|---|---|
-| Język i UI | framework do aplikacji mobilnych Flutter z językiem programowania Dart, tylko na system Android |
-| Komunikacja | biblioteka flutterowa `nearby_connections`, która opakowuje usługę Google Nearby Connections (łączność między telefonami przez Bluetooth i Wi-Fi Direct); tryb połączeń `P2P_CLUSTER` (każdy z każdym) |
-| Uprawnienia | biblioteka flutterowa `permission_handler` (prośby o zgodę na Bluetooth, Wi-Fi i lokalizację) |
-| Praca w tle | biblioteka flutterowa `flutter_foreground_task` (utrzymuje aplikację działającą przy zgaszonym ekranie) albo pominąć: na demo aplikacja jest po prostu otwarta |
-| Baza | biblioteka flutterowa `sqflite`, która daje dostęp do bazy danych SQLite (jeden plik w telefonie); jedna tabela zdarzeń, tylko lokalnie |
-| Format zdarzenia | format tekstowy JSON, ID = skrót treści |
-| Logika | czysty pakiet w języku Dart bez zależności od frameworka Flutter, testowany na komputerze |
-| Trasy A→B | własna implementacja algorytmu CSA (Connection Scan Algorithm, wyszukiwanie połączeń z przesiadkami) w języku Dart |
-| Mapa | biblioteka flutterowa `flutter_map` (wyświetlanie map) z kafelkami offline z pliku w formacie MBTiles (jeden plik z obrazkami mapy), zbudowanego z danych projektu OpenStreetMap; albo sama lista punktów |
-| Dane pomocnicze | skrypt w języku Python z gałęzi `osm_demo`: jednorazowe policzenie czasów przejazdu między punktami przekazania |
