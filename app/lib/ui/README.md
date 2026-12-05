@@ -1,7 +1,48 @@
 # Ekrany (osoba 3)
 
-Zgłoszenie w 3 krokach, oś czasu zamawiającego, ekran kuriera, rutyna i dyżur,
-pasek synchronizacji. Zakres: `docs/podzial-pracy.md`, „Osoba 3”.
+Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
+`docs/podzial-pracy.md`, „Osoba 3”.
 
-Do czasu integracji: stan z ręcznie wpisanych zdarzeń (`MagazynWPamieci`
-+ `zdarzeniaDemo` z `lib/dane/`).
+## Co już jest
+
+| Plik | Co to jest |
+|---|---|
+| `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Mam lek, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
+| `moje_zadanie.dart` | treść ramki: `najblizszeZadanie` liczy ją ze zdarzeń (dyżur, przewóz) |
+| `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku, zapisuje `TrescZlecenie` |
+| `posiadam_formularz.dart` | zgłoszenie nadmiaru leku, zapisuje `TrescMamNadmiar` |
+| `edytuj_rutyny_formularz.dart` | lista moich rutyn: edycja, usuwanie (`TrescRezygnacja`), dodawanie |
+| `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
+| `zdarzenia_builder.dart` | `ZdarzeniaBuilder`: przebudowuje widget po każdej zmianie w magazynie |
+| `pomoc_w_punkcie_formularz.dart` | nowy dyżur w punkcie, zapisuje `TrescDyzur` |
+| `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
+| `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i „Posiadam”: 85 leków ratujących i podtrzymujących życie, bez kategorii |
+
+## Komponenty (`components/`)
+
+Wygląd definiujemy tutaj, a ekrany tylko z tego korzystają. Nową wariację
+przycisku albo pola dodajemy jako osobny plik w tym folderze.
+
+| Plik | Co to jest |
+|---|---|
+| `app_colors.dart` | `AppColors`: stałe kolory, w tym bordowy akcent |
+| `task_frame.dart` | `TaskFrame`: ramka „Moje zadanie” z szarą obwódką |
+| `big_choice_button.dart` | `BigChoiceButton`: duży przycisk z tytułem i opisem, biały albo w podanym kolorze, opcjonalnie z serduszkiem; `onPressed: null` = wyłączony |
+| `option_button.dart` | `OptionButton`: opcja do wyboru, ciemnoszara, po wybraniu biała; wariant `outlined` na ciemne karty |
+| `search_single_choice.dart` | `SearchSingleChoice`: wybór jednej opcji z wyszukiwaniem; opcjonalnie własny tekst spoza listy |
+| `search_input.dart` | `SearchInput`: mało widoczne pole wyszukiwania, czarne z szarą obwódką |
+| `text_input.dart` | `TextInput`: białe pole do wpisywania |
+| `point_picker.dart` | `PointPicker`: wybór punktu przekazania (na bazie `SearchSingleChoice`) |
+| `quantity_stepper.dart` | `QuantityStepper`: liczba sztuk z minusem i plusem |
+| `time_button.dart` | `TimeButton`: przycisk z godziną, otwiera wybór godziny |
+| `form_page.dart` | `FormPage` (szablon strony formularza z przyciskiem zapisu) i `FormSection` (jedno pytanie) |
+
+## Czego jeszcze nie ma
+
+- lista zapisanych zgłoszeń i oś czasu zamawiającego,
+- ekran kuriera („Biorę”, „Zostawiłem w punkcie”, „Nikogo nie ma”, „nie jedź”),
+- pasek synchronizacji („Synchronizuj teraz”, „laptopy są blisko”),
+- powiadomienia i potwierdzenie odbioru,
+- wybór punktu z mapy (czeka na `lib/mapa/`).
+
+Ekranów nie pokrywamy testami automatycznymi; sprawdzamy je ręcznie.

@@ -20,6 +20,9 @@ enum TypZdarzenia {
   /// Dawca: „mam X, zaniosę do punktu P do godziny T” (odpowiedź na zlecenie).
   oferta,
 
+  /// „Mam nadmiar X”: ogłoszenie bez związku z konkretnym zleceniem.
+  mamNadmiar,
+
   /// Zamawiający sam wybiera ofertę („wybrany: X”), ma pierwszeństwo przed regułą.
   wyborDawcy,
 
@@ -174,6 +177,7 @@ sealed class Tresc {
         TypZdarzenia.dyzur => TrescDyzur.fromJson(j),
         TypZdarzenia.zlecenie => TrescZlecenie.fromJson(j),
         TypZdarzenia.oferta => TrescOferta.fromJson(j),
+        TypZdarzenia.mamNadmiar => TrescMamNadmiar.fromJson(j),
         TypZdarzenia.wyborDawcy => TrescWyborDawcy.fromJson(j),
         TypZdarzenia.biore => TrescBiore.fromJson(j),
         TypZdarzenia.odebrane => TrescOdebrane.fromJson(j),
@@ -273,6 +277,9 @@ class TrescZlecenie extends Tresc {
   final String? kodPaczki;
   final bool pilne;
 
+  /// Adres domu tekstem (opcjonalny), np. „ul. Mickiewicza 27 m. 3”.
+  final String? adres;
+
   const TrescZlecenie({
     required this.kategoria,
     required this.nazwa,
@@ -280,6 +287,7 @@ class TrescZlecenie extends Tresc {
     this.zPunktu,
     this.kodPaczki,
     this.pilne = false,
+    this.adres,
   });
 
   bool get odKogokolwiek => zPunktu == null;
@@ -295,6 +303,7 @@ class TrescZlecenie extends Tresc {
         'zPunktu': zPunktu,
         'kodPaczki': kodPaczki,
         'pilne': pilne,
+        'adres': adres,
       };
 
   factory TrescZlecenie.fromJson(Map<String, dynamic> j) {
@@ -306,6 +315,7 @@ class TrescZlecenie extends Tresc {
       zPunktu: j['zPunktu'] as String?,
       kodPaczki: j['kodPaczki'] as String?,
       pilne: j['pilne'] as bool? ?? false,
+      adres: j['adres'] as String?,
     );
   }
 }
@@ -333,6 +343,46 @@ class TrescOferta extends Tresc {
         ilosc: j['ilosc'] as int,
         punktId: j['punktId'] as String,
         doKiedy: _czasZJson(j['doKiedy']),
+      );
+}
+
+/// „Posiadam”: ktoś ma nadmiar rzeczy i może ją zanieść do punktu.
+/// W odróżnieniu od OFERTY nie odpowiada na konkretne zlecenie.
+class TrescMamNadmiar extends Tresc {
+  /// Nazwa leku z listy, np. „insulina”.
+  final String nazwa;
+  final int ilosc;
+
+  /// Punkt, do którego właściciel może to zanieść (opcjonalny: formularz
+  /// na razie o niego nie pyta).
+  final String? punktId;
+
+  /// Do kiedy oferta jest aktualna (opcjonalne).
+  final DateTime? doKiedy;
+
+  const TrescMamNadmiar({
+    required this.nazwa,
+    required this.ilosc,
+    this.punktId,
+    this.doKiedy,
+  });
+
+  @override
+  TypZdarzenia get typ => TypZdarzenia.mamNadmiar;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'nazwa': nazwa,
+        'ilosc': ilosc,
+        'punktId': punktId,
+        'doKiedy': doKiedy == null ? null : _czasDoJson(doKiedy!),
+      };
+
+  factory TrescMamNadmiar.fromJson(Map<String, dynamic> j) => TrescMamNadmiar(
+        nazwa: j['nazwa'] as String,
+        ilosc: j['ilosc'] as int,
+        punktId: j['punktId'] as String?,
+        doKiedy: j['doKiedy'] == null ? null : _czasZJson(j['doKiedy']),
       );
 }
 

@@ -2,6 +2,24 @@
 
 Repo na hackaton Best Hacking League.
 
+Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet: ludzie przewożą rzeczy przy okazji swoich codziennych tras. Założenia projektu: [`ustalenia.md`](ustalenia.md).
+
+## Jak uruchomić
+
+```
+cd app
+flutter pub get
+flutter run -d linux      # albo: -d windows
+```
+
+Pierwsze uruchomienie na nowym komputerze wymaga jednorazowych kroków z [`app/README.md`](app/README.md).
+
+| Folder | Co tam jest |
+|---|---|
+| [`app/`](app/README.md) | aplikacja we Flutterze |
+| [`docs/`](docs/) | [technologie](docs/technologie.md) i [podział pracy](docs/podzial-pracy.md) |
+| [`map/`](map/README.md) | prototyp mapy w przeglądarce i dane przykładowych punktów |
+
 
 ## Przykłady kryzysów, w których działa nasza apka, na pitch.
 
@@ -28,94 +46,115 @@ Po huraganie Helene zdrowi wychodzą z gór pieszo albo wycinają sobie drogę p
 
 
 
-## Propozycja UI
+## Zakres: tylko leki ratujące i podtrzymujące życie
+
+Ograniczamy się do leków ratujących i podtrzymujących życie. W formularzach „Potrzebuję" i „Posiadam" da się zaznaczyć wyłącznie pozycje z listy poniżej: nie ma kategorii, podkategorii ani wpisywania własnej nazwy. Wody, jedzenia i innych rzeczy aplikacja nie obsługuje.
+
+Lista (85 pozycji), w kodzie w `app/lib/ui/lista_lekow.dart`:
+
+insulina, salbutamol, lewetyracetam, kwas walproinowy, karbamazepina, lamotrygina, hydrokortyzon, prednizon, takrolimus, cyklosporyna, mykofenolan mofetylu, warfaryna, acenokumarol, rywaroksaban, apiksaban, dabigatran, klopidogrel, kwas acetylosalicylowy, furosemid, torasemid, metoprolol, bisoprolol, lewotyroksyna, glukagon, glukoza, metformina, gliklazyd, glimepiryd, empagliflozyna, dapagliflozyna, nitrogliceryna, amiodaron, digoksyna, ramipryl, peryndopryl, enalapryl, losartan, walsartan, amlodypina, spironolakton, eplerenon, enoksaparyna, budezonid, flutykazon, formoterol, salmeterol, ipratropium, tiotropium, lewodopa + karbidopa, lewodopa + benserazyd, pirydostygmina, diazepam, midazolam, desmopresyna, tiamazol, kwetiapina, olanzapina, rysperydon, arypiprazol, lit, klozapina, sertralina, escitalopram, wenlafaksyna, amoksycylina, amoksycylina + kwas klawulanowy, doksycyklina, cefuroksym, tenofowir, lamiwudyna, dolutegrawir, ryfampicyna, izoniazyd, doustne płyny nawadniające (ORS), adrenalina, paracetamol, ibuprofen, omeprazol, pantoprazol, latanoprost, tymolol, atorwastatyna, rozuwastatyna, metadon, morfina.
 
 
-OPCJE OGŁOSZEŃ
+## Ekrany
 
-POTRZEBUJĘ
-Potrzebuję do przetrwania konkretnego leku
+### Ekran startowy
 
-POSIADAM
-Mam nadmiar krytycznego leku
+Czarne tło (`app/lib/ui/ekran_startowy.dart`). Na górze ramka **Moje zadanie**, pod nią cztery przyciski, z których każdy otwiera osobną stronę.
 
-DODAJĘ RUTYNĘ
-Regularnie bywam w określonych miejscach i mogę coś czasem przewieźć
+Ramka pokazuje najbliższe zadanie tej osoby, liczone ze zdarzeń:
 
-CHCĘ POMÓC W PUNKCIE PACZKOWYM
-Będę obsługiwać punkt paczkowy w określonych terminach
+- „Trwa Twój dyżur" albo „Masz dyżur za 2 h", gdy zapisała dyżur,
+- „Przewieź paczkę: A → B", gdy kliknęła „Biorę" (tego przycisku jeszcze nie ma, więc na razie się nie pojawia),
+- „Brak zadań teraz" w pozostałych przypadkach.
 
+Przyciski:
 
+- **Potrzebuję leku** (bordowy) – Potrzebuję, aby ktoś przywiózł mi LEK do domu
+- **Mam lek** ♥ – Mam lek do oddania
+- **Edytuj rutyny** ♥ – Trasy, którymi i tak jeżdżę i mogę coś przewieźć
+- **Dyżur w punkcie** ♥ – Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz
 
+### Formularze
 
-WEWNĄTRZ OPCJI:
+Każdy formularz zapisuje jedno zdarzenie (patrz „Trzymanie danych" niżej) i wraca na ekran startowy.
 
-DODAJĘ RUTYNĘ
-dzień tygodnia/od/do/w godzinach.
-(Rutyna zapisuje się na moim koncie jako jakiś json i jest rozsyłana do wszystkich jak się da)
+| Przycisk | Plik w `app/lib/ui/` | Co się wpisuje albo wybiera | Zapisywane zdarzenie |
+|---|---|---|---|
+| Potrzebuję leku | `potrzebuje_formularz.dart` | lek (lista z wyszukiwaniem), adres domu, pilność, ważność 24/48/72 h | `TrescZlecenie` |
+| Mam lek | `posiadam_formularz.dart` | lek (lista z wyszukiwaniem), ilość | `TrescMamNadmiar` |
+| Edytuj rutyny | `edytuj_rutyny_formularz.dart` (lista) i `dodaje_rutyne_formularz.dart` (jedna rutyna) | lista moich rutyn z „Edytuj" i „Usuń" oraz „Dodaj rutynę"; w formularzu: nazwa, dni tygodnia, skąd, dokąd, odjazd, przyjazd | `TrescRutyna`; usunięcie to `TrescRezygnacja`, a edycja to rezygnacja ze starej i nowa rutyna |
+| Dyżur w punkcie | `pomoc_w_punkcie_formularz.dart` | punkt, dzień, godziny od–do | `TrescDyzur` |
 
-POTRZEBUJĘ
-Lista z opcjami do wyboru.
-(lista do wygenerowania)
+Uwagi do stanu obecnego:
 
-POSIADAM
-Lista z opcjami do wyboru/ile mam
-(posiadana rzecz zapisuje się na moim koncie i jest rozsyłana do wszystkich jak się da)
+- Lek wybiera się z jednej listy (`lista_lekow.dart`, patrz „Zakres" wyżej). Lista zawiera nazwy substancji bez dawek, więc formularz nie pyta jeszcze o dawkę.
+- Każde zlecenie zapisuje się z kategorią „leki"; pozostałe kategorie z modelu zdarzenia nie są używane.
+- „Potrzebuję leku" nie pyta o ilość ani o punkt: cel dostawy to adres wpisany tekstem. Model zlecenia wymaga współrzędnych domu, więc do czasu wyboru na mapie zapisuje się w nich środek Warszawy.
+- „Mam lek" nie pyta o punkt ani termin; te pola w `TrescMamNadmiar` są opcjonalne i zostają puste.
+- „Moje rutyny" to rutyny zapisane na tym urządzeniu od uruchomienia aplikacji; rutyn z danych demo (Anna, Tomek…) tam nie ma, bo mają innych autorów.
+- Zapisanych zgłoszeń, nadmiarów i dyżurów nie da się jeszcze nigdzie obejrzeć ani usunąć.
 
+Wygląd budujemy z własnych komponentów w `app/lib/ui/components/` (duży przycisk wyboru, przycisk opcji, pole tekstowe, wybór jednokrotny z wyszukiwaniem, szablon strony formularza). Spis: [`app/lib/ui/README.md`](app/lib/ui/README.md).
 
-CHCĘ POMÓC W PUNKCIE PACZKOWYM
-jaki punkt/godziny i dzień
-(rozsyłane)
+### Jeszcze niezaimplementowane
 
+**Powiadomienie do dawcy:**
+Czy masz dalej X (np. Letrox 75) i możesz zanieść je do punktu [PUNKT] do [GODZINA]?
 
+- TAK → zanoszę i klikam „Zostawiłem w punkcie"
+- NIE → pytanie idzie do następnego dawcy
 
+**Powiadomienie do kuriera z rutyną:**
+Czy możesz w czwartek w swojej rutynie zabrać paczkę [KOD] z punktu [A] do punktu [B]?
 
+- TAK → zabieram
+- NIE → pytanie idzie do następnej osoby
 
+Jeśli po drodze okaże się, że paczka jest nadmiarowa, bo ktoś już to dostarczył, zostaje w punkcie, w którym jest, jako zapas dla następnej osoby.
 
-POWIADOMIENIE
+Dostawa jest zawsze do domu odbiorcy (chory albo boi się wyjść). Ostatni odcinek prowadzi z punktu najbliżej odbiorcy do jego domu, a adres widzi tylko kurier tego odcinka.
 
-Czy masz dalej X i możesz przewieżć je w czwartek w swojej rutynie tutaj [ADRES}] w pobliżu punkttu do którego rutynowo podróżujesz?
+**Potwierdzenie odbioru:**
+Tak, dostałem to do domu.
 
-TAK -> super, wysyłam
-Jak paczka zorientuje się po drodze że jest wtórna/druga/nadmiarowa, bo ktoś już to dostarczył, to zostaje u swojej osoby i teraz ta osoba/punkt paczkowy ma nadmiar tego
-
-NIE -> nic
-
-
-
-
-
-
-
-POTWIERDZENIE ODBIORU
-
-tak, dostałem to, rzeczywiscie to mam
-
-
-
-
-## trzymane info w bazie na telefonie
-
-
-słownik posiadanych nadmiat=rów wraz z ich ilością.
-zadania do wykonania które zadeklarowaliśmy sie wykonać.
+Nie ma też jeszcze osi czasu zamawiającego, ekranu kuriera ani paska synchronizacji.
 
 
+## Trzymanie danych
+
+**Na potrzeby demo trzymanie danych zostaje tak, jak jest teraz: w pamięci programu, bez bazy SQLite.**
+
+### Jak to działa
+
+- **Wszystko jest zdarzeniem.** Aplikacja nie ma tabel z rutynami czy zgłoszeniami, tylko jedną listę małych, niezmiennych zdarzeń. Zdarzenia się nie edytuje ani nie kasuje; zmiana to nowe zdarzenie.
+- **Format** jest w `app/lib/dane/zdarzenie.dart`. Każde `Zdarzenie` ma: `id`, `typ`, `autor`, `idZgloszenia`, `tresc`, `utworzono`, `wazneDo`, `priorytet`. Pole `tresc` zależy od typu (`TrescRutyna`, `TrescDyzur`, `TrescZlecenie`, `TrescMamNadmiar` i inne), a każda treść umie się zapisać do JSON i z niego wczytać.
+- **Miejsce zapisu** to `MagazynZdarzen` z `app/lib/dane/magazyn_zdarzen.dart`. Działa jedna implementacja, `MagazynWPamieci`: zwykły słownik „ID → zdarzenie" w pamięci programu. Cała aplikacja dostaje go przez `provider` (ustawiane w `app/lib/main.dart`).
+- **Dane startowe.** Przy uruchomieniu `main.dart` wczytuje dane demo z `app/lib/dane/dane_demo.dart`: 10 punktów przekazania, 7 rutyn i 8 dyżurów. Mają stałe ID (`demo-...`), więc na każdym laptopie są identyczne.
+- **Zapis z formularza** idzie przez `zapiszIWroc` w `app/lib/ui/zapis.dart`, które tworzy `Zdarzenie.nowe(...)` i woła `magazyn.dodaj(...)`. Dodanie zdarzenia o ID, które już jest, nic nie zmienia.
+- **Autor zdarzenia** to losowe ID tego urządzenia (`app/lib/dane/urzadzenie.dart`), nadawane przy każdym uruchomieniu.
+- **Skrót bazy** do synchronizacji to SHA-256 z posortowanych ID zdarzeń (`skrotZbioru`). Dwa urządzenia z tymi samymi zdarzeniami mają ten sam skrót.
+
+### Dlaczego to wystarczy na demo
+
+Ekrany, logika i synchronizacja korzystają tylko z interfejsu `MagazynZdarzen`. Bazę SQLite można dołożyć później jako drugą implementację tego interfejsu, bez zmian w reszcie aplikacji.
+
+### O czym pamiętać na demo
+
+- **Zamknięcie aplikacji kasuje dane.** Laptop odzyska je od drugiego przy synchronizacji, poza własnymi zdarzeniami, których nie zdążył nikomu przekazać.
+- **Po ponownym uruchomieniu laptop ma nowe ID**, więc swoje wcześniejsze zdarzenia traktuje jak cudze. W trakcie demo nie restartujemy aplikacji.
+- **„Moje nadmiary z ilością" i „zadania, które zadeklarowałem"** nie mają własnych tabel. Wylicza się je ze zdarzeń: z moich `TrescMamNadmiar` oraz z moich `TrescBiore`, które nie zostały jeszcze zamknięte.
 
 
 ## Stack technologiczny
 
-Aplikacja na system Android, bez serwera. Telefony iPhone odpadają (ograniczenia Bluetootha w tle), więc wybór frameworka Flutter wynika z tego, że ktoś w zespole go zna, a nie z cross-platformowości.
+Pełny opis i uzasadnienia: [`docs/technologie.md`](docs/technologie.md). Podział pracy: [`docs/podzial-pracy.md`](docs/podzial-pracy.md). Poniżej stan na dziś.
 
-| Warstwa | Wybór |
+| Warstwa | Stan |
 |---|---|
-| Język i UI | framework do aplikacji mobilnych Flutter z językiem programowania Dart, tylko na system Android |
-| Komunikacja | biblioteka flutterowa `nearby_connections`, która opakowuje usługę Google Nearby Connections (łączność między telefonami przez Bluetooth i Wi-Fi Direct); tryb połączeń `P2P_CLUSTER` (każdy z każdym) |
-| Uprawnienia | biblioteka flutterowa `permission_handler` (prośby o zgodę na Bluetooth, Wi-Fi i lokalizację) |
-| Praca w tle | biblioteka flutterowa `flutter_foreground_task` (utrzymuje aplikację działającą przy zgaszonym ekranie) albo pominąć: na demo aplikacja jest po prostu otwarta |
-| Baza | biblioteka flutterowa `sqflite`, która daje dostęp do bazy danych SQLite (jeden plik w telefonie); jedna tabela zdarzeń, tylko lokalnie |
-| Format zdarzenia | format tekstowy JSON, ID = skrót treści |
-| Logika | czysty pakiet w języku Dart bez zależności od frameworka Flutter, testowany na komputerze |
-| Trasy A→B | własna implementacja algorytmu CSA (Connection Scan Algorithm, wyszukiwanie połączeń z przesiadkami) w języku Dart |
-| Mapa | biblioteka flutterowa `flutter_map` (wyświetlanie map) z kafelkami offline z pliku w formacie MBTiles (jeden plik z obrazkami mapy), zbudowanego z danych projektu OpenStreetMap; albo sama lista punktów |
-| Dane pomocnicze | skrypt w języku Python z gałęzi `osm_demo`: jednorazowe policzenie czasów przejazdu między punktami przekazania |
+| Aplikacja | Flutter (język Dart). Demo na laptopach (Linux, Windows), docelowo ten sam kod na Androidzie. iPhone poza zakresem (ograniczenia Bluetootha w tle). |
+| Dane | lista zdarzeń w pamięci (`MagazynWPamieci`); SQLite dopiero po demo |
+| Stan aplikacji | pakiet `provider` |
+| Komunikacja | jest tylko interfejs `Transport` (`app/lib/komunikacja/transport.dart`). Plan na demo: sieć lokalna bez internetu i przycisk „laptopy są blisko", który udaje spotkanie dwóch urządzeń. Na telefonach docelowo Google Nearby Connections (Bluetooth i Wi-Fi Direct). |
+| Trasy A→B | jest interfejs `Planer` i atrapa bez przesiadek (`app/lib/logika/planer.dart`). Docelowo algorytm CSA (Connection Scan Algorithm, wyszukiwanie połączeń z przesiadkami). |
+| Mapa | jeszcze nie ma we Flutterze. Plan: pakiet `flutter_map` z mapą offline z danych OpenStreetMap; szczegóły w [`map/README.md`](map/README.md). |
+| Inne pakiety | `uuid` (ID zdarzeń i urządzenia), `crypto` (skrót bazy), `latlong2` (współrzędne) |

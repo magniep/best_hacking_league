@@ -18,6 +18,7 @@ final List<Tresc> _tresciWszystkichTypow = [
   TrescDyzur(punktId: 'P02', poczatek: _teraz, koniec: _teraz.add(const Duration(hours: 8))),
   TrescZlecenie(kategoria: Kategoria.leki, nazwa: 'Insulina X', dom: LatLng(52.27, 20.98), pilne: true),
   TrescOferta(ilosc: 2, punktId: 'P02', doKiedy: _teraz.add(const Duration(hours: 4))),
+  TrescMamNadmiar(nazwa: 'Letrox 75', ilosc: 2, punktId: 'P02', doKiedy: _teraz.add(const Duration(hours: 4))),
   const TrescWyborDawcy(idOferty: 'oferta-1'),
   TrescBiore(zPunktu: 'P02', doPunktu: 'P03', odbior: _teraz, idRutyny: 'demo-rutyna-anna'),
   const TrescOdebrane(punktId: 'P02', kodPaczki: 'K7-B2'),
