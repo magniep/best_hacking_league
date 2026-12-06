@@ -99,7 +99,6 @@
   .list h3 { font-size: 42px; margin-bottom: 6px; }
   .list p { font-size: 31px; line-height: 1.35; color: #3A4A41; }
   .dark .list p { color: rgba(255,255,255,.8); }
-  .list.ciasna li { margin-bottom: 24px; }
 </style>
 </head>
 <body>
@@ -118,14 +117,13 @@
 <section class="s tint">
   <div class="kicker">Problem</div>
   <h2>W kryzysie służby <span style="color:var(--red)">nie nadążają</span></h2>
-  <div class="cards c2">
+  <div class="cards c3">
     <div class="card warn">
       <div class="where">Walencja, Hiszpania · powódź 2024</div>
       <div class="big">230+</div>
       <div class="bigl">ofiar śmiertelnych</div>
       <ul>
         <li>Leki były: insuliny, heparyny. Nie było jak ich rozdać.</li>
-        <li>Państwo przez kilka dni mobilizowało wojsko i policję.</li>
         <li>Tysiące wolontariuszy zorganizowały się same.</li>
       </ul>
     </div>
@@ -135,12 +133,21 @@
       <div class="bigl">linie przeciążone, ludzie nie mogli się dodzwonić</div>
       <ul>
         <li>Wołali o pomoc w aplikacji Zello.</li>
-        <li>Zdalni wolontariusze spisywali zgłoszenia w arkuszu Google.</li>
-        <li>Cywile na łodziach (Cajun Navy): 8–10 tys. uratowanych <span class="note">(szacunek członka grupy)</span>.</li>
+        <li>Zgłoszenia spisywano w arkuszu Google.</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <div class="where">Mariupol, Ukraina · oblężenie 2022</div>
+      <div class="big">~80 dni</div>
+      <div class="bigl">oblężenia</div>
+      <ul>
+        <li>Od 2–3 marca bez prądu, wody i internetu.</li>
+        <li>6 marca padł ostatni maszt komórkowy.</li>
+        <li>Brakowało insuliny i leków dla przewlekle chorych.</li>
       </ul>
     </div>
   </div>
-  <div class="src">Źródła: EFE/Infobae, PreventionWeb, Euronews; en.wikipedia.org/wiki/2024_Spanish_floods · Yes! Magazine, FEMA; en.wikipedia.org/wiki/Hurricane_Harvey, en.wikipedia.org/wiki/Cajun_Navy</div>
+  <div class="src">Źródła: EFE/Infobae, PreventionWeb, Euronews; en.wikipedia.org/wiki/2024_Spanish_floods · Yes! Magazine, FEMA; en.wikipedia.org/wiki/Hurricane_Harvey · Human Rights Watch, Ukraińska Prawda, Global Voices</div>
   <div class="num">2</div>
 </section>
 
@@ -230,7 +237,7 @@
     </g>
   </svg>
   <div style="display:flex;gap:60px;margin-top:16px;font-size:34px">
-    <div><b class="gr">Źródło:</b> leki tylko z apteki, żywność i higiena z punktu z magazynem, do którego ludzie przynoszą swoje nadmiary. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
+    <div><b class="gr">Źródło:</b> leki z apteki, żywność i higiena z punktu pomocy humanitarnej, do którego ludzie przynoszą swoje nadmiary. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
   </div>
   <div style="display:flex;gap:60px;margin-top:14px;font-size:34px">
     <div><b class="gr">Bez serwera i internetu:</b> dane jadą w urządzeniach ludzi, wymiana przez Bluetooth przy spotkaniu</div>
@@ -338,13 +345,12 @@
 <!-- 11. Co dalej -->
 <section class="s dark">
   <div class="kicker" style="margin-top:10px">Co dalej</div>
-  <h2>Laptopy to demo.<br><span class="hl">Telefony to nie problem.</span></h2>
-  <ul class="list ciasna">
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Android</h3><p>Ten sam kod we Flutterze. Podmieniamy tylko warstwę przesyłania na Google Nearby Connections.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">2</span><div><h3>Android i iPhone razem</h3><p>Wspólna warstwa Bluetooth Low Energy. Uczciwie: iPhone w tle ogranicza Bluetooth.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Więcej kategorii</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Ta sama sztafeta.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Sieć, gdy jest</h3><p>Gdy działa internet albo Wi‑Fi, dane idą przez nie od razu. Bluetooth zostaje na awarię.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">5</span><div><h3>Bezpieczeństwo</h3><p>Certyfikat dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
+  <h2>Łatwo to <span class="hl">rozbudować</span></h2>
+  <ul class="list">
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Telefony</h3><p>Ten sam kod we Flutterze łatwo przenieść na urządzenia mobilne. Na Androidzie jest dostępne Google Nearby Connections.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">2</span><div><h3>Więcej kategorii</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Na tej samej sztafecie.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Internet, gdy jest</h3><p>Gdy działa internet albo Wi‑Fi, dane mogą iść przez nie od razu, a Bluetooth zostanie na awarię.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Bezpieczeństwo</h3><p>Certyfikat dla dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
   </ul>
   <div class="num">11</div>
 </section>
