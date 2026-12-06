@@ -21,10 +21,21 @@ class ZegarDemo extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Czas demo: ${godzinaZMinut(t.hour * 60 + t.minute)}${minuty == 0 ? '' : ' (+$minuty min)'}',
+              'Czas demo: ${godzinaZMinut(t.hour * 60 + t.minute)}${minuty == 0 ? '' : ' (${minuty > 0 ? '+' : ''}$minuty min)'}',
               style: const TextStyle(fontSize: 17, color: Color(0xFFBDBDBD)),
             ),
           ),
+          // Scenariusz demo zaczyna się rano (Zosia odjeżdża z Grochowa o 9:00),
+          // więc na scenie ustawiamy dzisiejsze 8:30 niezależnie od prawdziwej godziny.
+          OptionButton(
+            label: 'Od 8:30',
+            outlined: true,
+            onPressed: () {
+              final teraz = zegar.teraz();
+              zegar.przesun(DateTime(teraz.year, teraz.month, teraz.day, 8, 30).difference(teraz));
+            },
+          ),
+          const SizedBox(width: 10),
           OptionButton(label: '+15 min', outlined: true, onPressed: () => zegar.przesun(const Duration(minutes: 15))),
           if (minuty != 0) ...[
             const SizedBox(width: 10),

@@ -20,6 +20,12 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
 | `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i w inwentarzu apteki: 81 leków bez kontrolowanych ratujących i podtrzymujących życie, bez kategorii |
+| `kim_jestem.dart` | „Kim jestem”: laptop gra osobę z danych demo (kuriera, dyżurnego, farmaceutę); ustawia `Urzadzenie` |
+| `ekran_kuriera.dart` | „Moje kursy”: kurs główny („Biorę” / „Nie dam rady”), zapasowy, zapowiedzi, „Nikogo nie ma w punkcie” |
+| `ekran_dyzurnego.dart` | szkielet zakładek dyżurnego: Przyjmij (A), Do wydania (B), Odbiór (A), W punkcie (B) |
+| `dyzurny_do_wydania.dart` | paczki do wydania z kursem głównym i zapasowym; „Wydaj kurierowi”: kod + kurs → ODEBRANE |
+| `dyzurny_w_punkcie.dart` | co powinno leżeć w punkcie (K10), flaga „nie może wyjść” |
+| `wspolne_sztafeta.dart` | `KartaSztafety`, `PustaLista`, `zapiszZdarzenie` (zapis bez wychodzenia z ekranu), `kiedy`, `nazwaPunktu` |
 
 ## Komponenty (`components/`)
 
@@ -45,7 +51,6 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 ## Czego jeszcze nie ma
 
 - lista zgłoszeń (własnych i odebranych od innych) i oś czasu zamawiającego,
-- ekran kuriera („Biorę”, „Zostawiłem w punkcie”, „Nikogo nie ma”, „nie jedź”),
 - powiadomienia i potwierdzenie odbioru,
 - wybór punktu z mapy (czeka na `lib/mapa/`).
 

@@ -64,6 +64,30 @@ Punkty 2–4 są zrobione (sprawdzone samym Dartem), został punkt 1.
 | B7 | Łańcuch A–B–C na 3 laptopach, próba demo i **nagranie zapasowe** (9:00–11:00) | README |
 | B8 | Mapa offline, tylko jeśli wszystko inne działa | `map/`, `ui/components/point_picker.dart` |
 
+**Stan osoby B (6.12, ok. 5:00).** Logika sprawdzona samym Dartem (`dart analyze`
+bez uwag, 89 testów, w tym cały scenariusz demo od kroku 3 do 6). Ekrany napisane,
+**jeszcze niekompilowane Flutterem**.
+
+| # | Stan |
+|---|---|
+| B1 | Zrobione: `PlanerCsa` w `logika/planer.dart`, w `main.dart` zamiast atrapy. Interfejs `Planer` ma nowy opcjonalny parametr `wyklucz` |
+| B2 | Zrobione w `logika/sztafeta.dart`: `glownyIRezerwowy`, `wszystkiePrzydzialy`, `powiadomieniaKuriera`, `zapowiedzi`, `doWydania`, `kursyZPunktu`, `paczkiWPunkcie`, `mojPunkt`, `otwartePunkty`, `dyzuryOtwarte` (PUNKT_PUSTY zamyka dyżur) |
+| B3 | Zrobione: `ui/ekran_kuriera.dart` („Moje kursy”), ramka „Moje zadanie” pokazuje kurs główny czekający na „Biorę” i otwiera „Moje kursy” |
+| B4 | Zrobione: `ui/dyzurny_do_wydania.dart`, `ui/dyzurny_w_punkcie.dart` i **szkielet `ui/ekran_dyzurnego.dart`** (zrobiony przez B, bo A jeszcze nie zaczęła). Zakładki „Przyjmij” i „Odbiór” to zaślepki: A podmienia je na swoje widgety (komentarz w pliku) |
+| B5 | Zrobione: `logika/walidacja.dart` (`zdarzeniaWazne`). **Nigdzie jeszcze nie włączone**: dyżurny musi mieć DYŻUR pod swoim ID, więc włączamy dopiero po próbie demo |
+| B6 | Odnawianie zrobione (`rutynyDoOdnowienia`, wywoływane z ramki „Moje zadanie” co 30 s). Pytanie „czy dalej jeździsz?” nie |
+| B7, B8 | Nie zaczęte |
+
+Dodatkowo (potrzebne obu osobom, brakowało w kroku 0):
+- **„Kim jestem”** (`ui/kim_jestem.dart`): laptop gra osobę z danych demo (Anna,
+  dyżurny P02, farmaceuta P10…). `Urzadzenie` jest teraz `ChangeNotifier`, więc
+  w `build` czytajcie je przez `context.watch<Urzadzenie>()`.
+- **Dane demo:** dyżury na 7 dni (planer liczy też jutrzejsze kursy), Tomek jedzie
+  8:15–8:45 (o 7:30 apteka P01 była zamknięta i Kabaty nie miałyby trasy).
+- **Zegar:** przycisk „Od 8:30” ustawia poranek scenariusza na każdym laptopie.
+- **Reguła rezerwowego:** inna rutyna niż kurs główny i odjazd tego samego dnia
+  (wcześniej wychodziło „ten sam kurier jutro”).
+
 ### Punkty styku
 
 - **A potrzebuje od B:** `planer.zaplanuj(...)` do szacowanego czasu na osi czasu

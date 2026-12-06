@@ -28,9 +28,10 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<MagazynZdarzen>.value(value: magazyn),
-        Provider<Urzadzenie>.value(value: Urzadzenie.losowe()),
-        // Osoba 4 podmienia atrapę na planer CSA.
-        Provider<Planer>.value(value: const PlanerBezPrzesiadek()),
+        // Zmienne: ekran „Kim jestem” przełącza, kogo gra ten laptop na demo.
+        ChangeNotifierProvider<Urzadzenie>(create: (_) => Urzadzenie.losowe()),
+        // CSA z dyżurami (osoba B). Awaryjnie: const PlanerBezPrzesiadek().
+        Provider<Planer>.value(value: const PlanerCsa()),
         ChangeNotifierProvider<Synchronizator>.value(value: synchronizator),
         // Zegar demo: „+15 min” na ekranie startowym.
         ChangeNotifierProvider<Zegar>(create: (_) => Zegar()),

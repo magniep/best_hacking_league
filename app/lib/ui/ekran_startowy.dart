@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../dane/urzadzenie.dart';
 import 'components/app_colors.dart';
 import 'components/big_choice_button.dart';
+import 'components/option_button.dart';
 import 'edytuj_rutyny_formularz.dart';
+import 'ekran_dyzurnego.dart';
+import 'ekran_kuriera.dart';
 import 'inwentarz_apteki.dart';
+import 'kim_jestem.dart';
 import 'moje_zadanie.dart';
 import 'pomoc_w_punkcie_formularz.dart';
 import 'potrzebuje_formularz.dart';
@@ -63,6 +69,29 @@ class EkranStartowy extends StatelessWidget {
                     heart: true,
                     onPressed: () => _otworz(context, const PomocWPunkcieFormularz()),
                   )),
+                  // Sztafeta (osoba B): kurier, dyżurny i „Kim jestem” na demo.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        OptionButton(
+                          label: 'Moje kursy',
+                          onPressed: () => _otworz(context, const EkranKuriera()),
+                        ),
+                        OptionButton(
+                          label: 'Dyżurny punktu',
+                          onPressed: () => _otworz(context, const EkranDyzurnego()),
+                        ),
+                        OptionButton(
+                          label: 'Kim jestem: ${context.watch<Urzadzenie>().nazwa ?? 'to urządzenie'}',
+                          outlined: true,
+                          onPressed: () => _otworz(context, const KimJestem()),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   const StanWymiany(),
                   const ZegarDemo(),

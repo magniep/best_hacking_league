@@ -36,7 +36,7 @@ const _codziennie = [1, 2, 3, 4, 5, 6, 7];
 /// - Bartek jeździ tą samą trasą co Anna 15 min później: konflikt „dwie osoby biorą”,
 /// - Kasia daje drugą drogę na Żoliborz przez Wolę.
 const _rutyny = [
-  ('demo-rutyna-tomek', 'demo-tomek', 'Tomek, do pracy', 'P01', 'P02', '07:30', '08:00'),
+  ('demo-rutyna-tomek', 'demo-tomek', 'Tomek, do pracy', 'P01', 'P02', '08:15', '08:45'),
   ('demo-rutyna-anna', 'demo-anna', 'Anna, na zajęcia', 'P02', 'P03', '12:15', '12:40'),
   ('demo-rutyna-bartek', 'demo-bartek', 'Bartek, na zakupy', 'P02', 'P03', '12:30', '12:55'),
   ('demo-rutyna-marek', 'demo-marek', 'Marek, do domu', 'P03', 'P04', '16:00', '16:40'),
@@ -64,7 +64,6 @@ const _dyzury = [
 /// każde urządzenie dostaje identyczny zbiór.
 List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
   final poczatekDnia = DateTime(dzien.year, dzien.month, dzien.day);
-  final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
 
   final rutyny = [
     for (final (id, autor, nazwa, z, doP, odjazd, przyjazd) in _rutyny)
@@ -84,20 +83,31 @@ List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
       ),
   ];
 
+  // Dyżury na 7 dni od [dzien]: planer może liczyć trasę także na jutro
+  // (gdy dzisiejszy kurs już odjechał). ID zawiera datę, więc są stałe.
   final dyzury = [
-    for (final (punkt, od, doG) in _dyzury)
-      Zdarzenie(
-        id: 'demo-dyzur-$punkt-$dataId',
-        autor: 'demo-dyzurny-$punkt',
-        utworzono: poczatekDnia,
-        wazneDo: poczatekDnia.add(const Duration(days: 1)),
-        tresc: TrescDyzur(
-          punktId: punkt,
-          poczatek: poczatekDnia.add(Duration(minutes: minutyZGodziny(od))),
-          koniec: poczatekDnia.add(Duration(minutes: minutyZGodziny(doG))),
-        ),
-      ),
+    for (var d = 0; d < dniDyzurowDemo; d++)
+      for (final (punkt, od, doG) in _dyzury)
+        _dyzurDemo(punkt, DateTime(dzien.year, dzien.month, dzien.day + d), od, doG),
   ];
 
   return [...rutyny, ...dyzury];
+}
+
+/// Na ile dni do przodu dane demo mają dyżury.
+const dniDyzurowDemo = 7;
+
+Zdarzenie _dyzurDemo(String punkt, DateTime dzien, String od, String doG) {
+  final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
+  return Zdarzenie(
+    id: 'demo-dyzur-$punkt-$dataId',
+    autor: 'demo-dyzurny-$punkt',
+    utworzono: dzien,
+    wazneDo: dzien.add(const Duration(days: 1)),
+    tresc: TrescDyzur(
+      punktId: punkt,
+      poczatek: dzien.add(Duration(minutes: minutyZGodziny(od))),
+      koniec: dzien.add(Duration(minutes: minutyZGodziny(doG))),
+    ),
+  );
 }
