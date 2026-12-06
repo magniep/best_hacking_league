@@ -21,7 +21,7 @@ Chętnych do pomocy nie brakuje. Brakuje koordynacji, która działa bez interne
 1. **Zgłoszenie.** Chory albo sąsiad w jego imieniu wybiera kategorię (leki, żywność, higiena), rzecz z listy i **punkt przekazania** przy domu (parafia, dom kultury, biblioteka, sklep). Dostaje 4-cyfrowe hasło odbioru.
 2. **Wybór źródła bez dyspozytora.** Leki wydaje tylko apteka, żywność i higienę zwykły punkt z magazynem. Aplikacja punktu sama sprawdza stan i zgłasza gotowość. Wygrywa źródło najbliżej celu: każde czeka 5 min na km (najwyżej 1 h), a pozostałe wycofują się same.
 3. **Sztafeta.** Kurierzy wpisują swoje stałe trasy (**rutyny**). Algorytm CSA (jak w rozkładach jazdy) układa drogę z przesiadkami przez punkty, w których trwa dyżur wolontariusza. Na każdy odcinek wyznacza kuriera głównego, a jeśli paczkę może zabrać więcej niż jedna osoba, także zapasowego.
-4. **Dyżurny punktu jest jedynym świadkiem ruchu paczki.** Przyjmuje ją i wydaje kurierowi po kodzie. Punkt wydaje paczkę raz, więc nie ma dubli. Kod zaczyna się literą kategorii: `L-P10-K7B` (lek), `Z-…` (żywność), `H-…` (higiena).
+4. **Dyżurny punktu jest jedynym świadkiem ruchu paczki.** Przyjmuje ją i wydaje kurierowi po kodzie. Punkt wydaje paczkę raz, więc dwóch kurierów nie pojedzie z tą samą paczką. Kod zaczyna się literą kategorii: `L-P10-K7B` (lek), `Z-…` (żywność), `H-…` (higiena).
 5. **Odbiór w punkcie docelowym na hasło.** Zgłaszający cały czas widzi oś czasu: potwierdzone → nadane → w drodze → gotowe do odbioru → odebrane.
 6. **Bez serwera.** Dane to małe, niezmienne zdarzenia. Urządzenia wymieniają je przez Bluetooth przy spotkaniu i niosą dalej (store-carry-forward). Połączenie danych dwóch urządzeń to suma zbiorów, nic się nie nadpisuje.
 
@@ -71,7 +71,7 @@ Pełny opis i uzasadnienia: [`docs/technologie.md`](docs/technologie.md).
 
 ## Ograniczenia
 
-- **To godziny, czasem dni, a nie minuty.** Aplikacja nie zastępuje 112 i mówi to wprost. Gdy nie ma źródła albo trasy, wskazuje najbliższą aptekę i numer 112.
+- **To godziny, czasem dni, a nie minuty.** Aplikacja nie zastępuje 112 i mówi to wprost. Gdy żadna apteka nie ma leku, wskazuje najbliższą aptekę. Gdy brakuje trasy, paczka czeka w punkcie. Oba komunikaty przypominają o 112.
 - **Leki tylko z aptek**, bez leków kontrolowanych. Lista 81 substancji jest w [`app/lib/ui/lista_lekow.dart`](app/lib/ui/lista_lekow.dart).
 - **Prototyp trzyma dane w pamięci.** Restart aplikacji je kasuje.
 - **Prototyp nie broni się przed złośliwymi użytkownikami.** Projekt docelowy: koordynator punktu podpisuje dyżurnemu certyfikat na zmianę, a dane odbiorcy są szyfrowane.
@@ -97,7 +97,7 @@ Pełny opis i uzasadnienia: [`docs/technologie.md`](docs/technologie.md).
 - **Wszystko jest zdarzeniem.** Zdarzeń się nie edytuje ani nie kasuje, a zmiana to nowe zdarzenie. Każde ma `id`, `typ`, `autor`, `idZgloszenia`, `tresc`, `utworzono`, `wazneDo` i `priorytet`.
 - **Magazyn:** `MagazynZdarzen` w `app/lib/dane/magazyn_zdarzen.dart`. Prototyp ma jedną implementację, `MagazynWPamieci`.
 - **Dane startowe** są w `app/lib/dane/dane_demo.dart`: 10 punktów, 8 rutyn i dyżury. Mają stałe ID, więc na każdym laptopie są identyczne.
-- **Terminy ważności** są w `app/lib/dane/waznosc.dart`. Co 10 s przeterminowane zdarzenia są usuwane. Rutyna i dyżur żyją 7 dni, a zgłoszenie z paczką w drodze nie wygasa przed odbiorem.
+- **Terminy ważności** są w `app/lib/dane/waznosc.dart`. Co 10 s przeterminowane zdarzenia są usuwane. Rutyna i dyżur żyją 7 dni, a zgłoszenie z paczką w drodze nie wygasa przed odbiorem, ale znika najpóźniej po 14 dniach.
 - **Autor** to losowe ID urządzenia, nadawane przy każdym uruchomieniu. **Dlatego w trakcie demo nie restartujemy aplikacji.**
 
 ### Wymiana przez Bluetooth
