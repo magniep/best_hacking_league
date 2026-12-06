@@ -10,9 +10,13 @@ import 'bluetooth_transport.dart';
 import 'transport.dart';
 
 class Synchronizator extends ChangeNotifier {
-  Synchronizator({required this.magazyn, this.transport, this.okres = const Duration(seconds: 10)});
+  Synchronizator({required this.magazyn, this.transport, this.okres = const Duration(seconds: 10), this.teraz});
 
   final MagazynZdarzen magazyn;
+
+  /// Zegar aplikacji. Gdy jest, przed każdą wymianą magazyn usuwa przeterminowane
+  /// zdarzenia (dane/waznosc.dart), także bez transportu.
+  final DateTime Function()? teraz;
 
   /// null = na tym komputerze nie ma jak się wymieniać (np. Windows).
   final Transport? transport;
@@ -50,8 +54,8 @@ class Synchronizator extends ChangeNotifier {
   void start() {
     final t = transport;
     _zmiany = magazyn.zmiany.listen((_) => notifyListeners());
-    if (t == null) return;
-    _odebrane = t.odebrane.listen((nowe) {
+    if (t == null && teraz == null) return;
+    _odebrane = t?.odebrane.listen((nowe) {
       lacznieOdebrane += nowe.length;
       ostatnioOdebrane = [...nowe.reversed, ...ostatnioOdebrane].take(5).toList();
       notifyListeners();
@@ -64,6 +68,9 @@ class Synchronizator extends ChangeNotifier {
   Future<void> synchronizujTeraz() => _wymiana(wymus: true);
 
   Future<void> _wymiana({required bool wymus}) async {
+    // Najpierw sprzątanie: nie wysyłamy sąsiadom tego, co i tak by odrzucili.
+    final zegar = teraz;
+    if (zegar != null) await magazyn.usunPrzeterminowane(zegar());
     final t = transport;
     if (t == null || trwa) return;
     trwa = true;

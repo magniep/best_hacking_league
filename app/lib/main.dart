@@ -18,8 +18,12 @@ import 'ui/ekran_startowy.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Zegar demo (przesunięcie „+15 min”); od niego liczą się też terminy ważności.
+  final zegar = Zegar();
+
   // Na demo magazyn w pamięci z danymi demo (patrz „Trzymanie danych” w README).
-  final magazyn = MagazynWPamieci();
+  // Przeterminowanych zdarzeń od sąsiadów nie przyjmuje (dane/waznosc.dart).
+  final magazyn = MagazynWPamieci(teraz: zegar.teraz);
   await magazyn.dodajWiele(zdarzeniaDemo(DateTime.now()));
 
   // Apteki, w których imieniu działa ten laptop: POMOC_APTEKI=P01,P10.
@@ -30,10 +34,10 @@ Future<void> main() async {
   }
 
   final transport = await _uruchomBluetooth(magazyn);
-  final synchronizator = Synchronizator(magazyn: magazyn, transport: transport)..start();
+  // Co 10 s: sprzątanie przeterminowanych i wymiana z sąsiadami.
+  final synchronizator = Synchronizator(magazyn: magazyn, transport: transport, teraz: zegar.teraz)..start();
 
   final urzadzenie = Urzadzenie.losowe();
-  final zegar = Zegar();
   // CSA z dyżurami (osoba B). Awaryjnie: const PlanerBezPrzesiadek().
   const Planer planer = PlanerCsa();
   // GOTOWOŚĆ i wycofania aptek z POMOC_APTEKI, bez udziału farmaceuty.

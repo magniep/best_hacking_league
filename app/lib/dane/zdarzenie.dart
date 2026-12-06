@@ -151,6 +151,9 @@ Duration domyslnaWaznosc(TypZdarzenia typ) => switch (typ) {
       TypZdarzenia.rutyna => const Duration(days: 7),
       TypZdarzenia.dyzur => const Duration(days: 7),
       TypZdarzenia.zlecenie => const Duration(hours: 48),
+      // Tyle co rutyna i dyżur, które wycofuje (dane/waznosc.dart i tak trzyma
+      // rezygnację, dopóki jej cel jest w bazie).
+      TypZdarzenia.rezygnacja => const Duration(days: 7),
       _ => const Duration(hours: 72),
     };
 

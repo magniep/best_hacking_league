@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import 'waznosc.dart';
 import 'zdarzenie.dart';
 
 abstract class MagazynZdarzen {
@@ -15,6 +16,7 @@ abstract class MagazynZdarzen {
   Future<bool> dodaj(Zdarzenie z);
 
   /// Dodaje wiele zdarzeń (np. po synchronizacji). Zwraca liczbę nowych.
+  /// Przeterminowanych (dane/waznosc.dart) nie przyjmuje, gdy magazyn ma zegar.
   Future<int> dodajWiele(Iterable<Zdarzenie> zdarzenia);
 
   Future<List<Zdarzenie>> wszystkie();
@@ -25,7 +27,8 @@ abstract class MagazynZdarzen {
   /// Skrót bazy: krok 1 wymiany. Równe skróty = te same dane, nie trzeba się łączyć.
   String skrot();
 
-  /// Usuwa przeterminowane zdarzenia. Zwraca liczbę usuniętych.
+  /// Usuwa przeterminowane zdarzenia (reguły w dane/waznosc.dart).
+  /// Zwraca liczbę usuniętych.
   Future<int> usunPrzeterminowane(DateTime teraz);
 
   /// Sygnał „coś się zmieniło” dla logiki i UI.
@@ -41,27 +44,36 @@ String skrotZbioru(Iterable<String> identyfikatory) {
 
 /// Magazyn w pamięci: atrapa do testów i do pracy, zanim powstanie SQLite.
 class MagazynWPamieci implements MagazynZdarzen {
+  /// [teraz]: zegar aplikacji (z przesunięciem demo). Bez niego magazyn przyjmuje
+  /// wszystko, także przeterminowane (testy ze stałymi datami).
+  MagazynWPamieci({this.teraz});
+
+  final DateTime Function()? teraz;
   final Map<String, Zdarzenie> _zdarzenia = {};
   final StreamController<void> _zmiany = StreamController<void>.broadcast();
 
   @override
-  Future<bool> dodaj(Zdarzenie z) async {
-    if (_zdarzenia.containsKey(z.id)) return false;
-    _zdarzenia[z.id] = z;
-    _zmiany.add(null);
-    return true;
-  }
+  Future<bool> dodaj(Zdarzenie z) async => await dodajWiele([z]) == 1;
 
   @override
   Future<int> dodajWiele(Iterable<Zdarzenie> zdarzenia) async {
-    var nowe = 0;
+    final nowe = <String>{};
     for (final z in zdarzenia) {
       if (_zdarzenia.containsKey(z.id)) continue;
       _zdarzenia[z.id] = z;
-      nowe++;
+      nowe.add(z.id);
     }
-    if (nowe > 0) _zmiany.add(null);
-    return nowe;
+    // Przeterminowane od sąsiada (który jeszcze nie posprzątał) od razu wypadają,
+    // inaczej wracałyby przy każdej wymianie. Starych tu nie ruszamy.
+    final zegar = teraz;
+    if (zegar != null && nowe.isNotEmpty) {
+      for (final id in doUsuniecia(_zdarzenia.values, zegar()).intersection(nowe)) {
+        _zdarzenia.remove(id);
+        nowe.remove(id);
+      }
+    }
+    if (nowe.isNotEmpty) _zmiany.add(null);
+    return nowe.length;
   }
 
   @override
@@ -75,13 +87,12 @@ class MagazynWPamieci implements MagazynZdarzen {
 
   @override
   Future<int> usunPrzeterminowane(DateTime teraz) async {
-    final doUsuniecia =
-        _zdarzenia.values.where((z) => z.przeterminowane(teraz)).map((z) => z.id).toList();
-    for (final id in doUsuniecia) {
+    final usuwane = doUsuniecia(_zdarzenia.values, teraz);
+    for (final id in usuwane) {
       _zdarzenia.remove(id);
     }
-    if (doUsuniecia.isNotEmpty) _zmiany.add(null);
-    return doUsuniecia.length;
+    if (usuwane.isNotEmpty) _zmiany.add(null);
+    return usuwane.length;
   }
 
   @override
