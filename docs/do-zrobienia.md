@@ -1,14 +1,22 @@
 # Do zrobienia przed 11:45
 
+Stan na gałęzi `sztafeta`: logika gotowa i przetestowana w samym Darcie (wszystkie testy
+przechodzą), symulator demo przechodzi cały scenariusz, ekrany obu osób napisane.
+Brakuje uruchomienia UI.
+
 ## Krytyczne: bez tego nie ma demo na żywo
 
 1. **Skompilować aplikację z Flutterem na Linuksie** (gałąź `sztafeta`, `flutter run -d linux`)
    i poprawić błędy. Wszystkie ekrany, osoby A i osoby B, są napisane bez Fluttera i nikt ich jeszcze
-   nie uruchomił. To największe ryzyko, więc trzeba zacząć od tego.
+   nie uruchomił. Niesprawdzony jest też nowy `main.dart` (zegar przekazany magazynowi
+   i synchronizatorowi, sprzątanie przeterminowanych co 10 s). To największe ryzyko, więc trzeba
+   zacząć od tego.
 2. **Próba generalna na 3 laptopach** według [scenariusz-demo.md](scenariusz-demo.md):
    - łańcuch Bluetooth A–B–C, adresy MAC wpisane w `POMOC_SASIEDZI`,
    - laptop B uruchomiony z `POMOC_APTEKI=P01,P10`,
-   - sprawdzić, czy napisy i przyciski zgadzają się ze ściągą.
+   - sprawdzić, czy napisy i przyciski zgadzają się ze ściągą,
+   - zegar demo przesuwać tylko w obrębie dnia („Od 8:30”, „+15 min”). Sprzątanie liczy terminy
+     ważności od zegara aplikacji, więc przesunięcie o kilka dni usunęłoby dyżury i rutyny demo.
 3. **Nagrać zapasowe demo** (ekran plus komentarz), gdyby zawiódł sprzęt.
 
 ## Prezentacja
@@ -36,5 +44,6 @@
 ## Na slajd „Co dalej” (po hackathonie)
 
 - Paczka może poczekać w punkcie na lepszy kurs zamiast krążyć.
-- Wpięcie walidacji zdarzeń (`zdarzeniaWazne`).
+- Wpięcie walidacji zdarzeń (`zdarzeniaWazne`), w tym: ANULOWANE tylko od autora zgłoszenia
+  (dziś może je wysłać każdy).
 - Szybsza sztafeta: więcej rutyn dziennie i priorytet dla pilnych zgłoszeń.
