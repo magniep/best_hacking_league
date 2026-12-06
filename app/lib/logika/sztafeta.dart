@@ -433,14 +433,16 @@ List<PowiadomienieKuriera> zapowiedzi(
       case PaczkaUKuriera(:final idKursu?, :final od, :final kodPaczki):
         final kurs = rozklad.wszystkieRutyny[idKursu];
         if (kurs == null || kurs.doPunktu == cel) continue;
-        var przyjazd = kurs.przyjazdW(od);
-        if (przyjazd.isBefore(od)) przyjazd = przyjazd.add(const Duration(days: 1));
+        final przyjazd = _przyjazdKursu(kurs, od);
+        final wykluczone = wykluczoneKursy(lista, id, rozklad.wszystkieRutyny);
         final plan = planer.zaplanuj(
           zPunktu: kurs.doPunktu,
           doPunktu: cel,
           od: przyjazd.isAfter(teraz) ? przyjazd : teraz,
           rutyny: rozklad.rutyny,
           dyzury: rozklad.dyzury,
+          // „Nie dam rady” na dalszy odcinek: ten kurier nie dostaje zapowiedzi.
+          wyklucz: (r, d) => wykluczone.contains((podpisRutyny(r), _polnoc(d))),
         );
         if (plan != null) dodaj(id, zlecenie, kodPaczki, plan.odcinki);
       default:
@@ -448,6 +450,17 @@ List<PowiadomienieKuriera> zapowiedzi(
     }
   }
   return wynik;
+}
+
+/// Przyjazd kursu [kurs], którego kurierowi wydano paczkę w chwili [wydano].
+/// Kurs to ten odjazd (wczoraj albo dziś), który jest najbliżej wydania: dyżurny
+/// wydaje w okolicy odjazdu, także po czasie (tolerancja spóźnienia) i po północy.
+DateTime _przyjazdKursu(Rutyna kurs, DateTime wydano) {
+  final dzis = _polnoc(wydano);
+  final odjazdy = [kurs.odjazdW(dzis.subtract(const Duration(days: 1))), kurs.odjazdW(dzis)];
+  odjazdy.sort((a, b) => a.difference(wydano).abs().compareTo(b.difference(wydano).abs()));
+  final trwa = (kurs.przyjazd - kurs.odjazd) % (24 * 60);
+  return odjazdy.first.add(Duration(minutes: trwa));
 }
 
 // ---------------------------------------------------------------------------
@@ -508,12 +521,13 @@ List<OdcinekPlanu> kursyZPunktu(
     });
 }
 
-/// Punkt, w którym [autor] ma dyżur: trwający teraz, a jeśli takiego nie ma,
-/// najbliższy dzisiejszy, który jeszcze się nie skończył. Null, gdy brak.
+/// Punkt, w którym [autor] ma dyżur: trwający teraz (także nocny, zaczęty wczoraj),
+/// a jeśli takiego nie ma, najbliższy dzisiejszy, który jeszcze się nie skończył.
+/// Null, gdy brak.
 String? mojPunkt(Iterable<Zdarzenie> zdarzenia, {required String autor, required DateTime teraz}) {
   final moje = [
     for (final d in dyzuryOtwarte(zdarzenia))
-      if (d.autor == autor && teraz.isBefore(d.koniec) && _polnoc(d.poczatek) == _polnoc(teraz)) d,
+      if (d.autor == autor && teraz.isBefore(d.koniec) && (d.trwaW(teraz) || _polnoc(d.poczatek) == _polnoc(teraz))) d,
   ]..sort((a, b) => a.poczatek.compareTo(b.poczatek));
   for (final d in moje) {
     if (d.trwaW(teraz)) return d.punktId;
