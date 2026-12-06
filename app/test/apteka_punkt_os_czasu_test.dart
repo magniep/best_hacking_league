@@ -183,6 +183,20 @@ void main() {
       expect(o.komunikat, isNull);
     });
 
+    test('zegar kuriera do przodu: „Kurier potwierdził” nie zostaje na dole osi', () {
+      // Laptop kuriera ma czas przesunięty o godzinę: „Biorę” ma znacznik 12:55,
+      // choć kliknięto je przed wydaniem paczki w P10 (11:00).
+      final bioreDoPrzodu = _z('demo-zosia',
+          TrescBiore(zPunktu: 'P10', doPunktu: 'P02', odbior: _o(11), idRutyny: 'demo-rutyna-zosia'), _o(12, 55));
+      final opisy = os([_gotowoscP10, _nadane, bioreDoPrzodu, _uZosi, _wP02, _uAnny, _wP03], _o(13))
+          .etapy
+          .map((e) => e.opis)
+          .toList();
+      expect(opisy.last, 'W punkcie ${_punkty['P03']!.name}');
+      expect(opisy.indexOf('Kurier potwierdził (Apteka – Grochów → ${_punkty['P02']!.name})'),
+          opisy.indexOf('W drodze (Apteka – Grochów → ${_punkty['P02']!.name})') - 1);
+    });
+
     test('pierwsza godzina bez apteki: cisza; potem szczery komunikat z najbliższą apteką', () {
       expect(os([], _o(10, 30)).komunikat, isNull);
       final k = os([], _o(11)).komunikat!;

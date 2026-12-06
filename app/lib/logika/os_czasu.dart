@@ -60,8 +60,9 @@ OsCzasu osCzasu({
       if (z.typ == TypZdarzenia.biore && z.idZgloszenia == idZgloszenia && cofniecie(lista, z) != null) z.id,
   };
 
-  final wlasne = [for (final z in lista) if (z.idZgloszenia == idZgloszenia && z.id != zlecenie.id) z]
-    ..sort(_wKolejnosci);
+  final wlasne = [for (final z in lista) if (z.idZgloszenia == idZgloszenia && z.id != zlecenie.id) z];
+  final czasy = {for (final z in wlasne) z.id: _czasNaOsi(z, wlasne)};
+  wlasne.sort((a, b) => _wKolejnosci(a, b, czasy));
 
   final etapy = <EtapOsi>[EtapOsi('Zgłoszono', zlecenie.utworzono)];
   // Leki nadaje apteka, żywność i higienę zwykły punkt.
@@ -166,11 +167,33 @@ OsCzasu osCzasu({
   return OsCzasu(etapy: etapy, szacowanyOdbior: plan.szacowanyPrzyjazd);
 }
 
-/// Kolejność etapów: po czasie, a w tej samej chwili jak w `stanPaczki`
+/// Kiedy zdarzenie stoi na osi. Zwykle `utworzono`, ale zegary urządzeń mogą
+/// się rozjeżdżać (każdy laptop ma własne przesunięcie „+15 min”): „Biorę”
+/// kuriera z zegarem do przodu lądowało wtedy na samym dole osi, a kolejne
+/// etapy dopisywały się nad nim. Potwierdzenie kuriera stawiamy więc nie
+/// później niż wydanie paczki z punktu startowego jego odcinka.
+DateTime _czasNaOsi(Zdarzenie z, List<Zdarzenie> wlasne) {
+  if (z.tresc case TrescBiore(:final zPunktu, :final idRutyny)) {
+    final wydania = [
+      for (final w in wlasne)
+        if (w.tresc case TrescOdebrane(:final punktId, :final idKursu) when punktId == zPunktu) (w, idKursu),
+    ];
+    // Najpierw wydanie temu kursowi, a jeśli paczkę wziął ktoś inny, najwcześniejsze z punktu.
+    final swoje = [for (final (w, kurs) in wydania) if (idRutyny != null && kurs == idRutyny) w];
+    final kotwice = swoje.isNotEmpty ? swoje : [for (final (w, _) in wydania) w];
+    if (kotwice.isNotEmpty) {
+      final kotwica = kotwice.map((w) => w.utworzono).reduce((a, b) => a.isBefore(b) ? a : b);
+      if (kotwica.isBefore(z.utworzono)) return kotwica;
+    }
+  }
+  return z.utworzono;
+}
+
+/// Kolejność etapów: po czasie na osi, a w tej samej chwili jak w `stanPaczki`
 /// (najpierw wydanie kurierowi, potem przyjęcie w punkcie), na końcu po ID.
 /// Wynik nie zależy od kolejności, w jakiej zdarzenia przyszły.
-int _wKolejnosci(Zdarzenie a, Zdarzenie b) {
-  final c = a.utworzono.compareTo(b.utworzono);
+int _wKolejnosci(Zdarzenie a, Zdarzenie b, Map<String, DateTime> czasy) {
+  final c = czasy[a.id]!.compareTo(czasy[b.id]!);
   if (c != 0) return c;
   int ranga(Zdarzenie z) => switch (z.tresc) {
         TrescOferta() => 0,
