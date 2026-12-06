@@ -1,18 +1,26 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 
 import 'dane/dane_demo.dart';
 import 'dane/magazyn_zdarzen.dart';
 import 'dane/urzadzenie.dart';
+import 'komunikacja/bluetooth_transport.dart';
+import 'komunikacja/synchronizator.dart';
 import 'logika/planer.dart';
 import 'ui/ekran_startowy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Na razie magazyn w pamięci z danymi demo. Osoba 2 podmienia go na SQLite.
+  // Na demo magazyn w pamięci z danymi demo (patrz „Trzymanie danych” w README).
   final magazyn = MagazynWPamieci();
   await magazyn.dodajWiele(zdarzeniaDemo(DateTime.now()));
+
+  final transport = await _uruchomBluetooth(magazyn);
+  final synchronizator = Synchronizator(magazyn: magazyn, transport: transport)..start();
 
   runApp(
     MultiProvider(
@@ -21,10 +29,43 @@ Future<void> main() async {
         Provider<Urzadzenie>.value(value: Urzadzenie.losowe()),
         // Osoba 4 podmienia atrapę na planer CSA.
         Provider<Planer>.value(value: const PlanerBezPrzesiadek()),
+        ChangeNotifierProvider<Synchronizator>.value(value: synchronizator),
       ],
       child: const Aplikacja(),
     ),
   );
+}
+
+/// Wymiana przez Bluetooth działa na Linuksie (gniazda RFCOMM w Pythonie).
+/// Skrypt pomostu jest zasobem aplikacji; wypakowujemy go do pliku tymczasowego,
+/// żeby dało się go uruchomić także ze zbudowanej aplikacji.
+///
+/// Zmienne środowiskowe (opcjonalne):
+///   POMOC_SASIEDZI=AA:BB:CC:DD:EE:FF,tcp:192.168.1.5:4000   z kim się wymieniać
+///   POMOC_TCP_PORT=4000                                      serwer w sieci lokalnej
+///   POMOC_BEZ_BLUETOOTH=1                                    tylko TCP
+Future<BluetoothTransport?> _uruchomBluetooth(MagazynZdarzen magazyn) async {
+  if (!Platform.isLinux) return null;
+  try {
+    final kod = await rootBundle.loadString('pomost/pomost_bluetooth.py');
+    final plik = File('${Directory.systemTemp.path}/pomoc_sasiedzka_pomost_$pid.py');
+    await plik.writeAsString(kod);
+
+    final srodowisko = Platform.environment;
+    final transport = BluetoothTransport(
+      sciezkaSkryptu: plik.path,
+      argumenty: [
+        if (srodowisko['POMOC_SASIEDZI'] case final sasiedzi?) ...['--sasiedzi', sasiedzi],
+        if (srodowisko['POMOC_TCP_PORT'] case final port?) ...['--tcp-port', port],
+        if (srodowisko['POMOC_BEZ_BLUETOOTH'] == '1') '--bez-bluetooth',
+      ],
+    );
+    await transport.uruchom(magazyn);
+    return transport;
+  } catch (e) {
+    stderr.writeln('Bluetooth nie wystartował: $e');
+    return null;
+  }
 }
 
 class Aplikacja extends StatelessWidget {
