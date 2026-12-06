@@ -8,6 +8,8 @@ import '../logika/sztafeta.dart';
 import 'components/app_colors.dart';
 import 'components/option_button.dart';
 import 'dyzurny_do_wydania.dart';
+import 'dyzurny_odbior.dart';
+import 'dyzurny_przyjmij.dart';
 import 'dyzurny_w_punkcie.dart';
 import 'wspolne_sztafeta.dart';
 import 'zdarzenia_builder.dart';
@@ -78,11 +80,9 @@ class _EkranDyzurnegoState extends State<EkranDyzurnego> {
                 child: punktId == null
                     ? _bezDyzuru()
                     : TabBarView(children: [
-                        // Osoba A: podmienia na DyzurnyPrzyjmij(punktId: punktId).
-                        const _Wkrotce('Przyjęcie paczki (kod → PRZEKAZANE): zakładka osoby A.'),
+                        DyzurnyPrzyjmij(punktId: punktId),
                         DyzurnyDoWydania(punktId: punktId),
-                        // Osoba A: podmienia na DyzurnyOdbior(punktId: punktId).
-                        const _Wkrotce('Wydanie odbiorcy na hasło (DOSTARCZONE): zakładka osoby A.'),
+                        DyzurnyOdbior(punktId: punktId),
                         DyzurnyWPunkcie(punktId: punktId),
                       ]),
               ),
@@ -112,17 +112,5 @@ class _EkranDyzurnegoState extends State<EkranDyzurnego> {
               OptionButton(label: p.name, onPressed: () => setState(() => _wybranyRecznie = p.id)),
           ]),
         ],
-      );
-}
-
-class _Wkrotce extends StatelessWidget {
-  const _Wkrotce(this.tekst);
-
-  final String tekst;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(tekst, style: const TextStyle(fontSize: 20, color: AppColors.szary)),
       );
 }

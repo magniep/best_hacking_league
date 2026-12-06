@@ -6,11 +6,12 @@ import 'components/app_colors.dart';
 import 'components/big_choice_button.dart';
 import 'components/option_button.dart';
 import 'edytuj_rutyny_formularz.dart';
+import 'ekran_apteki.dart';
 import 'ekran_dyzurnego.dart';
 import 'ekran_kuriera.dart';
-import 'inwentarz_apteki.dart';
 import 'kim_jestem.dart';
 import 'moje_zadanie.dart';
+import 'os_czasu.dart';
 import 'pomoc_w_punkcie_formularz.dart';
 import 'potrzebuje_formularz.dart';
 import 'stan_wymiany.dart';
@@ -52,10 +53,10 @@ class EkranStartowy extends StatelessWidget {
                     onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                   )),
                   _przycisk(BigChoiceButton(
-                    title: 'Apteka: inwentarz',
-                    subtitle: 'Jestem farmaceutą: wpisuję leki, które apteka ma na stanie',
+                    title: 'Apteka',
+                    subtitle: 'Jestem farmaceutą: paczki do spakowania i stan leków',
                     heart: true,
-                    onPressed: () => _otworz(context, const InwentarzApteki()),
+                    onPressed: () => _otworz(context, const EkranApteki()),
                   )),
                   _przycisk(BigChoiceButton(
                     title: 'Edytuj rutyny',
@@ -76,6 +77,10 @@ class EkranStartowy extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 10,
                       children: [
+                        OptionButton(
+                          label: 'Moje zgłoszenia',
+                          onPressed: () => _otworz(context, const EkranOsiCzasu()),
+                        ),
                         OptionButton(
                           label: 'Moje kursy',
                           onPressed: () => _otworz(context, const EkranKuriera()),

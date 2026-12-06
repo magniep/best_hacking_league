@@ -35,9 +35,27 @@ Future<void> zapiszZdarzenie(
   required String potwierdzenie,
   String? idZgloszenia,
 }) async {
+  await zapiszZdarzenieJako(
+    context,
+    autor: context.read<Urzadzenie>().id,
+    teraz: context.read<Zegar>().teraz(),
+    tresc: tresc,
+    potwierdzenie: potwierdzenie,
+    idZgloszenia: idZgloszenia,
+  );
+}
+
+/// Jak [zapiszZdarzenie], ale z podanym autorem i czasem. Potrzebne np. przy
+/// wycofaniu GOTOWOŚCI apteki, którą automat podpisał `Urzadzenie.wlasneId`.
+Future<void> zapiszZdarzenieJako(
+  BuildContext context, {
+  required String autor,
+  required DateTime teraz,
+  required Tresc tresc,
+  required String potwierdzenie,
+  String? idZgloszenia,
+}) async {
   final magazyn = context.read<MagazynZdarzen>();
-  final autor = context.read<Urzadzenie>().id;
-  final teraz = context.read<Zegar>().teraz();
   final komunikaty = ScaffoldMessenger.of(context);
   await magazyn.dodaj(Zdarzenie.nowe(autor: autor, tresc: tresc, idZgloszenia: idZgloszenia, teraz: teraz));
   komunikaty.showSnackBar(SnackBar(
