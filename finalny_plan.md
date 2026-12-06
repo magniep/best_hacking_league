@@ -472,7 +472,7 @@ Zrobione (bez kompilacji, patrz niżej):
 Do zrobienia:
 - [ ] **Skompilować i uruchomić testy** (`flutter analyze && flutter test`): zmiany
       wyżej powstały bez Fluttera.
-- [ ] `ustalenia.md`: tylko leki z aptek, wybór apteki przez GOTOWOŚĆ (zamiast
+- [x] `ustalenia.md`: tylko leki z aptek, wybór apteki przez GOTOWOŚĆ (zamiast
       „Chcę od kogokolwiek: wybór dawcy”), dyżurny jedynym świadkiem ruchu paczki,
       główny i rezerwowy kurier zamiast kolejki chętnych, odbiór w punkcie docelowym
       na hasło, technologia: Flutter (bez „Flutter albo Python”).
@@ -483,6 +483,7 @@ Do zrobienia:
 - [x] `zdarzenie.dart`: usunięcie WYBÓR_DAWCY i `doKiedy`, `TrescRezygnacja` z `idKursu`
       i `dzien`, ważność rutyny 7 dni. Zegar demo. `stanPaczki` w `logika/sztafeta.dart`.
 - [ ] Odnawianie rutyn co 2 dni.
-- [ ] Inwentarz demo P01 i P10 wczytywany przy starcie (teraz tylko ręcznie).
-- [ ] Ekrany dyżurnego i farmaceuty, wybór apteki, główny i rezerwowy, oś czasu.
-- [ ] `debata.md`: przenieść z `praca_nad_mapa` na `main`, żeby pytania jury były pod ręką.
+- [x] Inwentarz demo P01 i P10 wczytywany przy starcie (`POMOC_APTEKI`).
+- [x] Wybór apteki i automat GOTOWOŚCI; logika ekranów farmaceuty, dyżurnego (przyjęcie, odbiór) i osi czasu.
+- [ ] Ekrany (wymagają Fluttera), główny i rezerwowy, CSA.
+- [x] `debata.md`: przenieść z `praca_nad_mapa` na `main`, żeby pytania jury były pod ręką.

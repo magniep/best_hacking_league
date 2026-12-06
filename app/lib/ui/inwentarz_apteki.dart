@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../dane/dane_demo.dart';
 import '../dane/inwentarz.dart';
+import '../dane/model.dart';
 import 'components/app_colors.dart';
 import 'components/dose_input.dart';
 import 'components/form_page.dart';

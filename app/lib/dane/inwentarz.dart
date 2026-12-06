@@ -9,19 +9,7 @@
 
 import 'package:flutter/foundation.dart';
 
-class PozycjaInwentarza {
-  /// Lek ze słownika (`lista_lekow.dart`): substancja czynna.
-  final String idLeku;
-
-  /// Dawka w tym samym zapisie co w zgłoszeniu, np. „75 µg”.
-  final String dawka;
-
-  final int ilosc;
-
-  const PozycjaInwentarza({required this.idLeku, required this.dawka, required this.ilosc});
-
-  String get klucz => '$idLeku|$dawka';
-}
+import 'model.dart';
 
 class Inwentarz extends ChangeNotifier {
   /// ID punktu-apteki -> (klucz leku -> pozycja).
@@ -45,6 +33,41 @@ class Inwentarz extends ChangeNotifier {
   /// „Skończył się”: usuwa pozycję ze stanu.
   void skonczylSie(String aptekaId, String klucz) {
     if (_apteki[aptekaId]?.remove(klucz) != null) notifyListeners();
+  }
+
+  /// Apteki, dla których to urządzenie prowadzi inwentarz (i w których imieniu
+  /// automat wysyła GOTOWOŚĆ).
+  Map<String, List<PozycjaInwentarza>> migawka() => {
+        for (final e in _apteki.entries)
+          if (e.value.isNotEmpty) e.key: pozycje(e.key),
+      };
+
+  /// Dodaje wiele pozycji naraz (np. inwentarz demo przy starcie).
+  void dodajWiele(String aptekaId, Iterable<PozycjaInwentarza> nowe) {
+    for (final p in nowe) {
+      final apteka = _apteki.putIfAbsent(aptekaId, () => {});
+      apteka[p.klucz] = PozycjaInwentarza(
+        idLeku: p.idLeku,
+        dawka: p.dawka,
+        ilosc: (apteka[p.klucz]?.ilosc ?? 0) + p.ilosc,
+      );
+    }
+    notifyListeners();
+  }
+
+  /// Zdejmuje opakowania ze stanu (paczka nadana). Pozycja z zerem znika.
+  void zdejmij(String aptekaId, String idLeku, String dawka, int ilosc) {
+    final apteka = _apteki[aptekaId];
+    final klucz = '$idLeku|$dawka';
+    final stara = apteka?[klucz];
+    if (apteka == null || stara == null) return;
+    final zostaje = stara.ilosc - ilosc;
+    if (zostaje > 0) {
+      apteka[klucz] = PozycjaInwentarza(idLeku: idLeku, dawka: dawka, ilosc: zostaje);
+    } else {
+      apteka.remove(klucz);
+    }
+    notifyListeners();
   }
 
   /// Ile opakowań danego leku w danej dawce ma apteka.

@@ -94,8 +94,20 @@ def kopia_stanu():
         return dict(stan)
 
 
+# Zamknięcia i PRZEKAZANE idą najpierw (finalny_plan.md, rozdział 7): nikt nie jedzie
+# na próżno, a dalsze apteki szybko widzą, że lek już nadano. Typ liczy się także
+# wtedy, gdy zdarzenie ma niższy zapisany priorytet (np. ze starszej wersji aplikacji).
+TYPY_NAJPIERW = {"dostarczone", "anulowane", "przekazane"}
+PRIORYTET_ZAMKNIECIA = 2
+
+
+def skuteczny_priorytet(z):
+    zapisany = z.get("priorytet") or 0
+    return max(zapisany, PRIORYTET_ZAMKNIECIA) if z.get("typ") in TYPY_NAJPIERW else zapisany
+
+
 def wedlug_priorytetu(zdarzenia):
-    return sorted(zdarzenia, key=lambda z: -(z.get("priorytet") or 0))
+    return sorted(zdarzenia, key=lambda z: -skuteczny_priorytet(z))
 
 
 def przyjmij(zdarzenia, od_kogo):
