@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../dane/urzadzenie.dart';
+import '../dane/zegar.dart';
 import '../logika/moje_zadanie.dart';
 import 'components/task_frame.dart';
 import 'zdarzenia_builder.dart';
@@ -38,7 +39,7 @@ class _MojeZadanieState extends State<MojeZadanie> {
     final ja = context.read<Urzadzenie>().id;
     return ZdarzeniaBuilder(
       builder: (context, zdarzenia) {
-        final zadanie = najblizszeZadanie(zdarzenia, autor: ja, teraz: DateTime.now());
+        final zadanie = najblizszeZadanie(zdarzenia, autor: ja, teraz: context.watch<Zegar>().teraz());
         return TaskFrame(title: zadanie?.$1, description: zadanie?.$2);
       },
     );

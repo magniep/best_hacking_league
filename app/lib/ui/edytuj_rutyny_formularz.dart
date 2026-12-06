@@ -6,6 +6,7 @@ import '../dane/magazyn_zdarzen.dart';
 import '../dane/model.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
+import '../dane/zegar.dart';
 import '../logika/rutyny.dart';
 import 'components/app_colors.dart';
 import 'components/form_page.dart';
@@ -28,6 +29,7 @@ class EdytujRutynyFormularz extends StatelessWidget {
     final komunikaty = ScaffoldMessenger.of(context);
     await context.read<MagazynZdarzen>().dodaj(Zdarzenie.nowe(
           autor: context.read<Urzadzenie>().id,
+          teraz: context.read<Zegar>().teraz(),
           tresc: TrescRezygnacja(idZdarzenia: rutyna.id),
         ));
     komunikaty.showSnackBar(

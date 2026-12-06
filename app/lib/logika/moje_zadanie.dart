@@ -30,7 +30,7 @@ String _zaIle(Duration d) {
   final moje = zdarzenia.where((z) => z.autor == autor).toList();
   final wycofane = {
     for (final z in moje)
-      if (z.tresc case TrescRezygnacja(:final idZdarzenia)) idZdarzenia,
+      if (z.tresc case TrescRezygnacja(:final idZdarzenia?)) idZdarzenia,
   };
   // Zgłoszenia zamknięte (dostarczone albo anulowane).
   final zamkniete = {

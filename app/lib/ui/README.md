@@ -15,6 +15,7 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
 | `zdarzenia_builder.dart` | `ZdarzeniaBuilder`: przebudowuje widget po każdej zmianie w magazynie |
 | `pomoc_w_punkcie_formularz.dart` | nowy dyżur w punkcie, zapisuje `TrescDyzur` |
+| `zegar_demo.dart` | pasek „Czas demo” z „+15 min” na dole ekranu startowego (`Zegar` z `dane/zegar.dart`) |
 | `stan_wymiany.dart` | napis na dole ekranu startowego: stan wymiany przez Bluetooth i ostatnio odebrane zdarzenie |
 | `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |

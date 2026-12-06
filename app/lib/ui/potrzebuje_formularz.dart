@@ -6,6 +6,7 @@ import '../dane/haslo_odbioru.dart';
 import '../dane/magazyn_zdarzen.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
+import '../dane/zegar.dart';
 import 'components/dose_input.dart';
 import 'components/form_page.dart';
 import 'components/option_button.dart';
@@ -61,6 +62,7 @@ class _PotrzebujeFormularzState extends State<PotrzebujeFormularz> {
 
     await magazyn.dodaj(Zdarzenie.nowe(
       autor: autor,
+      teraz: context.read<Zegar>().teraz(),
       waznosc: Duration(hours: _waznoscGodzin),
       tresc: TrescZlecenie(
         kategoria: Kategoria.leki,

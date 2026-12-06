@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../dane/magazyn_zdarzen.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
+import '../dane/zegar.dart';
 
 /// Zapisuje nowe zdarzenie w magazynie, wraca do poprzedniego ekranu
 /// i pokazuje krótkie potwierdzenie.
@@ -15,10 +16,11 @@ Future<void> zapiszIWroc(
 }) async {
   final magazyn = context.read<MagazynZdarzen>();
   final autor = context.read<Urzadzenie>().id;
+  final teraz = context.read<Zegar>().teraz();
   final nawigator = Navigator.of(context);
   final komunikaty = ScaffoldMessenger.of(context);
 
-  await magazyn.dodaj(Zdarzenie.nowe(autor: autor, tresc: tresc, waznosc: waznosc));
+  await magazyn.dodaj(Zdarzenie.nowe(autor: autor, tresc: tresc, waznosc: waznosc, teraz: teraz));
 
   nawigator.pop();
   komunikaty.showSnackBar(

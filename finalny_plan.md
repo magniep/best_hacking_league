@@ -321,8 +321,9 @@ znajduje trasy albo dostawa przekracza szacunek, oś czasu mówi to wprost (K16)
 | PUNKT_PUSTY | kurier | „nikogo nie ma w punkcie” |
 
 **Usunięte z kontraktu (zrobione):** MAM_NADMIAR (`TrescMamNadmiar`, prywatni dawcy)
-i pole `adres` w ZLECENIU (paczka jedzie do punktu, adresu nie zapisujemy).
-**Do usunięcia:** WYBÓR_DAWCY i pole `doKiedy` w OFERCIE (nieużywane).
+i pole `adres` w ZLECENIU (paczka jedzie do punktu, adresu nie zapisujemy),
+WYBÓR_DAWCY i pole `doKiedy` w OFERCIE (termin czekania liczy każda apteka sama).
+Stare zdarzenia z tymi polami nadal się wczytują.
 
 Zmiany w kontrakcie (nowe pola **opcjonalne**, zgodnie z zasadą z `app/README.md`):
 
@@ -334,8 +335,8 @@ Zmiany w kontrakcie (nowe pola **opcjonalne**, zgodnie z zasadą z `app/README.m
 | `TrescZlecenie` | `skrotHasla` | odbiór na hasło (SHA-256 z 4 cyfr) | zrobione |
 | `TrescBiore` | `idRutyny` | kurs = (ID rutyny, dzień odbioru) | już było |
 | `TrescOdebrane` | `idKursu` | któremu kursowi wydano paczkę (ID rutyny) | zrobione |
-| `TrescRezygnacja` | `idKursu`, `dzien` | „Nie dam rady” bez wcześniejszego BIORĘ | do zrobienia |
-| `domyslnaWaznosc` | RUTYNA: 30 dni → **7 dni** | martwe rutyny znikają po tygodniu | do zrobienia (razem z odnawianiem) |
+| `TrescRezygnacja` | `idKursu`, `dzien`; `idZdarzenia` opcjonalne | „Nie dam rady” bez wcześniejszego BIORĘ | zrobione |
+| `domyslnaWaznosc` | RUTYNA: 30 dni → **7 dni** | martwe rutyny znikają po tygodniu | zrobione (odnawianie: do zrobienia) |
 | walidacja | OFERTA tylko z punktu `apteka`; ODEBRANE / PRZEKAZANE / DOSTARCZONE tylko od kogoś z DYŻUREM w tym punkcie | leki tylko z aptek, punkt jedynym świadkiem | do zrobienia |
 
 Poza zdarzeniami (tylko lokalnie, **nie** synchronizowane):
@@ -368,7 +369,8 @@ Logika osoby 2 (czyste funkcje, łatwe do testu):
    - apteka: inwentarz („skończył się”; zrobione), „Spakuj” z „nadane” / „nie mam”, „Nie wysyłaj”,
    - dyżurny: „Do wydania” (kod + kurs), „Przyjmij” (kod), „W punkcie”, wydanie na hasło.
 5. Mapa offline (`flutter_map`): punkty, zaznaczenie domu, wybór punktów rutyny.
-6. **Zegar demo** (przycisk „+15 min”), żeby na scenie minęły czasy czekania i odjazdy.
+6. **Zegar demo** (przycisk „+15 min”), żeby na scenie minęły czasy czekania i odjazdy
+   (zrobione: `dane/zegar.dart`; na każdym laptopie przesuwa się osobno).
 7. Jeden serwer jako partner wymiany, **tylko jeśli 1–6 działają do 6:00**.
 
 **Na slajdzie:** inne produkty, certyfikaty i podpisy, szyfrowanie adresu, SQLite
@@ -475,11 +477,12 @@ Do zrobienia:
       główny i rezerwowy kurier zamiast kolejki chętnych, odbiór w punkcie docelowym
       na hasło, technologia: Flutter (bez „Flutter albo Python”).
 - [ ] `README.md`: usunąć przykład z Mariupola.
-- [ ] `docs/technologie.md`: tabela typów zdarzeń z rozdziału 7 (autorzy, bez WYBÓR_DAWCY).
-- [ ] `docs/podzial-pracy.md`: podział z rozdziału 11.
+- [x] `docs/technologie.md`: tabela typów zdarzeń z rozdziału 7 (autorzy, bez WYBÓR_DAWCY).
+- [x] `docs/podzial-pracy.md`: podział na 2 osoby.
 - [ ] `map/README.md`: trzy tryby mapy (punkty, dom, wybór punktów rutyny).
-- [ ] `zdarzenie.dart`: usunięcie WYBÓR_DAWCY i `doKiedy`, `TrescRezygnacja` z `idKursu`
-      i `dzien`, ważność rutyny 7 dni z odnawianiem.
+- [x] `zdarzenie.dart`: usunięcie WYBÓR_DAWCY i `doKiedy`, `TrescRezygnacja` z `idKursu`
+      i `dzien`, ważność rutyny 7 dni. Zegar demo. `stanPaczki` w `logika/sztafeta.dart`.
+- [ ] Odnawianie rutyn co 2 dni.
 - [ ] Inwentarz demo P01 i P10 wczytywany przy starcie (teraz tylko ręcznie).
 - [ ] Ekrany dyżurnego i farmaceuty, wybór apteki, główny i rezerwowy, oś czasu.
 - [ ] `debata.md`: przenieść z `praca_nad_mapa` na `main`, żeby pytania jury były pod ręką.

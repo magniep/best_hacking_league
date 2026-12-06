@@ -17,11 +17,9 @@ enum TypZdarzenia {
   /// Zgłoszenie: „potrzebuję X do domu” (od kogokolwiek albo z punktu A).
   zlecenie,
 
-  /// Dawca: „mam X, zaniosę do punktu P do godziny T” (odpowiedź na zlecenie).
+  /// GOTOWOŚĆ apteki: „mam ten lek i mogę go nadać” (odpowiedź na zlecenie).
+  /// Tworzy ją sama aplikacja apteki (finalny_plan.md, rozdział 4).
   oferta,
-
-  /// Zamawiający sam wybiera ofertę („wybrany: X”), ma pierwszeństwo przed regułą.
-  wyborDawcy,
 
   /// Kurier: „biorę odcinek z punktu A do punktu B, odbiorę o godzinie T”.
   biore,
@@ -147,7 +145,9 @@ class Zdarzenie {
 }
 
 Duration domyslnaWaznosc(TypZdarzenia typ) => switch (typ) {
-      TypZdarzenia.rutyna => const Duration(days: 30),
+      // 7 dni: rutyna, której autor przestał używać aplikacji, znika z rozkładu
+      // po tygodniu. Aktywna aplikacja sama ją odnawia (finalny_plan.md, rozdział 5).
+      TypZdarzenia.rutyna => const Duration(days: 7),
       TypZdarzenia.dyzur => const Duration(days: 7),
       TypZdarzenia.zlecenie => const Duration(hours: 48),
       _ => const Duration(hours: 72),
@@ -175,7 +175,6 @@ sealed class Tresc {
         TypZdarzenia.dyzur => TrescDyzur.fromJson(j),
         TypZdarzenia.zlecenie => TrescZlecenie.fromJson(j),
         TypZdarzenia.oferta => TrescOferta.fromJson(j),
-        TypZdarzenia.wyborDawcy => TrescWyborDawcy.fromJson(j),
         TypZdarzenia.biore => TrescBiore.fromJson(j),
         TypZdarzenia.odebrane => TrescOdebrane.fromJson(j),
         TypZdarzenia.przekazane => TrescPrzekazane.fromJson(j),
@@ -355,46 +354,28 @@ class TrescZlecenie extends Tresc {
   }
 }
 
-/// Odpowiedź dawcy na „chcę od kogokolwiek”. Nie szuka kuriera:
-/// dawca sam doniesie rzecz do swojego punktu.
+/// GOTOWOŚĆ apteki do nadania leku dla zgłoszenia `idZgloszenia`. Termin czekania
+/// liczy każda apteka sama ze swojego zegara, więc w zdarzeniu go nie ma.
+/// Wycofanie: REZYGNACJA z ID tej oferty.
 class TrescOferta extends Tresc {
+  /// Ile opakowań apteka rezerwuje dla zgłoszenia.
   final int ilosc;
-  final String punktId;
-  final DateTime doKiedy;
 
-  const TrescOferta({required this.ilosc, required this.punktId, required this.doKiedy});
+  /// ID punktu-apteki.
+  final String punktId;
+
+  const TrescOferta({required this.ilosc, required this.punktId});
 
   @override
   TypZdarzenia get typ => TypZdarzenia.oferta;
 
   @override
-  Map<String, dynamic> toJson() => {
-        'ilosc': ilosc,
-        'punktId': punktId,
-        'doKiedy': _czasDoJson(doKiedy),
-      };
+  Map<String, dynamic> toJson() => {'ilosc': ilosc, 'punktId': punktId};
 
   factory TrescOferta.fromJson(Map<String, dynamic> j) => TrescOferta(
         ilosc: j['ilosc'] as int,
         punktId: j['punktId'] as String,
-        doKiedy: _czasZJson(j['doKiedy']),
       );
-}
-
-class TrescWyborDawcy extends Tresc {
-  /// ID zdarzenia OFERTA, które wybrał zamawiający.
-  final String idOferty;
-
-  const TrescWyborDawcy({required this.idOferty});
-
-  @override
-  TypZdarzenia get typ => TypZdarzenia.wyborDawcy;
-
-  @override
-  Map<String, dynamic> toJson() => {'idOferty': idOferty};
-
-  factory TrescWyborDawcy.fromJson(Map<String, dynamic> j) =>
-      TrescWyborDawcy(idOferty: j['idOferty'] as String);
 }
 
 /// Kurier bierze jeden odcinek. Reguła zwycięzcy przy konflikcie:
@@ -507,20 +488,38 @@ class TrescAnulowane extends Tresc {
       TrescAnulowane(powod: j['powod'] as String?);
 }
 
+/// Cofnięcie. Dwie postaci:
+/// - `idZdarzenia`: cofnięcie własnego zdarzenia (RUTYNA, BIORĘ, OFERTA),
+///   liczy się tylko od autora cofanego zdarzenia,
+/// - `idKursu` + `dzien`: „Nie dam rady” na kurs bez wcześniejszego BIORĘ;
+///   kurs (ID rutyny, dzień) wypada z obliczeń dla zgłoszenia `idZgloszenia`.
 class TrescRezygnacja extends Tresc {
-  /// ID cofanego zdarzenia (BIORĘ albo OFERTA) tego samego autora.
-  final String idZdarzenia;
+  final String? idZdarzenia;
 
-  const TrescRezygnacja({required this.idZdarzenia});
+  /// ID rutyny, której kurs dotyczy.
+  final String? idKursu;
+
+  /// Dzień kursu (północ czasu lokalnego).
+  final DateTime? dzien;
+
+  const TrescRezygnacja({this.idZdarzenia, this.idKursu, this.dzien})
+      : assert(idZdarzenia != null || (idKursu != null && dzien != null));
 
   @override
   TypZdarzenia get typ => TypZdarzenia.rezygnacja;
 
   @override
-  Map<String, dynamic> toJson() => {'idZdarzenia': idZdarzenia};
+  Map<String, dynamic> toJson() => {
+        'idZdarzenia': idZdarzenia,
+        'idKursu': idKursu,
+        'dzien': dzien == null ? null : _czasDoJson(dzien!),
+      };
 
-  factory TrescRezygnacja.fromJson(Map<String, dynamic> j) =>
-      TrescRezygnacja(idZdarzenia: j['idZdarzenia'] as String);
+  factory TrescRezygnacja.fromJson(Map<String, dynamic> j) => TrescRezygnacja(
+        idZdarzenia: j['idZdarzenia'] as String?,
+        idKursu: j['idKursu'] as String?,
+        dzien: j['dzien'] == null ? null : _czasZJson(j['dzien']),
+      );
 }
 
 /// „Nikogo nie ma” w punkcie o czasie `utworzono` zdarzenia.

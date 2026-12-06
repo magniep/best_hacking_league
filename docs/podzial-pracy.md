@@ -20,15 +20,22 @@ instalacji Fluttera, a w aplikacji działają bez zmian. Przykłady: `logika/rut
 
 ### Krok 0: razem, ok. 45 min, przed rozdzieleniem
 
+Punkty 2–4 są zrobione (sprawdzone samym Dartem), został punkt 1.
+
 1. `flutter analyze && flutter test` na komputerze z Flutterem i naprawa tego, co nie
    przejdzie (ekrany z ostatnich zmian nie były kompilowane; logika przechodzi testy
    w samym Darcie).
 2. **Zamrożenie formatu zdarzeń** w `zdarzenie.dart` (jedyny plik, który obie osoby
    zmieniałyby naraz): usunąć `WYBÓR_DAWCY` i `doKiedy`, dodać `TrescRezygnacja.idKursu`
-   i `dzien`, ważność rutyny 7 dni.
+   i `dzien`, ważność rutyny 7 dni. **Zrobione.** Dalsze zmiany kontraktu tylko po
+   uzgodnieniu obu osób i tylko jako nowe pola opcjonalne.
 3. **Zegar demo** (`Zegar` w providerze, przycisk „+15 min”) zamiast `DateTime.now()`.
-   Potrzebny obu osobom, więc robimy go od razu.
-4. Uzgodnienie nazw i parametrów funkcji z „Punktów styku”.
+   **Zrobione:** `lib/dane/zegar.dart`, pasek na dole ekranu startowego. Nowy kod bierze
+   czas z `context.read<Zegar>().teraz()` (w `build`: `context.watch`), a logika
+   dostaje `teraz` jako parametr.
+4. Uzgodnienie nazw i parametrów funkcji z „Punktów styku”. **Zrobione:**
+   `stanPaczki` jest już w `lib/logika/sztafeta.dart` (z testami), planer to
+   istniejący interfejs `Planer` w `lib/logika/planer.dart`.
 
 ### Osoba A: apteka, zgłaszający, dane
 
@@ -41,7 +48,7 @@ instalacji Fluttera, a w aplikacji działają bez zmian. Przykłady: `logika/rut
 | A5 | Oś czasu zgłaszającego: od „Apteka potwierdziła” do „Odebrane”, „brak apteki”, „brak trasy” | nowy `ui/os_czasu.dart` |
 | A6 | Sprawdzanie autorów zdarzeń: OFERTA tylko z apteki, ruch paczki tylko od dyżurnego | `logika/walidacja.dart` |
 | A7 | Pomost: PRZEKAZANE wysyłane przed zwykłymi zdarzeniami | `pomost/pomost_bluetooth.py` |
-| A8 | Dokumentacja: `ustalenia.md`, `docs/technologie.md`, przeniesienie `debata.md` na `main` | docs |
+| A8 | Dokumentacja: `ustalenia.md`, przeniesienie `debata.md` na `main` | docs |
 
 ### Osoba B: sztafeta i punkty
 

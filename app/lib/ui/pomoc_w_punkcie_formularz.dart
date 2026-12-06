@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../dane/dane_demo.dart';
 import '../dane/zdarzenie.dart';
+import '../dane/zegar.dart';
 import 'components/form_page.dart';
 import 'components/option_button.dart';
 import 'components/point_picker.dart';
@@ -28,7 +30,9 @@ class _PomocWPunkcieFormularzState extends State<PomocWPunkcieFormularz> {
   bool get _gotowe => _punktId != null && _godzinyOk;
 
   DateTime _dzien(int zaIleDni) {
-    final teraz = DateTime.now();
+    // Wołane i z build, i z przycisku zapisu, więc Provider.of bez nasłuchu
+    // (context.read w build zgłasza błąd w trybie debug).
+    final teraz = Provider.of<Zegar>(context, listen: false).teraz();
     return DateTime(teraz.year, teraz.month, teraz.day + zaIleDni);
   }
 

@@ -5,6 +5,7 @@ import '../dane/dane_demo.dart';
 import '../dane/magazyn_zdarzen.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
+import '../dane/zegar.dart';
 import 'components/form_page.dart';
 import 'components/option_button.dart';
 import 'components/point_picker.dart';
@@ -66,6 +67,7 @@ class _DodajeRutyneFormularzState extends State<DodajeRutyneFormularz> {
     if (stara != null) {
       await context.read<MagazynZdarzen>().dodaj(Zdarzenie.nowe(
             autor: context.read<Urzadzenie>().id,
+            teraz: context.read<Zegar>().teraz(),
             tresc: TrescRezygnacja(idZdarzenia: stara.id),
           ));
       if (!mounted) return;

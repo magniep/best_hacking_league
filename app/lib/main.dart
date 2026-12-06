@@ -8,6 +8,7 @@ import 'dane/dane_demo.dart';
 import 'dane/inwentarz.dart';
 import 'dane/magazyn_zdarzen.dart';
 import 'dane/urzadzenie.dart';
+import 'dane/zegar.dart';
 import 'komunikacja/bluetooth_transport.dart';
 import 'komunikacja/synchronizator.dart';
 import 'logika/planer.dart';
@@ -31,6 +32,8 @@ Future<void> main() async {
         // Osoba 4 podmienia atrapę na planer CSA.
         Provider<Planer>.value(value: const PlanerBezPrzesiadek()),
         ChangeNotifierProvider<Synchronizator>.value(value: synchronizator),
+        // Zegar demo: „+15 min” na ekranie startowym.
+        ChangeNotifierProvider<Zegar>(create: (_) => Zegar()),
         // Inwentarz apteki: tylko lokalnie, nie jest synchronizowany.
         ChangeNotifierProvider<Inwentarz>(create: (_) => Inwentarz()),
       ],

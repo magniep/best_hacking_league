@@ -9,7 +9,7 @@ import '../dane/zdarzenie.dart';
 List<Zdarzenie> aktywneRutyny(Iterable<Zdarzenie> zdarzenia, {String? autor}) {
   final wycofane = <(String, String)>{
     for (final z in zdarzenia)
-      if (z.tresc case TrescRezygnacja(:final idZdarzenia)) (z.autor, idZdarzenia),
+      if (z.tresc case TrescRezygnacja(:final idZdarzenia?)) (z.autor, idZdarzenia),
   };
   return [
     for (final z in zdarzenia)

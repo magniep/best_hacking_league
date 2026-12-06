@@ -8,6 +8,7 @@ import 'moje_zadanie.dart';
 import 'pomoc_w_punkcie_formularz.dart';
 import 'potrzebuje_formularz.dart';
 import 'stan_wymiany.dart';
+import 'zegar_demo.dart';
 
 class EkranStartowy extends StatelessWidget {
   const EkranStartowy({super.key});
@@ -40,7 +41,7 @@ class EkranStartowy extends StatelessWidget {
                   const Expanded(child: MojeZadanie()),
                   _przycisk(BigChoiceButton(
                     title: 'Potrzebuję leku',
-                    subtitle: 'Potrzebuję, aby ktoś przywiózł mi LEK do domu',
+                    subtitle: 'Lek z apteki do punktu przy moim domu',
                     color: AppColors.bordowy,
                     onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                   )),
@@ -64,6 +65,7 @@ class EkranStartowy extends StatelessWidget {
                   )),
                   const SizedBox(height: 8),
                   const StanWymiany(),
+                  const ZegarDemo(),
                 ],
               ),
             ),

@@ -29,8 +29,7 @@ final List<Tresc> _tresciWszystkichTypow = [
     wImieniu: true,
     skrotHasla: 'abc',
   ),
-  TrescOferta(ilosc: 2, punktId: 'P02', doKiedy: _teraz.add(const Duration(hours: 4))),
-  const TrescWyborDawcy(idOferty: 'oferta-1'),
+  const TrescOferta(ilosc: 2, punktId: 'P10'),
   TrescBiore(zPunktu: 'P02', doPunktu: 'P03', odbior: _teraz, idRutyny: 'demo-rutyna-anna'),
   const TrescOdebrane(punktId: 'P02', kodPaczki: 'K7-B2', idKursu: 'demo-rutyna-anna'),
   const TrescPrzekazane(punktId: 'P03', kodPaczki: 'K7-B2'),
@@ -62,6 +61,24 @@ void main() {
         expect(odczytane.tresc.toJson(), z.tresc.toJson());
       });
     }
+
+    test('REZYGNACJA z kursu (bez BIORĘ): JSON tam i z powrotem', () {
+      final t = TrescRezygnacja(idKursu: 'demo-rutyna-anna', dzien: DateTime(2026, 12, 7));
+      final z = Zdarzenie.nowe(autor: 'a', tresc: t, idZgloszenia: 'zg-1', teraz: _teraz);
+      final o = Zdarzenie.fromJson(jsonDecode(jsonEncode(z.toJson())) as Map<String, dynamic>).tresc as TrescRezygnacja;
+      expect((o.idZdarzenia, o.idKursu, o.dzien), (null, 'demo-rutyna-anna', DateTime(2026, 12, 7)));
+    });
+
+    test('stare zdarzenia wczytują się po zmianie kontraktu', () {
+      // OFERTA z dawnym polem doKiedy, REZYGNACJA bez nowych pól.
+      final oferta = TrescOferta.fromJson({'ilosc': 1, 'punktId': 'P01', 'doKiedy': '2026-12-06T10:00:00.000Z'});
+      expect(oferta.punktId, 'P01');
+      expect(TrescRezygnacja.fromJson({'idZdarzenia': 'x'}).idZdarzenia, 'x');
+    });
+
+    test('rutyna ważna domyślnie 7 dni', () {
+      expect(domyslnaWaznosc(TypZdarzenia.rutyna), const Duration(days: 7));
+    });
 
     test('zlecenie jest swoim własnym zgłoszeniem', () {
       final z = Zdarzenie.nowe(

@@ -91,20 +91,22 @@ zawsze w UTC.
 
 Kod: [`app/lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart).
 
-| Typ            | Kto tworzy        | Znaczenie                                                    | Treść |
-|----------------|-------------------|--------------------------------------------------------------|-------|
-| RUTYNA         | kurier            | Regularny przejazd z punktu A do B o danej godzinie          | nazwa, z punktu, do punktu, dni tygodnia, odjazd, przyjazd |
-| DYŻUR          | wolontariusz      | Zmiana w punkcie: punkt jest wtedy otwarty                   | punkt, początek, koniec |
-| ZLECENIE       | zamawiający       | „Potrzebuję X do domu”: od kogokolwiek albo z punktu A       | kategoria, nazwa, **dom (miejsce na mapie)**, z punktu (brak = od kogokolwiek), kod paczki, pilne |
-| OFERTA         | dawca             | „Mam X, zaniosę do punktu P do godziny T”                    | ilość, punkt, do kiedy |
-| WYBÓR_DAWCY    | zamawiający       | „Wybrany: X”, ma pierwszeństwo przed regułą wyboru dawcy     | ID oferty |
-| BIORĘ          | kurier            | Biorę odcinek z punktu A do B, odbiorę o godzinie T          | z punktu, do punktu, odbiór, ID rutyny |
-| ODEBRANE       | kurier            | Odebrałem paczkę z punktu                                    | punkt, kod paczki |
-| PRZEKAZANE     | kurier / dawca    | „Zostawiłem w punkcie X”                                     | punkt, kod paczki |
-| DOSTARCZONE    | kurier            | Paczka dotarła. **Zamyka zgłoszenie**                        | punkt |
-| ANULOWANE      | zamawiający       | Zgłoszenie anulowane. **Zamyka zgłoszenie**                  | powód |
-| REZYGNACJA     | kurier / dawca    | „Nie dam rady”: cofa własne BIORĘ albo OFERTĘ                | ID cofanego zdarzenia |
-| PUNKT_PUSTY    | kurier            | „Nikogo nie ma”: punkt traktujemy jako zamknięty             | punkt |
+Aktualnie według [`finalny_plan.md`](../finalny_plan.md), rozdział 7. Ruch paczki
+(PRZEKAZANE, ODEBRANE, DOSTARCZONE) zapisuje tylko dyżurny punktu.
+
+| Typ | Kto tworzy | Znaczenie | Treść |
+|---|---|---|---|
+| RUTYNA | kurier | Regularny przejazd z punktu A do B; kurs = (ID rutyny, dzień). Ważna 7 dni | nazwa, z punktu, do punktu, dni tygodnia, odjazd, przyjazd |
+| DYŻUR | dyżurny | Zmiana w punkcie: punkt jest wtedy otwarty | punkt, początek, koniec |
+| ZLECENIE | zgłaszający | „Potrzebuję leku” do punktu przy domu, odbiór na hasło | kategoria, nazwa, dom (okolica), punkt docelowy, lek, dawka, ilość, „nie mogę wyjść”, „w imieniu”, skrót hasła, pilne |
+| OFERTA | aplikacja apteki | GOTOWOŚĆ apteki do nadania leku dla zgłoszenia | ilość, punkt-apteka |
+| BIORĘ | kurier | Zapowiedź: zabiorę paczkę tym kursem | z punktu, do punktu, odbiór, ID rutyny |
+| ODEBRANE | dyżurny | Paczka wydana kurierowi danego kursu | punkt, kod paczki, ID kursu |
+| PRZEKAZANE | dyżurny (w aptece farmaceuta) | Paczka przyjęta do punktu; w aptece = nadana | punkt, kod paczki |
+| DOSTARCZONE | dyżurny punktu docelowego | Paczka wydana zgłaszającemu na hasło. **Zamyka zgłoszenie** | punkt |
+| ANULOWANE | zgłaszający | Zgłoszenie anulowane. **Zamyka zgłoszenie** | powód |
+| REZYGNACJA | autor cofanego zdarzenia / kurier | Cofa własną RUTYNĘ, BIORĘ albo OFERTĘ; albo „Nie dam rady” na kurs bez BIORĘ | ID cofanego zdarzenia albo ID kursu + dzień |
+| PUNKT_PUSTY | kurier | „Nikogo nie ma”: punkt traktujemy jako zamknięty | punkt |
 
 ## Serwery (gdy wraca internet)
 
