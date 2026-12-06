@@ -27,7 +27,7 @@ class EkranStartowy extends StatelessWidget {
   }
 
   Widget _przycisk(BigChoiceButton przycisk) => Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: 8),
         child: SizedBox(height: _wysokoscPrzycisku, child: przycisk),
       );
 
@@ -40,7 +40,7 @@ class EkranStartowy extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 10),
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -72,7 +72,7 @@ class EkranStartowy extends StatelessWidget {
                   )),
                   // Sztafeta (osoba B): kurier, dyżurny i „Kim jestem” na demo.
                   Padding(
-                    padding: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Wrap(
                       spacing: 10,
                       runSpacing: 10,
