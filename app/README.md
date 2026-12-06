@@ -1,27 +1,29 @@
 # Aplikacja (Flutter)
 
-Szkielet wspólnej części: model zdarzenia, interfejsy między warstwami
-i dane demo. Opis technologii: [`docs/technologie.md`](../docs/technologie.md),
-podział pracy: [`docs/podzial-pracy.md`](../docs/podzial-pracy.md).
+Aplikacja „Pomoc sąsiedzka”: model zdarzeń, logika (wybór źródła, CSA, sztafeta),
+ekrany i wymiana przez Bluetooth. Opis technologii: [`docs/technologie.md`](../docs/technologie.md),
+podział pracy: [`robocze/podzial-pracy.md`](../robocze/podzial-pracy.md).
 
-Szkielet został skompilowany i uruchomiony na Linuksie (Flutter 3.47):
-`flutter analyze` nie zgłasza błędów, a `flutter test` przechodzi. Na Windows
-i Androidzie jeszcze nie był budowany.
+Aplikacja jest skompilowana i uruchomiona na Linuksie (Flutter 3.50):
+`flutter analyze` nie zgłasza błędów, a `flutter test` przechodzi. Całe demo
+przeszło przez prawdziwy Bluetooth. Na Windows wymiana przez Bluetooth nie
+działa (patrz [`docs/technologie.md`](../docs/technologie.md)), a na Androidzie
+aplikacja nie była jeszcze budowana.
 
 ## Pierwsze uruchomienie (jednorazowo)
 
 W folderze `app/`:
 
 ```
-flutter create --platforms=linux,windows,android --project-name pomoc_sasiedzka .
+flutter create --platforms=linux,android --project-name pomoc_sasiedzka .
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d linux      # albo: -d windows
+flutter run -d linux
 ```
 
 `flutter create .` w istniejącym folderze tylko **dodaje brakujące pliki**
-(foldery `windows/`, `android/` itd.) i nie nadpisuje naszego `lib/` ani
+(foldery `linux/`, `android/` itd.) i nie nadpisuje naszego `lib/` ani
 `pubspec.yaml`. Jeśli zapyta albo zmieni `lib/main.dart` lub
 `test/widget_test.dart`, przywróćcie naszą wersję (`git checkout -- lib/main.dart`)
 i usuńcie wygenerowany `test/widget_test.dart`.
@@ -29,12 +31,12 @@ i usuńcie wygenerowany `test/widget_test.dart`.
 `flutter create` dopisuje też do `analysis_options.yaml` blok `analyzer: exclude`
 z folderami platform. Jest nieszkodliwy; można go zostawić albo cofnąć.
 
-Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
-(szczegóły w `docs/technologie.md`).
+Do budowania na Linuksie potrzebne są `clang cmake ninja-build pkg-config libgtk-3-dev`
+(szczegóły w [`docs/technologie.md`](../docs/technologie.md)).
 
 ## Symulator demo (bez UI)
 
-`tool/symulator_demo.dart` przechodzi cały scenariusz demo (finalny_plan.md,
+`tool/symulator_demo.dart` przechodzi cały scenariusz demo ([`finalny_plan.md`](../robocze/finalny_plan.md),
 rozdział 9) na prawdziwej logice aplikacji i wypisuje w konsoli, co w każdym
 kroku widzi każdy laptop: automat i farmaceuta apteki, Zosia, Anna, Bartek,
 Marek, dyżurni punktów i oś czasu zgłaszającego. Obejmuje też kuriera
@@ -93,9 +95,9 @@ Szablon strony: `tool/wizualizacja/szablon.html` (dane wstawiane w miejsce `/*DA
 |-------------------|-------|-------------|
 | `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart`, `urzadzenie.dart` (losowe ID urządzenia = `autor` zdarzeń), `inwentarz.dart` (lokalny stan apteki, poza zdarzeniami), `haslo_odbioru.dart` (4 cyfry i ich skrót) |
 | `lib/komunikacja/`| 1     | `transport.dart` (interfejs), `bluetooth_transport.dart` (wymiana przez Bluetooth na Linuksie), `synchronizator.dart` (wymiana co 10 s i jej stan dla ekranu) |
-| `pomost/`         | 1     | `pomost_bluetooth.py`: skrypt w Pythonie, który prowadzi wymianę przez Bluetooth; aplikacja uruchamia go sama. Opis: „Wymiana danych przez Bluetooth” w [głównym README](../README.md) |
+| `pomost/`         | 1     | `pomost_bluetooth.py`: skrypt w Pythonie, który prowadzi wymianę przez Bluetooth; aplikacja uruchamia go sama. Opis: „Wymiana przez Bluetooth” w [głównym README](../README.md) |
 | `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera i `PlanerCsa`), `rutyny.dart` (`aktywneRutyny`, rozkład jazdy, odnawianie), `sztafeta.dart` (stan paczki, główny i rezerwowy kurier, zapowiedzi, „Do wydania”), `walidacja.dart`, `moje_zadanie.dart`. Czysta logika bez Fluttera |
-| `lib/ui/`         | 3     | Ekran startowy, cztery formularze, `components/` (własne przyciski i pola). Spis: [`lib/ui/README.md`](lib/ui/README.md) |
+| `lib/ui/`         | 3     | Ekran startowy („Potrzebuję pomocy”, „Moje rutyny”, „Dyżur w punkcie”), ekrany apteki i magazynu, kuriera, dyżurnego i oś czasu, `components/` (własne przyciski i pola). Spis: [`lib/ui/README.md`](lib/ui/README.md) |
 | `lib/mapa/`       | 4     | Mapa punktów |
 | `test/`           | wszyscy | Testy wspólnej części |
 
@@ -106,13 +108,13 @@ Szablon strony: `tool/wizualizacja/szablon.html` (dane wstawiane w miejsce `/*DA
   powiedzcie reszcie, potem zmieniajcie.
 - Nowe pole w treści zdarzenia dopisujemy jako **opcjonalne**, żeby starsze
   zdarzenia dalej dało się wczytać.
-- Zmiany w kontrakcie po szkielecie: nowy typ zdarzenia `mamNadmiar`
-  (`TrescMamNadmiar`: nazwa, ilość; punkt i termin opcjonalne) dla przycisku „Posiadam”
-  oraz opcjonalne pole `adres` w `TrescZlecenie`.
+- Zmiany w kontrakcie po szkielecie: `mamNadmiar` i pole `adres` w `TrescZlecenie`
+  zostały usunięte (stare zdarzenia z nimi dalej się wczytują); doszła kategoria
+  `higiena` na końcu enuma `Kategoria`.
 - `TrescRezygnacja` wskazująca na ID rutyny oznacza jej usunięcie przez autora
   (wcześniej opisana tylko dla BIORĘ i OFERTY). Planer powinien brać rutyny
   przez `aktywneRutyny` z `lib/logika/rutyny.dart`.
 - Dane trzymamy na demo w pamięci (`MagazynWPamieci`), bez SQLite. Opis:
-  „Trzymanie danych” w [głównym README](../README.md).
+  „Dane” w [głównym README](../README.md).
 - Dane demo mają **stałe ID** (`demo-...`). Każdy laptop wczytuje te same
   zdarzenia, więc po synchronizacji nie powstają duplikaty.

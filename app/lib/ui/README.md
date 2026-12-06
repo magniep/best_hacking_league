@@ -1,7 +1,7 @@
 # Ekrany (osoba 3)
 
 Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
-`docs/podzial-pracy.md`, „Osoba 3”.
+`robocze/podzial-pracy.md`, „Osoba 3”.
 
 ## Co już jest
 

@@ -451,7 +451,7 @@ Aplikacji nie restartujemy w trakcie demo (dane są w pamięci).
 | 3 | Ekrany: zgłoszenie i oś czasu, kurier, apteka, **dyżurny (do wydania, przyjmij, w punkcie, hasło)**, zegar demo |
 | 4 | Mapa offline, formularz rutyny z punktami, CSA z dyżurami i wykluczeniami, „brak trasy” |
 
-Harmonogram bez zmian (`docs/podzial-pracy.md`): atrapy do ok. 6:00, integracja 6–9,
+Harmonogram bez zmian (`robocze/podzial-pracy.md`): atrapy do ok. 6:00, integracja 6–9,
 próba demo i nagranie zapasowe 9–11, prezentacja mailem do 11:45.
 
 ## 12. Co poprawić w repo, żeby dokumenty się zgadzały
@@ -467,7 +467,7 @@ Zrobione (bez kompilacji, patrz niżej):
       odcinka kończy zadanie; wydanie innemu kursowi daje „Nie jedź”).
 - [x] Dane demo: Letrox, dyżur w P10, rutyna P10 → P02; mapa: P10 otwarta do 20:00.
 - [x] Pomost (tryb samodzielny) i testy bez `adres` i `mamNadmiar`.
-- [x] `README.md`, `app/lib/ui/README.md`, `docs/podzial-pracy.md` (scenariusz).
+- [x] `README.md`, `app/lib/ui/README.md`, `robocze/podzial-pracy.md` (scenariusz).
 
 Do zrobienia:
 - [ ] **Skompilować i uruchomić testy** (`flutter analyze && flutter test`): zmiany
@@ -478,7 +478,7 @@ Do zrobienia:
       na hasło, technologia: Flutter (bez „Flutter albo Python”).
 - [ ] `README.md`: usunąć przykład z Mariupola.
 - [x] `docs/technologie.md`: tabela typów zdarzeń z rozdziału 7 (autorzy, bez WYBÓR_DAWCY).
-- [x] `docs/podzial-pracy.md`: podział na 2 osoby.
+- [x] `robocze/podzial-pracy.md`: podział na 2 osoby.
 - [ ] `map/README.md`: trzy tryby mapy (punkty, dom, wybór punktów rutyny).
 - [x] `zdarzenie.dart`: usunięcie WYBÓR_DAWCY i `doKiedy`, `TrescRezygnacja` z `idKursu`
       i `dzien`, ważność rutyny 7 dni. Zegar demo. `stanPaczki` w `logika/sztafeta.dart`.

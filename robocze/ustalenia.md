@@ -1,6 +1,6 @@
 # Ustalenia projektowe (skrót)
 
-> Aktualny plan to [`finalny_plan.md`](finalny_plan.md): przy sprzecznościach wygrywa on.
+> Aktualny plan to [`finalny_plan.md`](robocze/finalny_plan.md): przy sprzecznościach wygrywa on.
 > Ten plik jest skrótem ustaleń, poprawionym pod plan.
 
 Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet. **Na razie tylko leki, wydawane wyłącznie przez apteki**; inne produkty później. Ludzie przewożą paczki przy okazji swoich codziennych tras (rutyn). Wszystko działa peer to peer przez Bluetooth, bez serwera. Opis funkcji: `pomysl.txt`.

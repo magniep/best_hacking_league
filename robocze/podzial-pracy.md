@@ -1,13 +1,13 @@
 # Podział pracy na 4 osoby
 
-Podział według warstw z [`technologie.md`](technologie.md). Każda osoba ma swój
+Podział według warstw z [`technologie.md`](../docs/technologie.md). Każda osoba ma swój
 folder w kodzie, a styk z innymi to kilka interfejsów ustalonych z góry. Do czasu
 integracji każdy pracuje na atrapach, więc nikt nie czeka na nikogo.
 
 ## Aktualnie: podział reszty pracy na 2 osoby
 
 Obowiązuje zamiast podziału na 4 osoby niżej (ten zostaje jako tło). Zakres według
-[`finalny_plan.md`](../finalny_plan.md). Podział idzie wzdłuż drogi paczki:
+[`finalny_plan.md`](finalny_plan.md). Podział idzie wzdłuż drogi paczki:
 **osoba A** odpowiada za aptekę, zgłaszającego, punkt docelowy (przyjęcie i odbiór
 na hasło) i prezentację, **osoba B** za sztafetę i kurierów. Każdy pracuje głównie
 w swoich plikach, styk jest w kilku miejscach opisanych niżej. Szacunek: ok. 13–15 h
@@ -131,7 +131,7 @@ błędy, zanim reszta zacznie na niej budować.
    `lib/logika`, `lib/ui`, `lib/mapa`. Stan: `provider`.
 2. **Model zdarzenia** ([`lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart)):
    12 typów z dokładnymi polami treści (tabela w
-   [`technologie.md`](technologie.md#typy-zdarzeń)). To najważniejszy kontrakt.
+   [`technologie.md`](../docs/technologie.md#typy-zdarzeń)). To najważniejszy kontrakt.
 3. **Interfejsy między warstwami** z atrapami, żeby nikt nie czekał:
 
    | Interfejs        | Plik                              | Kto dostarcza → kto używa | Atrapa |
@@ -240,7 +240,7 @@ zdania o swojej części do `docs/`.
 
 ## Scenariusz demo, czyli cel integracji
 
-Aktualny scenariusz jest w [`finalny_plan.md`](../finalny_plan.md), rozdział 9.
+Aktualny scenariusz jest w [`finalny_plan.md`](finalny_plan.md), rozdział 9.
 Poniżej wersja pierwotna, poprawiona o zmiany z planu:
 
 1. Laptop A: zgłoszenie „Letrox 75” do punktu przy domu na Żoliborzu (P04),

@@ -1,62 +1,64 @@
 # Technologie
 
 Aplikacja we **Flutterze (język Dart)**. Na hackathonie działa na **laptopach
-z Windows**, a ten sam kod trafi później na **Androida**. Urządzenia wymieniają
+z Linuksem**, a ten sam kod trafi później na **telefony**. Urządzenia wymieniają
 się danymi bez internetu i bez centralnego serwera.
 
-> Ten plik jest też częścią wymaganej dokumentacji projektu
+> Ten plik jest częścią wymaganej dokumentacji projektu
 > („informacja na temat wykorzystanych rozwiązań i technologii”).
 
 ## Dlaczego Flutter
 
-- **Jeden kod na laptopy (demo) i telefony (docelowo).** Logika, baza i ekrany
-  są wspólne; różni się tylko sposób przesyłania danych.
+- **Jeden kod na laptopy (demo) i telefony (docelowo).** Logika, dane i ekrany
+  są wspólne. Różni się tylko warstwa przesyłania danych (`Transport`).
 - **Szybki rozwój.** Hot reload pokazuje zmianę w UI w sekundę, a to ma
   znaczenie przy 24 godzinach pracy.
 - **Demo na laptopach.** Emulator nie ma prawdziwego Bluetootha, a laptopy są
-  pewniejsze na scenie. Spotkanie dwóch telefonów udaje przycisk
-  „laptopy są blisko”.
-- **iPhone poza MVP.** Apple ogranicza Bluetooth w tle, a Android i iPhone nie
-  łączą się bezpośrednio przez te same API.
+  pewniejsze na scenie.
 
-## Pakiety
+## Dlaczego Linux
 
-| Do czego                    | Pakiet                                      | Uwagi |
-|-----------------------------|---------------------------------------------|-------|
-| Baza danych                 | `sqflite_common_ffi` (albo `drift`)         | SQLite. **Zwykły `sqflite` nie działa na Windows.** `drift` działa wszędzie i daje typowane zapytania. |
-| Mapa                        | `flutter_map`                               | MapLibre we Flutterze nie działa na komputerze. Mapa offline: patrz `map/README.md`. |
-| Komunikacja na laptopach    | `dart:io` (gniazda UDP/TCP)                 | Sieć lokalna bez internetu (np. hotspot z telefonu albo router bez łącza). Bez dodatkowych pakietów. |
-| Komunikacja na telefonach   | `nearby_connections`                        | Google Nearby Connections (Bluetooth + Wi-Fi Direct), w pełni offline. Tylko Android, poza demo. |
-| Serwer (gdy wraca internet) | Dart (`dart:io` albo `shelf`)               | Ten sam język co aplikacja, ten sam kod wymiany. |
-| Lokalizacja                 | `geolocator`                                | GPS bez internetu. Na laptopie zwykle brak GPS, więc pozycję wybiera się ręcznie. |
-| Powiadomienia               | `flutter_local_notifications`               | Tylko dla osoby wskazanej na najbliższy odcinek i dla zamawiającego. |
-| Skrót bazy                  | `crypto`                                    | SHA-256 ze zbioru ID zdarzeń: równe skróty = brak wymiany. |
-| Unikalne ID                 | `uuid`                                      | ID zdarzeń i losowe ID urządzenia. |
+Dart nie ma gniazd Bluetooth, więc wymianę prowadzi mały skrypt w Pythonie
+(„pomost”). Gniazda Bluetooth (RFCOMM) są w bibliotece standardowej Pythona
+tylko na Linuksie. Na Windowsie aplikacja się uruchomi, ale bez wymiany przez
+Bluetooth, więc Windows nie jest platformą demo.
 
-Wyznaczanie trasy (CSA), kolejkę chętnych i regułę zwycięzcy piszemy sami
-w czystym Dart, bez bibliotek. To mało kodu i działa lokalnie.
+## Pakiety i narzędzia
+
+| Do czego | Co | Uwagi |
+|---|---|---|
+| Stan aplikacji | `provider` | Magazyn zdarzeń, zegar demo, inwentarz, „Kim jestem”. |
+| Unikalne ID | `uuid` | ID zdarzeń i losowe ID urządzenia. |
+| Skrót bazy | `crypto` | SHA-256 z posortowanych ID zdarzeń: równe skróty = brak wymiany. |
+| Współrzędne | `latlong2` | Położenie punktów; odległość apteki od celu (czas czekania 5 min/km). |
+| Bluetooth na laptopach | `app/pomost/pomost_bluetooth.py` | Python 3, tylko biblioteka standardowa. Serwer RFCOMM na kanale 4, co ok. 10 s łączy się ze sparowanymi urządzeniami. Aplikacja uruchamia go sama i rozmawia z nim liniami JSON. |
+| Plan B: sieć lokalna | ten sam pomost, TCP | `POMOC_TCP_PORT`, `POMOC_BEZ_BLUETOOTH`: wymiana po Wi-Fi bez internetu. |
+| Mapa | prototyp w `map/` (przeglądarka, JS) | We Flutterze mapy jeszcze nie ma: punkt docelowy wybiera się z listy. Plan: `flutter_map` z mapą offline, szczegóły w [`map/README.md`](../map/README.md). |
+| Telefony (plan) | `nearby_connections` | Google Nearby Connections (Bluetooth + Wi-Fi Direct), w pełni offline. Android. |
+
+Wyznaczanie trasy (**CSA**, Connection Scan Algorithm, jak w rozkładach jazdy),
+wybór apteki, kuriera głównego i zapasowego piszemy sami w czystym Dart,
+bez bibliotek. To mało kodu, działa lokalnie i ma testy (`flutter test`).
 
 ## Architektura
 
-Cztery warstwy. Każda zależy tylko od warstwy pod sobą, więc można je pisać
-równolegle.
+Cztery warstwy. Każda zależy tylko od warstwy pod sobą.
 
 ```
 ┌──────────────────────────────────────────────────┐
-│ UI: zgłoszenie w 3 krokach, mapa punktów,        │
-│     oś czasu paczki, przycisk „Synchronizuj”     │
+│ UI: zgłoszenie (leki, żywność, higiena), apteka  │
+│     i magazyn, kurier, dyżurny, oś czasu         │
 ├──────────────────────────────────────────────────┤
-│ Logika: stan zleceń z listy zdarzeń, CSA,        │
-│ kolejka chętnych, reguła zwycięzcy, wygasanie    │
+│ Logika: wybór źródła, CSA, kurier główny         │
+│ i zapasowy, stan paczki, wygasanie danych        │
 ├──────────────────────────────────────────────────┤
-│ Dane: SQLite, jedna tabela niezmiennych zdarzeń  │
+│ Dane: lista niezmiennych zdarzeń                 │
+│       (MagazynWPamieci; SQLite później)          │
 ├──────────────────────────────────────────────────┤
 │ Komunikacja: interfejs Transport                 │
-│  ├─ LanTransport     laptopy, sieć lokalna       │
-│  │                   + przycisk „laptopy są blisko” │
-│  ├─ ServerTransport  serwer, gdy wraca internet  │
-│  ├─ NearbyTransport  telefony (poza demo)        │
-│  └─ FakeTransport    testy w jednym procesie     │
+│  ├─ BluetoothTransport  laptopy (pomost Python)  │
+│  │                      + TCP jako plan B        │
+│  └─ NearbyTransport     telefony (plan)          │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -68,38 +70,51 @@ partnerem, czy to inny laptop, telefon czy serwer:
 2. jeśli różny: pełne listy ID,
 3. brakujące zdarzenia, **zamknięcia (DOSTARCZONE, ANULOWANE) najpierw**.
 
-## Baza danych
+## Telefony: Android i iPhone
 
-Jedna tabela zdarzeń:
+- **Android:** ten sam kod Flutter. Podmieniamy tylko `Transport` na Google
+  Nearby Connections.
+- **Android i iPhone razem (plan):** wspólna warstwa Bluetooth Low Energy, żeby
+  telefony obu systemów wymieniały się danymi bezpośrednio. iPhone w tle
+  ogranicza Bluetooth, więc tam wymiana działa głównie przy otwartej aplikacji.
 
-| Kolumna          | Typ      | Opis                                                   |
-|------------------|----------|--------------------------------------------------------|
-| `id`             | UUID     | Unikalne ID zdarzenia (dane demo: stałe `demo-...`)    |
-| `typ`            | tekst    | Jeden z 12 typów (niżej)                               |
-| `autor`          | tekst    | Losowe ID urządzenia. Potrzebne do reguły zwycięzcy („przy remisie mniejsze ID”) i kolejki chętnych |
-| `id_zgloszenia`  | UUID     | Którego zgłoszenia dotyczy. Dla ZLECENIA jego własne `id`; dla RUTYNY, DYŻURU i PUNKTU_PUSTEGO brak |
-| `tresc`          | JSON     | Dane zależne od typu (niżej)                           |
-| `utworzono`      | czas     | Kiedy powstało                                         |
-| `wazne_do`       | czas     | Po tym czasie urządzenie samo je usuwa                 |
-| `priorytet`      | liczba   | Kolejność przy wymianie: zamknięcia (2) > pilne (1) > zwykłe (0) |
+## Dane
+
+Każde zdarzenie ma pola:
+
+| Pole | Opis |
+|---|---|
+| `id` | Unikalne ID zdarzenia (dane demo: stałe `demo-...`) |
+| `typ` | Jeden z typów (niżej) |
+| `autor` | Losowe ID urządzenia; przy remisach rozstrzyga mniejsze ID |
+| `id_zgloszenia` | Którego zgłoszenia dotyczy. Dla ZLECENIA jego własne `id`; dla RUTYNY, DYŻURU i PUNKTU_PUSTEGO brak |
+| `tresc` | Dane zależne od typu (niżej) |
+| `utworzono` | Kiedy powstało |
+| `wazne_do` | Po tym czasie urządzenie samo je usuwa |
+| `priorytet` | Kolejność przy wymianie: zamknięcia (2) > pilne (1) > zwykłe (0) |
 
 Zdarzeń się nie zmienia ani nie nadpisuje. Stan zgłoszenia liczy się z ich
 listy, a połączenie danych dwóch urządzeń to suma zbiorów. Czas w JSON jest
-zawsze w UTC.
+zawsze w UTC. W prototypie dane są tylko w pamięci: zamknięcie aplikacji je
+kasuje. SQLite to druga implementacja interfejsu `MagazynZdarzen`.
+
+Zgłoszenie ma kategorię: **leki** (wydaje tylko apteka), **żywność** albo
+**higiena** (wydaje punkt z magazynem). Kod paczki zaczyna się literą
+kategorii: `L-`, `Z-`, `H-`.
 
 ### Typy zdarzeń
 
 Kod: [`app/lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart).
 
-Aktualnie według [`finalny_plan.md`](../finalny_plan.md), rozdział 7. Ruch paczki
+Aktualnie według [`finalny_plan.md`](../robocze/finalny_plan.md), rozdział 7. Ruch paczki
 (PRZEKAZANE, ODEBRANE, DOSTARCZONE) zapisuje tylko dyżurny punktu.
 
 | Typ | Kto tworzy | Znaczenie | Treść |
 |---|---|---|---|
 | RUTYNA | kurier | Regularny przejazd z punktu A do B; kurs = (ID rutyny, dzień). Ważna 7 dni | nazwa, z punktu, do punktu, dni tygodnia, odjazd, przyjazd |
 | DYŻUR | dyżurny | Zmiana w punkcie: punkt jest wtedy otwarty | punkt, początek, koniec |
-| ZLECENIE | zgłaszający | „Potrzebuję leku” do punktu przy domu, odbiór na hasło | kategoria, nazwa, dom (okolica), punkt docelowy, lek, dawka, ilość, „nie mogę wyjść”, „w imieniu”, skrót hasła, pilne |
-| OFERTA | aplikacja apteki | GOTOWOŚĆ apteki do nadania leku dla zgłoszenia | ilość, punkt-apteka |
+| ZLECENIE | zgłaszający | „Potrzebuję pomocy” (lek, żywność albo higiena) do punktu przy domu, odbiór na hasło | kategoria, nazwa, dom (okolica), punkt docelowy, lek, dawka, ilość, „nie mogę wyjść”, „w imieniu”, skrót hasła, pilne |
+| OFERTA | aplikacja apteki lub punktu | GOTOWOŚĆ apteki (lek) albo punktu z magazynem (żywność, higiena) do nadania | ilość, punkt |
 | BIORĘ | kurier | Zapowiedź: zabiorę paczkę tym kursem | z punktu, do punktu, odbiór, ID rutyny |
 | ODEBRANE | dyżurny | Paczka wydana kurierowi danego kursu | punkt, kod paczki, ID kursu |
 | PRZEKAZANE | dyżurny (w aptece farmaceuta) | Paczka przyjęta do punktu; w aptece = nadana | punkt, kod paczki |
@@ -114,33 +129,25 @@ Aktualnie według [`finalny_plan.md`](../finalny_plan.md), rozdział 7. Ruch pac
   tym samym sposobem co dwa urządzenia.
 - Serwerów może być wiele, żaden nie jest główny. Synchronizują się między sobą.
 - Awaria serwera niczego nie psuje: każde urządzenie ma pełną kopię danych.
-- Na demo: 2 serwery na 2 laptopach, przycisk „internet wrócił” i wyłączenie
-  jednego serwera na żywo.
+- To plan: w prototypie serwera jeszcze nie ma.
 
 ## Struktura repozytorium
 
-| Folder    | Co tam jest |
-|-----------|-------------|
-| `app/`    | Aplikacja Flutter. Opis szkieletu i pierwsze uruchomienie: [`app/README.md`](../app/README.md) |
-| `server/` | Serwer w Dart (magazyn zdarzeń) |
-| `map/`    | Prototyp mapy w przeglądarce: kontrakt danych GeoJSON, paleta, dane przykładowe. Wzór dla mapy we Flutterze. |
-| `docs/`   | Dokumentacja |
+| Folder | Co tam jest |
+|---|---|
+| `app/` | Aplikacja Flutter, pomost Bluetooth, testy, symulatory. Pierwsze uruchomienie: [`app/README.md`](../app/README.md) |
+| `map/` | Prototyp mapy w przeglądarce: kontrakt danych GeoJSON, paleta, dane przykładowe |
+| `prezentacja/` | Slajdy (PDF i źródło HTML) |
+| `docs/` | Dokumentacja |
+| `robocze/` | Dokumenty robocze zespołu z hackathonu (plan, podział pracy, ściąga demo) |
 
 ## Przygotowanie komputera
 
-1. **Flutter SDK.** `flutter doctor` ma nie pokazywać błędów dla „Windows”.
-2. **Visual Studio** (nie VS Code) z obciążeniem „Programowanie aplikacji
-   klasycznych w języku C++”. Bez tego aplikacja na Windows się nie zbuduje.
-3. Włączona obsługa Windows we Flutterze: `flutter config --enable-windows-desktop`.
-4. Na później (telefony): Android Studio z Android SDK.
-
-## Do sprawdzenia w pierwszej godzinie
-
-- **Mapa offline we `flutter_map` na Windows:** kafelki wektorowe (PMTiles)
-  czy rastrowe (MBTiles). Szczegóły w `map/README.md`.
-- **Wykrywanie laptopów w sieci lokalnej:** czy rozgłaszanie UDP przechodzi
-  przez hotspot i zaporę Windows. Zapora zapyta o zgodę dla aplikacji: trzeba
-  zezwolić w sieci **prywatnej**.
-- **SQLite na Windows:** czy `sqflite_common_ffi` albo `drift` startuje
-  bez dodatkowych plików.
-- Na telefony (po demo): ile trwa nawiązanie połączenia w Nearby Connections.
+1. **Linux** (np. Ubuntu) z Bluetoothem.
+2. **Flutter SDK**, np. `sudo snap install flutter --classic`. `flutter doctor`
+   ma pokazywać zielone „Linux toolchain”.
+3. Biblioteki do budowania: `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev`
+   (na niektórych systemach też `libstdc++-15-dev`).
+4. **Python 3** (jest w systemie) do pomostu Bluetooth.
+5. Sparowanie laptopów w ustawieniach Bluetootha.
+6. Na później (telefony): Android Studio z Android SDK.
