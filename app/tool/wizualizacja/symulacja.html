@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomoc sąsiedzka: symulacja miasta</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --surface-2: #232323;
+    --line: #383838;
+    --grid: #2c2c2c;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --text-tertiary: #6f6f6f;
+    --series-1: #338ced; /* w drodze; 0% nieobecnych */
+    --series-2: #e76624; /* czeka w punkcie; 20% */
+    --series-3: #00a888; /* gotowe do odbioru; 40% */
+    --point-open: #cfcfcf;
+    --point-closed: #4a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; font-weight: 750; letter-spacing: -0.01em; }
+  h2 { font-size: 17px; margin: 0 0 2px; font-weight: 650; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; margin-top: 16px; align-items: start; }
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 1000px) { .top, .bottom { grid-template-columns: 1fr; } }
+
+  /* mapa */
+  #mapa { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* panel */
+  .zegar { font-size: 44px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+  .dzien { color: var(--text-secondary); margin-top: 4px; }
+  .ster { display: flex; gap: 8px; margin: 14px 0 8px; flex-wrap: wrap; }
+  button {
+    background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--text-tertiary); }
+  button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  input[type=range] { width: 100%; accent-color: var(--text-primary); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+  .tile .v { font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile .k { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .feed { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; }
+  .feed li { padding: 6px 0; border-top: 1px solid var(--grid); display: grid; grid-template-columns: 74px 1fr; gap: 8px; }
+  .feed .t { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .feed .waz { color: var(--text-primary); font-weight: 600; }
+  .feed li:not(.waz) span:last-child { color: var(--text-secondary); }
+
+  /* wykresy */
+  svg text { fill: var(--text-secondary); font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .tip {
+    position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; opacity: 0; transition: opacity .1s; max-width: 280px;
+  }
+  .tip b { color: var(--text-primary); }
+  .wnioski { margin: 16px 0 0; padding-left: 18px; color: var(--text-secondary); }
+  .wnioski b { color: var(--text-primary); }
+  details { margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+  table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pomoc sąsiedzka: lek z apteki sztafetą sąsiadów</h1>
+  <p class="sub" id="opis"></p>
+
+  <section class="top">
+    <div class="card">
+      <svg id="mapa" role="img" aria-label="Mapa Warszawy z punktami przekazania i paczkami w drodze"></svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--series-1)"></i>paczka w drodze</span>
+        <span><i class="sw" style="background:var(--series-2)"></i>paczka czeka w punkcie</span>
+        <span><i class="sw" style="background:none;border:2px solid var(--series-3)"></i>gotowa do odbioru</span>
+        <span><i class="sw" style="background:var(--point-open)"></i>punkt otwarty (dyżur)</span>
+        <span><i class="sw" style="background:var(--point-closed)"></i>zamknięty</span>
+        <span><i class="sw" style="background:var(--point-open);border-radius:2px"></i>apteka</span>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div class="zegar" id="zegar">06:00</div>
+      <div class="dzien" id="dzien">poniedziałek</div>
+      <div class="ster">
+        <button id="graj" aria-pressed="false">▶ Odtwórz</button>
+        <button data-tempo="0.5">×½</button>
+        <button data-tempo="1" aria-pressed="true">×1</button>
+        <button data-tempo="3">×3</button>
+      </div>
+      <input type="range" id="suwak" min="360" max="4320" step="5" value="360" aria-label="Czas symulacji">
+      <div class="tiles">
+        <div class="tile"><div class="v" id="t-zgl">0</div><div class="k">zgłoszeń</div></div>
+        <div class="tile"><div class="v" id="t-droga">0</div><div class="k"><i class="sw" style="background:var(--series-1)"></i>w sztafecie</div></div>
+        <div class="tile"><div class="v" id="t-got">0</div><div class="k"><i class="sw" style="border:2px solid var(--series-3)"></i>czeka na odbiorcę</div></div>
+        <div class="tile"><div class="v" id="t-odeb">0</div><div class="k">odebrane na hasło</div></div>
+      </div>
+      <ul class="feed" id="feed" aria-live="polite"></ul>
+    </aside>
+  </section>
+
+  <section class="bottom">
+    <div class="card" id="karta-skan">
+      <h2>Ile zgłoszeń dociera: zależy od liczby sąsiadów</h2>
+      <p class="sub" id="skan-opis"></p>
+      <svg id="skan" viewBox="0 0 620 300" role="img" aria-label="Wykres liniowy: odsetek dostarczonych zgłoszeń w zależności od liczby sąsiadów"></svg>
+      <div class="legend" id="skan-legenda"></div>
+      <details><summary>Tabela</summary><table id="skan-tabela"></table></details>
+    </div>
+    <div class="card">
+      <h2>Ile czekano na lek</h2>
+      <p class="sub" id="hist-opis"></p>
+      <svg id="hist" viewBox="0 0 620 300" role="img" aria-label="Histogram czasu od zgłoszenia do punktu przy domu"></svg>
+      <ul class="wnioski" id="wnioski"></ul>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DANE = {"parametry":{"kurierzy":120,"zgloszenia":50,"nieobecnosc":0.2,"dni":3,"rutyn":281},"punkty":[{"id":"P01","nazwa":"Apteka – Kabaty","apteka":true,"lat":52.131,"lng":21.066,"od":480,"do":1200},{"id":"P02","nazwa":"Parafia – Wierzbno","apteka":false,"lat":52.195,"lng":21.015,"od":420,"do":1200},{"id":"P03","nazwa":"Dom kultury – Plac Zbawiciela","apteka":false,"lat":52.2195,"lng":21.0145,"od":600,"do":1200},{"id":"P04","nazwa":"Biblioteka – Plac Wilsona","apteka":false,"lat":52.269,"lng":20.985,"od":600,"do":1200},{"id":"P05","nazwa":"Spółdzielnia – Dworzec Wileński","apteka":false,"lat":52.2545,"lng":21.035,"od":420,"do":1320},{"id":"P06","nazwa":"Sklep – Saska Kępa","apteka":false,"lat":52.235,"lng":21.06,"od":420,"do":1320},{"id":"P07","nazwa":"Dom kultury – Plac Narutowicza","apteka":false,"lat":52.2195,"lng":20.985,"od":540,"do":1320},{"id":"P08","nazwa":"Harcówka – Rondo Daszyńskiego","apteka":false,"lat":52.23,"lng":20.984,"od":480,"do":1260},{"id":"P09","nazwa":"Parafia – Marymont","apteka":false,"lat":52.272,"lng":20.972,"od":null,"do":null},{"id":"P10","nazwa":"Apteka – Grochów","apteka":true,"lat":52.241,"lng":21.1,"od":480,"do":1200},{"id":"P11","nazwa":"Apteka – Bemowo","apteka":true,"lat":52.24,"lng":20.91,"od":480,"do":1200},{"id":"P12","nazwa":"Apteka – Tarchomin","apteka":true,"lat":52.315,"lng":20.95,"od":480,"do":1200},{"id":"P13","nazwa":"Szkoła – Bródno","apteka":false,"lat":52.29,"lng":21.03,"od":600,"do":1140},{"id":"P14","nazwa":"Biblioteka – Gocław","apteka":false,"lat":52.228,"lng":21.095,"od":480,"do":1260},{"id":"P15","nazwa":"Parafia – Wawer","apteka":false,"lat":52.205,"lng":21.15,"od":600,"do":1080},{"id":"P16","nazwa":"Dom kultury – Ursus","apteka":false,"lat":52.195,"lng":20.885,"od":420,"do":1260},{"id":"P17","nazwa":"Klub – Służew","apteka":false,"lat":52.173,"lng":21.025,"od":420,"do":1140},{"id":"P18","nazwa":"Szkoła – Wilanów","apteka":false,"lat":52.165,"lng":21.09,"od":420,"do":1020},{"id":"P19","nazwa":"Apteka – Mokotów","apteka":true,"lat":52.205,"lng":21.005,"od":480,"do":1200},{"id":"P20","nazwa":"Świetlica – Targówek","apteka":false,"lat":52.275,"lng":21.055,"od":540,"do":1080},{"id":"P21","nazwa":"Biblioteka – Bielany","apteka":false,"lat":52.29,"lng":20.94,"od":480,"do":1200},{"id":"P22","nazwa":"Parafia – Włochy","apteka":false,"lat":52.195,"lng":20.93,"od":480,"do":1320},{"id":"P23","nazwa":"Harcówka – Powiśle","apteka":false,"lat":52.24,"lng":21.03,"od":540,"do":1200},{"id":"P24","nazwa":"Sklep – Ochota","apteka":false,"lat":52.21,"lng":20.97,"od":540,"do":1080}],"ruchy":[{"t":420,"typ":"zgloszenie","z":0,"p":"P02","lek":"bisoprolol 5 mg"},{"t":439,"typ":"zgloszenie","z":1,"p":"P05","lek":"lewotyroksyna 75 µg"},{"t":480,"typ":"gotowosc","z":0,"p":"P01"},{"t":480,"typ":"gotowosc","z":0,"p":"P12"},{"t":480,"typ":"gotowosc","z":1,"p":"P01"},{"t":480,"typ":"gotowosc","z":1,"p":"P10"},{"t":480,"typ":"gotowosc","z":1,"p":"P11"},{"t":480,"typ":"gotowosc","z":1,"p":"P12"},{"t":480,"typ":"gotowosc","z":1,"p":"P19"},{"t":495,"typ":"zgloszenie","z":2,"p":"P18","lek":"warfaryna 3 mg"},{"t":495,"typ":"gotowosc","z":2,"p":"P01"},{"t":505,"typ":"nadane","z":1,"p":"P10","kod":"P10-001"},{"t":514,"typ":"zgloszenie","z":3,"p":"P22","lek":"bisoprolol 5 mg"},{"t":515,"typ":"gotowosc","z":3,"p":"P01"},{"t":515,"typ":"gotowosc","z":3,"p":"P12"},{"t":520,"typ":"nadane","z":0,"p":"P01","kod":"P01-002"},{"t":520,"typ":"nadane","z":2,"p":"P01","kod":"P01-003"},{"t":520,"typ":"odjazd","z":0,"p":"P01","do":"P10","przyjazd":570,"kto":"Leszek","zapas":false},{"t":523,"typ":"zgloszenie","z":4,"p":"P20","lek":"lewetyracetam 500 mg"},{"t":525,"typ":"gotowosc","z":4,"p":"P11"},{"t":525,"typ":"gotowosc","z":4,"p":"P12"},{"t":525,"typ":"gotowosc","z":4,"p":"P19"},{"t":542,"typ":"zgloszenie","z":5,"p":"P03","lek":"metformina 500 mg"},{"t":544,"typ":"zgloszenie","z":6,"p":"P03","lek":"lewotyroksyna 75 µg"},{"t":545,"typ":"gotowosc","z":5,"p":"P19"},{"t":545,"typ":"gotowosc","z":5,"p":"P11"},{"t":545,"typ":"gotowosc","z":6,"p":"P01"},{"t":545,"typ":"gotowosc","z":6,"p":"P10"},{"t":545,"typ":"gotowosc","z":6,"p":"P11"},{"t":545,"typ":"gotowosc","z":6,"p":"P12"},{"t":545,"typ":"gotowosc","z":6,"p":"P19"},{"t":555,"typ":"nadane","z":5,"p":"P19","kod":"P19-004"},{"t":555,"typ":"nadane","z":6,"p":"P19","kod":"P19-005"},{"t":570,"typ":"nadane","z":4,"p":"P12","kod":"P12-006"},{"t":575,"typ":"zgloszenie","z":7,"p":"P21","lek":"bisoprolol 5 mg"},{"t":575,"typ":"gotowosc","z":7,"p":"P01"},{"t":575,"typ":"gotowosc","z":7,"p":"P12"},{"t":575,"typ":"nadane","z":3,"p":"P01","kod":"P01-007"},{"t":586,"typ":"zgloszenie","z":8,"p":"P02","lek":"insulina 100 j./ml"},{"t":590,"typ":"gotowosc","z":8,"p":"P01"},{"t":590,"typ":"gotowosc","z":8,"p":"P10"},{"t":590,"typ":"gotowosc","z":8,"p":"P11"},{"t":590,"typ":"gotowosc","z":8,"p":"P12"},{"t":590,"typ":"gotowosc","z":8,"p":"P19"},{"t":590,"typ":"nadane","z":7,"p":"P12","kod":"P12-008"},{"t":600,"typ":"nadane","z":8,"p":"P19","kod":"P19-009"},{"t":606,"typ":"zgloszenie","z":9,"p":"P24","lek":"warfaryna 3 mg"},{"t":610,"typ":"gotowosc","z":9,"p":"P01"},{"t":616,"typ":"zgloszenie","z":10,"p":"P21","lek":"insulina 100 j./ml"},{"t":620,"typ":"gotowosc","z":10,"p":"P19"},{"t":620,"typ":"gotowosc","z":10,"p":"P10"},{"t":620,"typ":"gotowosc","z":10,"p":"P11"},{"t":620,"typ":"gotowosc","z":10,"p":"P12"},{"t":620,"typ":"gotowosc","z":10,"p":"P01"},{"t":628,"typ":"zgloszenie","z":11,"p":"P21","lek":"insulina 100 j./ml"},{"t":629,"typ":"zgloszenie","z":12,"p":"P07","lek":"warfaryna 3 mg"},{"t":630,"typ":"zgloszenie","z":13,"p":"P03","lek":"metformina 500 mg"},{"t":630,"typ":"gotowosc","z":11,"p":"P01"},{"t":630,"typ":"gotowosc","z":11,"p":"P12"},{"t":630,"typ":"gotowosc","z":11,"p":"P19"},{"t":630,"typ":"gotowosc","z":12,"p":"P01"},{"t":630,"typ":"gotowosc","z":13,"p":"P11"},{"t":630,"typ":"gotowosc","z":13,"p":"P19"},{"t":635,"typ":"nadane","z":10,"p":"P12","kod":"P12-010"},{"t":640,"typ":"gotowosc","z":11,"p":"P10"},{"t":640,"typ":"gotowosc","z":11,"p":"P11"},{"t":640,"typ":"nadane","z":13,"p":"P19","kod":"P19-011"},{"t":643,"typ":"zgloszenie","z":14,"p":"P06","lek":"warfaryna 3 mg"},{"t":645,"typ":"nadane","z":11,"p":"P12","kod":"P12-012"},{"t":665,"typ":"nadane","z":9,"p":"P01","kod":"P01-013"},{"t":670,"typ":"gotowosc","z":14,"p":"P01"},{"t":676,"typ":"zgloszenie","z":15,"p":"P22","lek":"lewetyracetam 500 mg"},{"t":680,"typ":"gotowosc","z":15,"p":"P11"},{"t":680,"typ":"gotowosc","z":15,"p":"P12"},{"t":680,"typ":"gotowosc","z":15,"p":"P19"},{"t":690,"typ":"gotowosc","z":16,"p":"P01"},{"t":690,"typ":"zgloszenie","z":16,"p":"P05","lek":"bisoprolol 5 mg"},{"t":690,"typ":"gotowosc","z":16,"p":"P12"},{"t":690,"typ":"nadane","z":12,"p":"P01","kod":"P01-014"},{"t":710,"typ":"nadane","z":15,"p":"P11","kod":"P11-015"},{"t":711,"typ":"zgloszenie","z":17,"p":"P02","lek":"insulina 100 j./ml"},{"t":715,"typ":"gotowosc","z":17,"p":"P01"},{"t":715,"typ":"gotowosc","z":17,"p":"P10"},{"t":715,"typ":"gotowosc","z":17,"p":"P11"},{"t":715,"typ":"gotowosc","z":17,"p":"P12"},{"t":715,"typ":"gotowosc","z":17,"p":"P19"},{"t":717,"typ":"zgloszenie","z":18,"p":"P07","lek":"furosemid 40 mg"},{"t":720,"typ":"gotowosc","z":18,"p":"P01"},{"t":720,"typ":"gotowosc","z":18,"p":"P10"},{"t":720,"typ":"gotowosc","z":18,"p":"P11"},{"t":720,"typ":"gotowosc","z":18,"p":"P12"},{"t":725,"typ":"nadane","z":17,"p":"P19","kod":"P19-016"},{"t":730,"typ":"nadane","z":14,"p":"P01","kod":"P01-017"},{"t":735,"typ":"nadane","z":16,"p":"P12","kod":"P12-018"},{"t":749,"typ":"zgloszenie","z":19,"p":"P08","lek":"lewetyracetam 500 mg"},{"t":750,"typ":"gotowosc","z":19,"p":"P11"},{"t":750,"typ":"gotowosc","z":19,"p":"P12"},{"t":750,"typ":"gotowosc","z":19,"p":"P19"},{"t":750,"typ":"nadane","z":18,"p":"P11","kod":"P11-019"},{"t":750,"typ":"odjazd","z":1,"p":"P10","do":"P07","przyjazd":785,"kto":"Norbert","zapas":false},{"t":770,"typ":"nadane","z":19,"p":"P19","kod":"P19-020"},{"t":772,"typ":"zgloszenie","z":20,"p":"P05","lek":"bisoprolol 5 mg"},{"t":775,"typ":"gotowosc","z":20,"p":"P12"},{"t":775,"typ":"gotowosc","z":20,"p":"P01"},{"t":780,"typ":"zgloszenie","z":21,"p":"P20","lek":"furosemid 40 mg"},{"t":780,"typ":"gotowosc","z":21,"p":"P01"},{"t":780,"typ":"gotowosc","z":21,"p":"P10"},{"t":780,"typ":"gotowosc","z":21,"p":"P11"},{"t":780,"typ":"gotowosc","z":21,"p":"P12"},{"t":785,"typ":"przyjazd","z":1,"p":"P07","cel":false},{"t":785,"typ":"odjazd","z":7,"p":"P12","do":"P19","przyjazd":835,"kto":"Natalia 2","zapas":false},{"t":785,"typ":"odjazd","z":10,"p":"P12","do":"P19","przyjazd":835,"kto":"Natalia 2","zapas":false},{"t":785,"typ":"odjazd","z":11,"p":"P12","do":"P19","przyjazd":835,"kto":"Natalia 2","zapas":false},{"t":785,"typ":"odjazd","z":15,"p":"P11","do":"P01","przyjazd":845,"kto":"Kuba 3","zapas":true},{"t":785,"typ":"odjazd","z":16,"p":"P12","do":"P19","przyjazd":835,"kto":"Natalia 2","zapas":false},{"t":785,"typ":"odjazd","z":19,"p":"P19","do":"P12","przyjazd":835,"kto":"Norbert 4","zapas":true},{"t":800,"typ":"zgloszenie","z":22,"p":"P18","lek":"furosemid 40 mg"},{"t":800,"typ":"gotowosc","z":22,"p":"P01"},{"t":800,"typ":"gotowosc","z":22,"p":"P10"},{"t":800,"typ":"gotowosc","z":22,"p":"P12"},{"t":805,"typ":"nadane","z":21,"p":"P10","kod":"P10-021"},{"t":810,"typ":"gotowosc","z":22,"p":"P11"},{"t":820,"typ":"nadane","z":20,"p":"P12","kod":"P12-022"},{"t":825,"typ":"nadane","z":22,"p":"P01","kod":"P01-023"},{"t":835,"typ":"przyjazd","z":7,"p":"P19","cel":false},{"t":835,"typ":"przyjazd","z":10,"p":"P19","cel":false},{"t":835,"typ":"przyjazd","z":11,"p":"P19","cel":false},{"t":835,"typ":"przyjazd","z":16,"p":"P19","cel":false},{"t":835,"typ":"przyjazd","z":19,"p":"P12","cel":false},{"t":840,"typ":"niedamrady","z":11,"p":"P19","kto":"Wojtek 4"},{"t":844,"typ":"zgloszenie","z":23,"p":"P02","lek":"lewotyroksyna 75 µg"},{"t":845,"typ":"gotowosc","z":23,"p":"P01"},{"t":845,"typ":"gotowosc","z":23,"p":"P10"},{"t":845,"typ":"gotowosc","z":23,"p":"P11"},{"t":845,"typ":"gotowosc","z":23,"p":"P12"},{"t":845,"typ":"gotowosc","z":23,"p":"P19"},{"t":845,"typ":"przyjazd","z":15,"p":"P01","cel":false},{"t":854,"typ":"zgloszenie","z":24,"p":"P15","lek":"salbutamol 100 µg"},{"t":855,"typ":"gotowosc","z":24,"p":"P01"},{"t":855,"typ":"gotowosc","z":24,"p":"P10"},{"t":855,"typ":"gotowosc","z":24,"p":"P11"},{"t":855,"typ":"nadane","z":23,"p":"P19","kod":"P19-024"},{"t":858,"typ":"zgloszenie","z":25,"p":"P22","lek":"warfaryna 3 mg"},{"t":860,"typ":"gotowosc","z":25,"p":"P01"},{"t":870,"typ":"zgloszenie","z":26,"p":"P09","lek":"salbutamol 100 µg"},{"t":877,"typ":"zgloszenie","z":27,"p":"P02","lek":"salbutamol 100 µg"},{"t":880,"typ":"gotowosc","z":27,"p":"P01"},{"t":880,"typ":"gotowosc","z":27,"p":"P10"},{"t":885,"typ":"nadane","z":24,"p":"P10","kod":"P10-025"},{"t":890,"typ":"gotowosc","z":27,"p":"P11"},{"t":901,"typ":"zgloszenie","z":28,"p":"P24","lek":"bisoprolol 5 mg"},{"t":905,"typ":"zgloszenie","z":29,"p":"P18","lek":"insulina 100 j./ml"},{"t":905,"typ":"gotowosc","z":29,"p":"P19"},{"t":905,"typ":"gotowosc","z":28,"p":"P12"},{"t":905,"typ":"gotowosc","z":29,"p":"P01"},{"t":905,"typ":"gotowosc","z":29,"p":"P10"},{"t":905,"typ":"gotowosc","z":29,"p":"P11"},{"t":905,"typ":"gotowosc","z":29,"p":"P12"},{"t":905,"typ":"gotowosc","z":28,"p":"P01"},{"t":910,"typ":"odjazd","z":2,"p":"P01","do":"P19","przyjazd":950,"kto":"Celina 3","zapas":false},{"t":910,"typ":"odjazd","z":5,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":6,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":7,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":true},{"t":910,"typ":"odjazd","z":8,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":9,"p":"P01","do":"P19","przyjazd":950,"kto":"Celina 3","zapas":false},{"t":910,"typ":"odjazd","z":10,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":true},{"t":910,"typ":"odjazd","z":11,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":13,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":14,"p":"P01","do":"P19","przyjazd":950,"kto":"Celina 3","zapas":false},{"t":910,"typ":"odjazd","z":16,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":17,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":910,"typ":"odjazd","z":18,"p":"P11","do":"P23","przyjazd":945,"kto":"Iza 3","zapas":false},{"t":910,"typ":"odjazd","z":22,"p":"P01","do":"P19","przyjazd":950,"kto":"Celina 3","zapas":false},{"t":910,"typ":"odjazd","z":23,"p":"P19","do":"P17","przyjazd":930,"kto":"Norbert 4","zapas":false},{"t":915,"typ":"odjazd","z":21,"p":"P10","do":"P01","przyjazd":965,"kto":"Leszek","zapas":false},{"t":920,"typ":"nadane","z":25,"p":"P01","kod":"P01-026"},{"t":920,"typ":"nadane","z":27,"p":"P10","kod":"P10-027"},{"t":925,"typ":"zgloszenie","z":30,"p":"P02","lek":"furosemid 40 mg"},{"t":925,"typ":"gotowosc","z":30,"p":"P01"},{"t":925,"typ":"gotowosc","z":30,"p":"P10"},{"t":925,"typ":"gotowosc","z":30,"p":"P11"},{"t":925,"typ":"gotowosc","z":30,"p":"P12"},{"t":930,"typ":"nadane","z":29,"p":"P01","kod":"P01-028"},{"t":930,"typ":"odjazd","z":1,"p":"P07","do":"P21","przyjazd":965,"kto":"Norbert 3","zapas":false},{"t":930,"typ":"przyjazd","z":5,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":6,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":7,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":8,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":10,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":11,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":13,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":16,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":17,"p":"P17","cel":false},{"t":930,"typ":"przyjazd","z":23,"p":"P17","cel":false},{"t":932,"typ":"zgloszenie","z":31,"p":"P09","lek":"warfaryna 3 mg"},{"t":935,"typ":"niedamrady","z":7,"p":"P17","kto":"Janek"},{"t":935,"typ":"niedamrady","z":10,"p":"P17","kto":"Janek"},{"t":935,"typ":"niedamrady","z":16,"p":"P17","kto":"Janek"},{"t":944,"typ":"zgloszenie","z":32,"p":"P07","lek":"insulina 100 j./ml"},{"t":945,"typ":"gotowosc","z":32,"p":"P01"},{"t":945,"typ":"gotowosc","z":32,"p":"P10"},{"t":945,"typ":"gotowosc","z":32,"p":"P11"},{"t":945,"typ":"gotowosc","z":32,"p":"P12"},{"t":945,"typ":"gotowosc","z":32,"p":"P19"},{"t":945,"typ":"przyjazd","z":18,"p":"P23","cel":false},{"t":950,"typ":"przyjazd","z":2,"p":"P19","cel":false},{"t":950,"typ":"przyjazd","z":9,"p":"P19","cel":false},{"t":950,"typ":"przyjazd","z":14,"p":"P19","cel":false},{"t":950,"typ":"przyjazd","z":22,"p":"P19","cel":false},{"t":950,"typ":"nieobecny","z":9,"p":"P19","kto":"Wojtek 4"},{"t":955,"typ":"odjazd","z":7,"p":"P17","do":"P23","przyjazd":985,"kto":"Bartek 4","zapas":true},{"t":955,"typ":"odjazd","z":8,"p":"P17","do":"P23","przyjazd":985,"kto":"Bartek 4","zapas":false},{"t":955,"typ":"odjazd","z":10,"p":"P17","do":"P23","przyjazd":985,"kto":"Bartek 4","zapas":true},{"t":955,"typ":"niedamrady","z":14,"p":"P19","kto":"Wojtek 4"},{"t":955,"typ":"odjazd","z":17,"p":"P17","do":"P23","przyjazd":985,"kto":"Bartek 4","zapas":false},{"t":955,"typ":"odjazd","z":23,"p":"P17","do":"P23","przyjazd":985,"kto":"Bartek 4","zapas":false},{"t":960,"typ":"nadane","z":28,"p":"P01","kod":"P01-029"},{"t":960,"typ":"nadane","z":32,"p":"P19","kod":"P19-030"},{"t":965,"typ":"nadane","z":30,"p":"P10","kod":"P10-031"},{"t":965,"typ":"przyjazd","z":1,"p":"P21","cel":false},{"t":965,"typ":"przyjazd","z":21,"p":"P01","cel":false},{"t":965,"typ":"niedamrady","z":30,"p":"P10","kto":"Filip"},{"t":965,"typ":"odjazd","z":1,"p":"P21","do":"P05","przyjazd":995,"kto":"Henryk","zapas":false},{"t":967,"typ":"zgloszenie","z":33,"p":"P14","lek":"salbutamol 100 µg"},{"t":970,"typ":"gotowosc","z":33,"p":"P01"},{"t":970,"typ":"gotowosc","z":33,"p":"P10"},{"t":970,"typ":"gotowosc","z":33,"p":"P11"},{"t":970,"typ":"odjazd","z":24,"p":"P10","do":"P15","przyjazd":995,"kto":"Norbert","zapas":false},{"t":980,"typ":"nadane","z":33,"p":"P10","kod":"P10-032"},{"t":985,"typ":"przyjazd","z":7,"p":"P23","cel":false},{"t":985,"typ":"przyjazd","z":8,"p":"P23","cel":false},{"t":985,"typ":"przyjazd","z":10,"p":"P23","cel":false},{"t":985,"typ":"przyjazd","z":17,"p":"P23","cel":false},{"t":985,"typ":"odjazd","z":19,"p":"P12","do":"P10","przyjazd":1035,"kto":"Ola 2","zapas":false},{"t":985,"typ":"odjazd","z":20,"p":"P12","do":"P10","przyjazd":1035,"kto":"Ola 2","zapas":false},{"t":985,"typ":"przyjazd","z":23,"p":"P23","cel":false},{"t":985,"typ":"nieobecny","z":27,"p":"P10","kto":"Filip"},{"t":995,"typ":"przyjazd","z":24,"p":"P15","cel":true},{"t":1000,"typ":"niedamrady","z":1,"p":"P21","kto":"Urszula 4"},{"t":1003,"typ":"zgloszenie","z":34,"p":"P08","lek":"insulina 100 j./ml"},{"t":1005,"typ":"gotowosc","z":34,"p":"P01"},{"t":1005,"typ":"gotowosc","z":34,"p":"P10"},{"t":1005,"typ":"gotowosc","z":34,"p":"P11"},{"t":1005,"typ":"gotowosc","z":34,"p":"P12"},{"t":1005,"typ":"gotowosc","z":34,"p":"P19"},{"t":1005,"typ":"niedamrady","z":11,"p":"P17","kto":"Janek"},{"t":1015,"typ":"odjazd","z":5,"p":"P17","do":"P04","przyjazd":1060,"kto":"Urszula","zapas":false},{"t":1015,"typ":"odjazd","z":6,"p":"P17","do":"P04","przyjazd":1060,"kto":"Urszula","zapas":false},{"t":1015,"typ":"odjazd","z":11,"p":"P17","do":"P04","przyjazd":1060,"kto":"Urszula","zapas":false},{"t":1015,"typ":"odjazd","z":13,"p":"P17","do":"P04","przyjazd":1060,"kto":"Urszula","zapas":false},{"t":1020,"typ":"odjazd","z":7,"p":"P23","do":"P08","przyjazd":1040,"kto":"Magda","zapas":false},{"t":1020,"typ":"odjazd","z":10,"p":"P23","do":"P08","przyjazd":1040,"kto":"Magda","zapas":false},{"t":1025,"typ":"nadane","z":34,"p":"P19","kod":"P19-033"},{"t":1025,"typ":"odebrane","z":24,"p":"P15"},{"t":1026,"typ":"zgloszenie","z":35,"p":"P18","lek":"salbutamol 100 µg"},{"t":1030,"typ":"gotowosc","z":35,"p":"P10"},{"t":1030,"typ":"gotowosc","z":35,"p":"P01"},{"t":1030,"typ":"gotowosc","z":35,"p":"P11"},{"t":1035,"typ":"przyjazd","z":19,"p":"P10","cel":false},{"t":1035,"typ":"przyjazd","z":20,"p":"P10","cel":false},{"t":1038,"typ":"zgloszenie","z":36,"p":"P04","lek":"warfaryna 3 mg"},{"t":1040,"typ":"zgloszenie","z":37,"p":"P04","lek":"lewetyracetam 500 mg"},{"t":1040,"typ":"gotowosc","z":36,"p":"P01"},{"t":1040,"typ":"gotowosc","z":37,"p":"P11"},{"t":1040,"typ":"gotowosc","z":37,"p":"P12"},{"t":1040,"typ":"gotowosc","z":37,"p":"P19"},{"t":1040,"typ":"przyjazd","z":7,"p":"P08","cel":false},{"t":1040,"typ":"przyjazd","z":10,"p":"P08","cel":false},{"t":1045,"typ":"zgloszenie","z":38,"p":"P03","lek":"bisoprolol 5 mg"},{"t":1045,"typ":"gotowosc","z":38,"p":"P01"},{"t":1045,"typ":"gotowosc","z":38,"p":"P12"},{"t":1045,"typ":"odjazd","z":18,"p":"P23","do":"P07","przyjazd":1065,"kto":"Tamara 4","zapas":false},{"t":1046,"typ":"zgloszenie","z":39,"p":"P07","lek":"bisoprolol 5 mg"},{"t":1050,"typ":"zgloszenie","z":40,"p":"P06","lek":"warfaryna 3 mg"},{"t":1050,"typ":"gotowosc","z":39,"p":"P01"},{"t":1050,"typ":"gotowosc","z":39,"p":"P12"},{"t":1050,"typ":"gotowosc","z":40,"p":"P01"},{"t":1055,"typ":"nadane","z":35,"p":"P01","kod":"P01-034"},{"t":1060,"typ":"przyjazd","z":5,"p":"P04","cel":false},{"t":1060,"typ":"przyjazd","z":6,"p":"P04","cel":false},{"t":1060,"typ":"odjazd","z":33,"p":"P10","do":"P08","przyjazd":1095,"kto":"Gosia 4","zapas":false},{"t":1060,"typ":"przyjazd","z":13,"p":"P04","cel":false},{"t":1060,"typ":"odjazd","z":19,"p":"P10","do":"P08","przyjazd":1095,"kto":"Gosia 4","zapas":false},{"t":1060,"typ":"odjazd","z":20,"p":"P10","do":"P08","przyjazd":1095,"kto":"Gosia 4","zapas":false},{"t":1060,"typ":"odjazd","z":27,"p":"P10","do":"P08","przyjazd":1095,"kto":"Gosia 4","zapas":false},{"t":1060,"typ":"odjazd","z":30,"p":"P10","do":"P08","przyjazd":1095,"kto":"Gosia 4","zapas":false},{"t":1060,"typ":"przyjazd","z":11,"p":"P04","cel":false},{"t":1065,"typ":"przyjazd","z":18,"p":"P07","cel":true},{"t":1070,"typ":"nadane","z":37,"p":"P12","kod":"P12-035"},{"t":1070,"typ":"odjazd","z":3,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1070,"typ":"odjazd","z":8,"p":"P23","do":"P02","przyjazd":1095,"kto":"Bartek","zapas":false},{"t":1070,"typ":"nieobecny","z":11,"p":"P04","kto":"Ola 3"},{"t":1070,"typ":"odjazd","z":15,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1070,"typ":"odjazd","z":17,"p":"P23","do":"P02","przyjazd":1095,"kto":"Bartek","zapas":false},{"t":1070,"typ":"odjazd","z":23,"p":"P23","do":"P02","przyjazd":1095,"kto":"Bartek","zapas":false},{"t":1070,"typ":"odjazd","z":25,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1070,"typ":"odjazd","z":28,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1070,"typ":"odjazd","z":29,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1070,"typ":"odjazd","z":35,"p":"P01","do":"P22","przyjazd":1115,"kto":"Gosia 3","zapas":false},{"t":1075,"typ":"zgloszenie","z":41,"p":"P14","lek":"warfaryna 3 mg"},{"t":1077,"typ":"zgloszenie","z":42,"p":"P08","lek":"salbutamol 100 µg"},{"t":1080,"typ":"gotowosc","z":42,"p":"P01"},{"t":1080,"typ":"gotowosc","z":42,"p":"P10"},{"t":1080,"typ":"gotowosc","z":42,"p":"P11"},{"t":1080,"typ":"odjazd","z":11,"p":"P04","do":"P21","przyjazd":1100,"kto":"Magda 4","zapas":false},{"t":1084,"typ":"zgloszenie","z":43,"p":"P14","lek":"warfaryna 3 mg"},{"t":1086,"typ":"zgloszenie","z":44,"p":"P23","lek":"furosemid 40 mg"},{"t":1090,"typ":"gotowosc","z":44,"p":"P01"},{"t":1090,"typ":"gotowosc","z":44,"p":"P10"},{"t":1090,"typ":"gotowosc","z":44,"p":"P11"},{"t":1090,"typ":"gotowosc","z":44,"p":"P12"},{"t":1090,"typ":"odjazd","z":7,"p":"P08","do":"P21","przyjazd":1120,"kto":"Staszek 4","zapas":false},{"t":1090,"typ":"odjazd","z":10,"p":"P08","do":"P21","przyjazd":1120,"kto":"Staszek 4","zapas":false},{"t":1095,"typ":"przyjazd","z":8,"p":"P02","cel":true},{"t":1095,"typ":"przyjazd","z":17,"p":"P02","cel":true},{"t":1095,"typ":"przyjazd","z":19,"p":"P08","cel":true},{"t":1095,"typ":"przyjazd","z":20,"p":"P08","cel":false},{"t":1095,"typ":"przyjazd","z":23,"p":"P02","cel":true},{"t":1095,"typ":"przyjazd","z":27,"p":"P08","cel":false},{"t":1095,"typ":"przyjazd","z":30,"p":"P08","cel":false},{"t":1095,"typ":"przyjazd","z":33,"p":"P08","cel":false},{"t":1100,"typ":"nadane","z":36,"p":"P01","kod":"P01-036"},{"t":1100,"typ":"nadane","z":38,"p":"P01","kod":"P01-037"},{"t":1100,"typ":"przyjazd","z":11,"p":"P21","cel":true},{"t":1100,"typ":"odjazd","z":38,"p":"P01","do":"P23","przyjazd":1150,"kto":"Staszek 2","zapas":false},{"t":1103,"typ":"zgloszenie","z":45,"p":"P22","lek":"salbutamol 100 µg"},{"t":1105,"typ":"gotowosc","z":41,"p":"P01"},{"t":1105,"typ":"gotowosc","z":45,"p":"P01"},{"t":1105,"typ":"gotowosc","z":45,"p":"P10"},{"t":1105,"typ":"nadane","z":39,"p":"P12","kod":"P12-038"},{"t":1105,"typ":"niedamrady","z":27,"p":"P08","kto":"Julia 4"},{"t":1105,"typ":"nieobecny","z":30,"p":"P08","kto":"Julia 4"},{"t":1106,"typ":"zgloszenie","z":46,"p":"P21","lek":"furosemid 40 mg"},{"t":1110,"typ":"gotowosc","z":46,"p":"P01"},{"t":1110,"typ":"gotowosc","z":46,"p":"P10"},{"t":1110,"typ":"gotowosc","z":46,"p":"P12"},{"t":1110,"typ":"nadane","z":40,"p":"P01","kod":"P01-039"},{"t":1110,"typ":"nadane","z":42,"p":"P11","kod":"P11-040"},{"t":1110,"typ":"odebrane","z":8,"p":"P02"},{"t":1115,"typ":"gotowosc","z":43,"p":"P01"},{"t":1115,"typ":"gotowosc","z":45,"p":"P11"},{"t":1115,"typ":"nadane","z":44,"p":"P10","kod":"P10-041"},{"t":1115,"typ":"przyjazd","z":3,"p":"P22","cel":true},{"t":1115,"typ":"przyjazd","z":15,"p":"P22","cel":true},{"t":1115,"typ":"przyjazd","z":25,"p":"P22","cel":true},{"t":1115,"typ":"przyjazd","z":28,"p":"P22","cel":false},{"t":1115,"typ":"przyjazd","z":29,"p":"P22","cel":false},{"t":1115,"typ":"przyjazd","z":35,"p":"P22","cel":false},{"t":1115,"typ":"niedamrady","z":44,"p":"P10","kto":"Gosia 4"},{"t":1116,"typ":"zgloszenie","z":47,"p":"P16","lek":"lewetyracetam 500 mg"},{"t":1120,"typ":"gotowosc","z":46,"p":"P11"},{"t":1120,"typ":"gotowosc","z":47,"p":"P11"},{"t":1120,"typ":"gotowosc","z":47,"p":"P12"},{"t":1120,"typ":"gotowosc","z":47,"p":"P19"},{"t":1120,"typ":"przyjazd","z":7,"p":"P21","cel":true},{"t":1120,"typ":"przyjazd","z":10,"p":"P21","cel":true},{"t":1120,"typ":"niedamrady","z":35,"p":"P22","kto":"Celina 2"},{"t":1125,"typ":"odebrane","z":19,"p":"P08"},{"t":1125,"typ":"odjazd","z":12,"p":"P01","do":"P10","przyjazd":1175,"kto":"Paweł 4","zapas":false},{"t":1125,"typ":"nadane","z":46,"p":"P12","kod":"P12-042"},{"t":1129,"typ":"zgloszenie","z":48,"p":"P09","lek":"metformina 500 mg"},{"t":1139,"typ":"zgloszenie","z":49,"p":"P18","lek":"warfaryna 3 mg"},{"t":1140,"typ":"odebrane","z":3,"p":"P22"},{"t":1140,"typ":"odebrane","z":10,"p":"P21"},{"t":1145,"typ":"nadane","z":45,"p":"P11","kod":"P11-043"},{"t":1145,"typ":"odebrane","z":11,"p":"P21"},{"t":1150,"typ":"nadane","z":47,"p":"P11","kod":"P11-044"},{"t":1160,"typ":"nadane","z":41,"p":"P01","kod":"P01-045"},{"t":1160,"typ":"odebrane","z":15,"p":"P22"},{"t":1165,"typ":"gotowosc","z":49,"p":"P01"},{"t":1170,"typ":"nadane","z":43,"p":"P01","kod":"P01-046"},{"t":1170,"typ":"niedamrady","z":43,"p":"P01","kto":"Leszek"},{"t":1175,"typ":"przyjazd","z":12,"p":"P10","cel":false},{"t":1180,"typ":"odebrane","z":25,"p":"P22"},{"t":1190,"typ":"nadane","z":49,"p":"P01","kod":"P01-047"},{"t":1215,"typ":"odebrane","z":18,"p":"P07"},{"t":1860,"typ":"odebrane","z":17,"p":"P02"},{"t":1860,"typ":"odebrane","z":23,"p":"P02"},{"t":1920,"typ":"odebrane","z":7,"p":"P21"},{"t":1930,"typ":"odjazd","z":2,"p":"P19","do":"P18","przyjazd":1960,"kto":"Natalia 3","zapas":false},{"t":1930,"typ":"odjazd","z":9,"p":"P19","do":"P18","przyjazd":1960,"kto":"Natalia 3","zapas":false},{"t":1930,"typ":"odjazd","z":14,"p":"P19","do":"P18","przyjazd":1960,"kto":"Natalia 3","zapas":false},{"t":1930,"typ":"odjazd","z":22,"p":"P19","do":"P18","przyjazd":1960,"kto":"Natalia 3","zapas":false},{"t":1930,"typ":"odjazd","z":34,"p":"P19","do":"P18","przyjazd":1960,"kto":"Natalia 3","zapas":true},{"t":1935,"typ":"odjazd","z":20,"p":"P08","do":"P21","przyjazd":1965,"kto":"Urszula 4","zapas":true},{"t":1935,"typ":"odjazd","z":27,"p":"P08","do":"P21","przyjazd":1965,"kto":"Urszula 4","zapas":true},{"t":1935,"typ":"odjazd","z":30,"p":"P08","do":"P21","przyjazd":1965,"kto":"Urszula 4","zapas":true},{"t":1935,"typ":"odjazd","z":33,"p":"P08","do":"P21","przyjazd":1965,"kto":"Urszula 4","zapas":false},{"t":1935,"typ":"odjazd","z":44,"p":"P10","do":"P21","przyjazd":1980,"kto":"Marek 3","zapas":false},{"t":1935,"typ":"odjazd","z":12,"p":"P10","do":"P21","przyjazd":1980,"kto":"Marek 3","zapas":false},{"t":1940,"typ":"odjazd","z":4,"p":"P12","do":"P22","przyjazd":1990,"kto":"Tomek 2","zapas":true},{"t":1940,"typ":"odjazd","z":37,"p":"P12","do":"P22","przyjazd":1990,"kto":"Tomek 2","zapas":true},{"t":1940,"typ":"odjazd","z":39,"p":"P12","do":"P22","przyjazd":1990,"kto":"Tomek 2","zapas":false},{"t":1940,"typ":"odjazd","z":46,"p":"P12","do":"P22","przyjazd":1990,"kto":"Tomek 2","zapas":true},{"t":1945,"typ":"niedamrady","z":45,"p":"P11","kto":"Urszula 2"},{"t":1945,"typ":"odjazd","z":45,"p":"P11","do":"P06","przyjazd":1985,"kto":"Staszek","zapas":false},{"t":1945,"typ":"odjazd","z":47,"p":"P11","do":"P06","przyjazd":1985,"kto":"Staszek","zapas":true},{"t":1950,"typ":"odjazd","z":1,"p":"P21","do":"P08","przyjazd":1980,"kto":"Staszek 4","zapas":false},{"t":1955,"typ":"odjazd","z":41,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":true},{"t":1955,"typ":"odjazd","z":0,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1955,"typ":"odjazd","z":21,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1955,"typ":"odjazd","z":36,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1955,"typ":"odjazd","z":38,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1955,"typ":"odjazd","z":40,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1955,"typ":"odjazd","z":43,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":true},{"t":1955,"typ":"odjazd","z":49,"p":"P01","do":"P02","przyjazd":1990,"kto":"Kuba","zapas":false},{"t":1960,"typ":"przyjazd","z":34,"p":"P18","cel":false},{"t":1960,"typ":"przyjazd","z":14,"p":"P18","cel":false},{"t":1960,"typ":"przyjazd","z":22,"p":"P18","cel":true},{"t":1960,"typ":"przyjazd","z":2,"p":"P18","cel":true},{"t":1960,"typ":"niedamrady","z":41,"p":"P01","kto":"Leszek"},{"t":1960,"typ":"przyjazd","z":9,"p":"P18","cel":false},{"t":1965,"typ":"przyjazd","z":20,"p":"P21","cel":false},{"t":1965,"typ":"przyjazd","z":27,"p":"P21","cel":false},{"t":1965,"typ":"przyjazd","z":30,"p":"P21","cel":false},{"t":1965,"typ":"przyjazd","z":33,"p":"P21","cel":false},{"t":1965,"typ":"odjazd","z":33,"p":"P21","do":"P14","przyjazd":2015,"kto":"Henryk 4","zapas":false},{"t":1975,"typ":"odjazd","z":28,"p":"P22","do":"P23","przyjazd":2010,"kto":"Iza 4","zapas":true},{"t":1975,"typ":"odjazd","z":35,"p":"P22","do":"P23","przyjazd":2010,"kto":"Iza 4","zapas":true},{"t":1980,"typ":"przyjazd","z":1,"p":"P08","cel":false},{"t":1980,"typ":"przyjazd","z":12,"p":"P21","cel":false},{"t":1980,"typ":"przyjazd","z":44,"p":"P21","cel":false},{"t":1985,"typ":"odjazd","z":1,"p":"P08","do":"P23","przyjazd":2005,"kto":"Magda","zapas":true},{"t":1985,"typ":"przyjazd","z":45,"p":"P06","cel":false},{"t":1985,"typ":"przyjazd","z":47,"p":"P06","cel":false},{"t":1990,"typ":"przyjazd","z":0,"p":"P02","cel":true},{"t":1990,"typ":"przyjazd","z":4,"p":"P22","cel":false},{"t":1990,"typ":"przyjazd","z":21,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":36,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":37,"p":"P22","cel":false},{"t":1990,"typ":"przyjazd","z":38,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":39,"p":"P22","cel":false},{"t":1990,"typ":"przyjazd","z":40,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":41,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":43,"p":"P02","cel":false},{"t":1990,"typ":"przyjazd","z":49,"p":"P02","cel":false},{"t":1990,"typ":"niedamrady","z":45,"p":"P06","kto":"Filip 2"},{"t":1990,"typ":"przyjazd","z":46,"p":"P22","cel":false},{"t":1990,"typ":"niedamrady","z":45,"p":"P06","kto":"Basia"},{"t":1995,"typ":"odebrane","z":2,"p":"P18"},{"t":1995,"typ":"niedamrady","z":41,"p":"P02","kto":"Celina"},{"t":1995,"typ":"niedamrady","z":43,"p":"P02","kto":"Celina"},{"t":2000,"typ":"odjazd","z":4,"p":"P22","do":"P24","przyjazd":2020,"kto":"Leszek 4","zapas":false},{"t":2000,"typ":"niedamrady","z":29,"p":"P22","kto":"Celina 2"},{"t":2000,"typ":"odjazd","z":29,"p":"P22","do":"P24","przyjazd":2020,"kto":"Leszek 4","zapas":false},{"t":2000,"typ":"odjazd","z":37,"p":"P22","do":"P24","przyjazd":2020,"kto":"Leszek 4","zapas":false},{"t":2000,"typ":"odjazd","z":39,"p":"P22","do":"P24","przyjazd":2020,"kto":"Leszek 4","zapas":false},{"t":2000,"typ":"odjazd","z":45,"p":"P06","do":"P11","przyjazd":2040,"kto":"Filip 4","zapas":true},{"t":2000,"typ":"odjazd","z":46,"p":"P22","do":"P24","przyjazd":2020,"kto":"Leszek 4","zapas":false},{"t":2005,"typ":"przyjazd","z":1,"p":"P23","cel":false},{"t":2005,"typ":"odjazd","z":12,"p":"P21","do":"P07","przyjazd":2040,"kto":"Kasia 2","zapas":false},{"t":2010,"typ":"odebrane","z":22,"p":"P18"},{"t":2010,"typ":"przyjazd","z":28,"p":"P23","cel":false},{"t":2010,"typ":"przyjazd","z":35,"p":"P23","cel":false},{"t":2010,"typ":"nieobecny","z":36,"p":"P02","kto":"Celina"},{"t":2010,"typ":"nieobecny","z":40,"p":"P02","kto":"Celina"},{"t":2010,"typ":"nieobecny","z":49,"p":"P02","kto":"Celina"},{"t":2015,"typ":"niedamrady","z":28,"p":"P23","kto":"Gosia"},{"t":2020,"typ":"przyjazd","z":4,"p":"P24","cel":false},{"t":2020,"typ":"przyjazd","z":46,"p":"P24","cel":false},{"t":2020,"typ":"przyjazd","z":37,"p":"P24","cel":false},{"t":2020,"typ":"przyjazd","z":39,"p":"P24","cel":false},{"t":2020,"typ":"przyjazd","z":29,"p":"P24","cel":false},{"t":2040,"typ":"przyjazd","z":12,"p":"P07","cel":true},{"t":2040,"typ":"przyjazd","z":45,"p":"P11","cel":false},{"t":2045,"typ":"odebrane","z":0,"p":"P02"},{"t":2095,"typ":"odebrane","z":12,"p":"P07"},{"t":2125,"typ":"odjazd","z":4,"p":"P24","do":"P23","przyjazd":2150,"kto":"Piotr","zapas":false},{"t":2125,"typ":"odjazd","z":29,"p":"P24","do":"P23","przyjazd":2150,"kto":"Piotr","zapas":true},{"t":2125,"typ":"odjazd","z":37,"p":"P24","do":"P23","przyjazd":2150,"kto":"Piotr","zapas":true},{"t":2125,"typ":"odjazd","z":39,"p":"P24","do":"P23","przyjazd":2150,"kto":"Piotr","zapas":false},{"t":2125,"typ":"odjazd","z":46,"p":"P24","do":"P23","przyjazd":2150,"kto":"Piotr","zapas":false},{"t":2150,"typ":"przyjazd","z":4,"p":"P23","cel":false},{"t":2150,"typ":"odjazd","z":5,"p":"P04","do":"P11","przyjazd":2175,"kto":"Tomek","zapas":false},{"t":2150,"typ":"odjazd","z":6,"p":"P04","do":"P11","przyjazd":2175,"kto":"Tomek","zapas":false},{"t":2150,"typ":"odjazd","z":13,"p":"P04","do":"P11","przyjazd":2175,"kto":"Tomek","zapas":false},{"t":2150,"typ":"przyjazd","z":29,"p":"P23","cel":false},{"t":2150,"typ":"przyjazd","z":37,"p":"P23","cel":false},{"t":2150,"typ":"przyjazd","z":39,"p":"P23","cel":false},{"t":2150,"typ":"przyjazd","z":46,"p":"P23","cel":false},{"t":2155,"typ":"odjazd","z":4,"p":"P23","do":"P02","przyjazd":2180,"kto":"Basia 4","zapas":false},{"t":2155,"typ":"odjazd","z":28,"p":"P23","do":"P02","przyjazd":2180,"kto":"Basia 4","zapas":false},{"t":2155,"typ":"odjazd","z":29,"p":"P23","do":"P02","przyjazd":2180,"kto":"Basia 4","zapas":false},{"t":2155,"typ":"odjazd","z":35,"p":"P23","do":"P02","przyjazd":2180,"kto":"Basia 4","zapas":false},{"t":2155,"typ":"odjazd","z":37,"p":"P23","do":"P02","przyjazd":2180,"kto":"Basia 4","zapas":false},{"t":2170,"typ":"odjazd","z":46,"p":"P23","do":"P01","przyjazd":2220,"kto":"Tamara 4","zapas":true},{"t":2175,"typ":"przyjazd","z":13,"p":"P11","cel":false},{"t":2175,"typ":"przyjazd","z":6,"p":"P11","cel":false},{"t":2175,"typ":"przyjazd","z":5,"p":"P11","cel":false},{"t":2175,"typ":"odjazd","z":27,"p":"P21","do":"P24","przyjazd":2210,"kto":"Bartek 3","zapas":false},{"t":2175,"typ":"odjazd","z":30,"p":"P21","do":"P24","przyjazd":2210,"kto":"Bartek 3","zapas":false},{"t":2175,"typ":"odjazd","z":33,"p":"P21","do":"P24","przyjazd":2210,"kto":"Bartek 3","zapas":false},{"t":2175,"typ":"odjazd","z":44,"p":"P21","do":"P24","przyjazd":2210,"kto":"Bartek 3","zapas":false},{"t":2180,"typ":"odjazd","z":1,"p":"P23","do":"P06","przyjazd":2195,"kto":"Bartek","zapas":false},{"t":2180,"typ":"przyjazd","z":4,"p":"P02","cel":false},{"t":2180,"typ":"przyjazd","z":28,"p":"P02","cel":false},{"t":2180,"typ":"przyjazd","z":29,"p":"P02","cel":false},{"t":2180,"typ":"przyjazd","z":35,"p":"P02","cel":false},{"t":2180,"typ":"przyjazd","z":37,"p":"P02","cel":false},{"t":2190,"typ":"odjazd","z":14,"p":"P18","do":"P13","przyjazd":2245,"kto":"Natalia 3","zapas":false},{"t":2190,"typ":"odjazd","z":34,"p":"P18","do":"P13","przyjazd":2245,"kto":"Natalia 3","zapas":false},{"t":2195,"typ":"przyjazd","z":1,"p":"P06","cel":false},{"t":2195,"typ":"odjazd","z":16,"p":"P17","do":"P05","przyjazd":2230,"kto":"Bartek 4","zapas":false},{"t":2210,"typ":"przyjazd","z":27,"p":"P24","cel":false},{"t":2210,"typ":"przyjazd","z":30,"p":"P24","cel":false},{"t":2210,"typ":"przyjazd","z":33,"p":"P24","cel":false},{"t":2210,"typ":"przyjazd","z":44,"p":"P24","cel":false},{"t":2215,"typ":"odjazd","z":4,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":21,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":28,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":29,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":35,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":49,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":37,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":40,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":41,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":43,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2215,"typ":"odjazd","z":36,"p":"P02","do":"P20","przyjazd":2255,"kto":"Magda 3","zapas":false},{"t":2220,"typ":"przyjazd","z":46,"p":"P01","cel":false},{"t":2225,"typ":"odjazd","z":27,"p":"P24","do":"P20","przyjazd":2265,"kto":"Henryk 3","zapas":true},{"t":2225,"typ":"niedamrady","z":30,"p":"P24","kto":"Leszek 4"},{"t":2225,"typ":"odjazd","z":30,"p":"P24","do":"P20","przyjazd":2265,"kto":"Henryk 3","zapas":false},{"t":2225,"typ":"niedamrady","z":45,"p":"P11","kto":"Kuba 3"},{"t":2230,"typ":"przyjazd","z":16,"p":"P05","cel":true},{"t":2235,"typ":"odjazd","z":1,"p":"P06","do":"P19","przyjazd":2260,"kto":"Filip 2","zapas":false},{"t":2245,"typ":"przyjazd","z":14,"p":"P13","cel":false},{"t":2245,"typ":"przyjazd","z":34,"p":"P13","cel":false},{"t":2255,"typ":"przyjazd","z":4,"p":"P20","cel":true},{"t":2255,"typ":"przyjazd","z":21,"p":"P20","cel":true},{"t":2255,"typ":"przyjazd","z":28,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":29,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":35,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":36,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":37,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":40,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":41,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":43,"p":"P20","cel":false},{"t":2255,"typ":"przyjazd","z":49,"p":"P20","cel":false},{"t":2260,"typ":"odjazd","z":42,"p":"P11","do":"P08","przyjazd":2285,"kto":"Paweł 2","zapas":false},{"t":2260,"typ":"przyjazd","z":1,"p":"P19","cel":false},{"t":2265,"typ":"przyjazd","z":27,"p":"P20","cel":false},{"t":2265,"typ":"odjazd","z":28,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"przyjazd","z":30,"p":"P20","cel":false},{"t":2265,"typ":"odjazd","z":36,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":37,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":40,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":41,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":43,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":27,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2265,"typ":"odjazd","z":30,"p":"P20","do":"P04","przyjazd":2290,"kto":"Darek 2","zapas":false},{"t":2285,"typ":"przyjazd","z":42,"p":"P08","cel":true},{"t":2290,"typ":"przyjazd","z":28,"p":"P04","cel":false},{"t":2290,"typ":"przyjazd","z":36,"p":"P04","cel":true},{"t":2290,"typ":"przyjazd","z":37,"p":"P04","cel":true},{"t":2290,"typ":"przyjazd","z":40,"p":"P04","cel":false},{"t":2290,"typ":"przyjazd","z":41,"p":"P04","cel":false},{"t":2290,"typ":"przyjazd","z":43,"p":"P04","cel":false},{"t":2325,"typ":"odebrane","z":37,"p":"P04"},{"t":2340,"typ":"odjazd","z":29,"p":"P20","do":"P18","przyjazd":2390,"kto":"Darek 2","zapas":false},{"t":2340,"typ":"odjazd","z":35,"p":"P20","do":"P18","przyjazd":2390,"kto":"Darek 2","zapas":false},{"t":2340,"typ":"odjazd","z":49,"p":"P20","do":"P18","przyjazd":2390,"kto":"Darek 2","zapas":false},{"t":2345,"typ":"odebrane","z":4,"p":"P20"},{"t":2350,"typ":"odjazd","z":32,"p":"P19","do":"P17","przyjazd":2370,"kto":"Norbert 4","zapas":false},{"t":2350,"typ":"odjazd","z":1,"p":"P19","do":"P17","przyjazd":2370,"kto":"Norbert 4","zapas":false},{"t":2350,"typ":"odjazd","z":46,"p":"P01","do":"P19","przyjazd":2390,"kto":"Celina 3","zapas":false},{"t":2360,"typ":"odebrane","z":16,"p":"P05"},{"t":2365,"typ":"odjazd","z":5,"p":"P11","do":"P03","przyjazd":2395,"kto":"Janek 4","zapas":false},{"t":2365,"typ":"odjazd","z":6,"p":"P11","do":"P03","przyjazd":2395,"kto":"Janek 4","zapas":false},{"t":2365,"typ":"odjazd","z":13,"p":"P11","do":"P03","przyjazd":2395,"kto":"Janek 4","zapas":false},{"t":2365,"typ":"odjazd","z":33,"p":"P24","do":"P14","przyjazd":2400,"kto":"Norbert 2","zapas":false},{"t":2370,"typ":"przyjazd","z":1,"p":"P17","cel":false},{"t":2370,"typ":"przyjazd","z":32,"p":"P17","cel":false},{"t":2375,"typ":"niedamrady","z":32,"p":"P17","kto":"Bartek 4"},{"t":2375,"typ":"odjazd","z":40,"p":"P04","do":"P06","przyjazd":2405,"kto":"Tomek","zapas":false},{"t":2380,"typ":"odjazd","z":14,"p":"P13","do":"P06","przyjazd":2410,"kto":"Renata 3","zapas":false},{"t":2380,"typ":"odjazd","z":34,"p":"P13","do":"P06","przyjazd":2410,"kto":"Renata 3","zapas":false},{"t":2385,"typ":"odebrane","z":21,"p":"P20"},{"t":2390,"typ":"przyjazd","z":29,"p":"P18","cel":true},{"t":2390,"typ":"przyjazd","z":35,"p":"P18","cel":true},{"t":2390,"typ":"przyjazd","z":46,"p":"P19","cel":false},{"t":2390,"typ":"przyjazd","z":49,"p":"P18","cel":true},{"t":2390,"typ":"odjazd","z":46,"p":"P19","do":"P14","przyjazd":2420,"kto":"Wojtek 4","zapas":false},{"t":2395,"typ":"przyjazd","z":5,"p":"P03","cel":true},{"t":2395,"typ":"przyjazd","z":6,"p":"P03","cel":true},{"t":2395,"typ":"odjazd","z":9,"p":"P18","do":"P24","przyjazd":2435,"kto":"Marek 2","zapas":false},{"t":2395,"typ":"przyjazd","z":13,"p":"P03","cel":true},{"t":2400,"typ":"odjazd","z":28,"p":"P04","do":"P24","przyjazd":2430,"kto":"Piotr 3","zapas":false},{"t":2400,"typ":"przyjazd","z":33,"p":"P14","cel":true},{"t":2405,"typ":"odjazd","z":20,"p":"P21","do":"P05","przyjazd":2435,"kto":"Henryk","zapas":false},{"t":2405,"typ":"odjazd","z":27,"p":"P20","do":"P04","przyjazd":2430,"kto":"Zosia","zapas":false},{"t":2405,"typ":"odjazd","z":30,"p":"P20","do":"P04","przyjazd":2430,"kto":"Zosia","zapas":false},{"t":2405,"typ":"przyjazd","z":40,"p":"P06","cel":true},{"t":2410,"typ":"przyjazd","z":14,"p":"P06","cel":true},{"t":2410,"typ":"przyjazd","z":34,"p":"P06","cel":false},{"t":2415,"typ":"odebrane","z":29,"p":"P18"},{"t":2420,"typ":"nieobecny","z":34,"p":"P06","kto":"Filip 2"},{"t":2420,"typ":"odebrane","z":35,"p":"P18"},{"t":2420,"typ":"odjazd","z":45,"p":"P11","do":"P12","przyjazd":2455,"kto":"Kuba 4","zapas":false},{"t":2425,"typ":"odebrane","z":40,"p":"P06"},{"t":2430,"typ":"przyjazd","z":27,"p":"P04","cel":false},{"t":2430,"typ":"przyjazd","z":28,"p":"P24","cel":true},{"t":2430,"typ":"przyjazd","z":30,"p":"P04","cel":false},{"t":2430,"typ":"odebrane","z":33,"p":"P14"},{"t":2430,"typ":"nieobecny","z":34,"p":"P06","kto":"Basia"},{"t":2435,"typ":"przyjazd","z":9,"p":"P24","cel":true},{"t":2435,"typ":"odebrane","z":14,"p":"P06"},{"t":2435,"typ":"przyjazd","z":20,"p":"P05","cel":true},{"t":2435,"typ":"niedamrady","z":30,"p":"P04","kto":"Bartek 2"},{"t":2435,"typ":"odebrane","z":36,"p":"P04"},{"t":2435,"typ":"odebrane","z":42,"p":"P08"},{"t":2445,"typ":"odjazd","z":1,"p":"P17","do":"P05","przyjazd":2480,"kto":"Janek","zapas":false},{"t":2445,"typ":"odjazd","z":32,"p":"P17","do":"P05","przyjazd":2480,"kto":"Janek","zapas":false},{"t":2445,"typ":"odjazd","z":47,"p":"P06","do":"P16","przyjazd":2495,"kto":"Leszek 3","zapas":false},{"t":2450,"typ":"nieobecny","z":44,"p":"P24","kto":"Leszek 4"},{"t":2455,"typ":"przyjazd","z":45,"p":"P12","cel":false},{"t":2460,"typ":"niedamrady","z":45,"p":"P12","kto":"Tomek 2"},{"t":2480,"typ":"przyjazd","z":1,"p":"P05","cel":true},{"t":2480,"typ":"odebrane","z":13,"p":"P03"},{"t":2480,"typ":"przyjazd","z":32,"p":"P05","cel":false},{"t":2485,"typ":"odjazd","z":39,"p":"P23","do":"P07","przyjazd":2505,"kto":"Tamara 4","zapas":false},{"t":2495,"typ":"odebrane","z":9,"p":"P24"},{"t":2495,"typ":"przyjazd","z":47,"p":"P16","cel":true},{"t":2500,"typ":"odebrane","z":1,"p":"P05"},{"t":2500,"typ":"niedamrady","z":27,"p":"P04","kto":"Bartek 2"},{"t":2500,"typ":"odjazd","z":32,"p":"P05","do":"P21","przyjazd":2530,"kto":"Darek 3","zapas":false},{"t":2505,"typ":"przyjazd","z":39,"p":"P07","cel":true},{"t":2505,"typ":"odjazd","z":44,"p":"P24","do":"P23","przyjazd":2530,"kto":"Henryk 3","zapas":false},{"t":2520,"typ":"odjazd","z":41,"p":"P04","do":"P21","przyjazd":2540,"kto":"Magda 4","zapas":false},{"t":2520,"typ":"odjazd","z":43,"p":"P04","do":"P21","przyjazd":2540,"kto":"Magda 4","zapas":false},{"t":2525,"typ":"odebrane","z":20,"p":"P05"},{"t":2530,"typ":"przyjazd","z":32,"p":"P21","cel":false},{"t":2530,"typ":"przyjazd","z":44,"p":"P23","cel":true},{"t":2540,"typ":"odebrane","z":6,"p":"P03"},{"t":2540,"typ":"przyjazd","z":41,"p":"P21","cel":false},{"t":2540,"typ":"przyjazd","z":43,"p":"P21","cel":false},{"t":2550,"typ":"odebrane","z":5,"p":"P03"},{"t":2640,"typ":"odebrane","z":39,"p":"P07"},{"t":2640,"typ":"odebrane","z":47,"p":"P16"},{"t":3300,"typ":"odebrane","z":49,"p":"P18"},{"t":3390,"typ":"odjazd","z":32,"p":"P21","do":"P08","przyjazd":3420,"kto":"Staszek 4","zapas":true},{"t":3390,"typ":"odjazd","z":45,"p":"P12","do":"P20","przyjazd":3425,"kto":"Iza 2","zapas":false},{"t":3390,"typ":"odjazd","z":46,"p":"P19","do":"P05","przyjazd":3415,"kto":"Igor 3","zapas":true},{"t":3395,"typ":"odjazd","z":38,"p":"P02","do":"P06","przyjazd":3420,"kto":"Paweł 3","zapas":false},{"t":3405,"typ":"odjazd","z":41,"p":"P21","do":"P14","przyjazd":3455,"kto":"Henryk 4","zapas":false},{"t":3405,"typ":"odjazd","z":43,"p":"P21","do":"P14","przyjazd":3455,"kto":"Henryk 4","zapas":false},{"t":3415,"typ":"przyjazd","z":46,"p":"P05","cel":false},{"t":3420,"typ":"odebrane","z":28,"p":"P24"},{"t":3420,"typ":"przyjazd","z":32,"p":"P08","cel":false},{"t":3420,"typ":"przyjazd","z":38,"p":"P06","cel":false},{"t":3420,"typ":"odebrane","z":44,"p":"P23"},{"t":3425,"typ":"odjazd","z":32,"p":"P08","do":"P23","przyjazd":3445,"kto":"Magda","zapas":false},{"t":3425,"typ":"przyjazd","z":45,"p":"P20","cel":false},{"t":3430,"typ":"odjazd","z":45,"p":"P20","do":"P22","przyjazd":3475,"kto":"Ola","zapas":false},{"t":3440,"typ":"odjazd","z":34,"p":"P06","do":"P11","przyjazd":3480,"kto":"Filip 4","zapas":false},{"t":3440,"typ":"odjazd","z":38,"p":"P06","do":"P11","przyjazd":3480,"kto":"Filip 4","zapas":false},{"t":3445,"typ":"przyjazd","z":32,"p":"P23","cel":false},{"t":3455,"typ":"przyjazd","z":41,"p":"P14","cel":true},{"t":3455,"typ":"przyjazd","z":43,"p":"P14","cel":true},{"t":3475,"typ":"przyjazd","z":45,"p":"P22","cel":true},{"t":3480,"typ":"przyjazd","z":34,"p":"P11","cel":false},{"t":3480,"typ":"przyjazd","z":38,"p":"P11","cel":false},{"t":3565,"typ":"odebrane","z":41,"p":"P14"},{"t":3575,"typ":"nieobecny","z":46,"p":"P05","kto":"Tomek 3"},{"t":3590,"typ":"odjazd","z":30,"p":"P04","do":"P11","przyjazd":3615,"kto":"Tomek","zapas":true},{"t":3590,"typ":"odjazd","z":27,"p":"P04","do":"P11","przyjazd":3615,"kto":"Tomek","zapas":true},{"t":3595,"typ":"odebrane","z":43,"p":"P14"},{"t":3600,"typ":"odebrane","z":45,"p":"P22"},{"t":3615,"typ":"przyjazd","z":27,"p":"P11","cel":false},{"t":3615,"typ":"przyjazd","z":30,"p":"P11","cel":false},{"t":3700,"typ":"odjazd","z":34,"p":"P11","do":"P08","przyjazd":3725,"kto":"Paweł 2","zapas":false},{"t":3725,"typ":"przyjazd","z":34,"p":"P08","cel":true},{"t":3790,"typ":"nieobecny","z":27,"p":"P11","kto":"Iza 3"},{"t":3790,"typ":"nieobecny","z":30,"p":"P11","kto":"Iza 3"},{"t":3805,"typ":"odjazd","z":38,"p":"P11","do":"P03","przyjazd":3835,"kto":"Janek 4","zapas":false},{"t":3835,"typ":"przyjazd","z":38,"p":"P03","cel":true},{"t":3855,"typ":"odebrane","z":34,"p":"P08"},{"t":3885,"typ":"odjazd","z":27,"p":"P11","do":"P16","przyjazd":3910,"kto":"Staszek 3","zapas":false},{"t":3885,"typ":"odjazd","z":30,"p":"P11","do":"P16","przyjazd":3910,"kto":"Staszek 3","zapas":false},{"t":3910,"typ":"przyjazd","z":27,"p":"P16","cel":false},{"t":3910,"typ":"przyjazd","z":30,"p":"P16","cel":false},{"t":3925,"typ":"odjazd","z":27,"p":"P16","do":"P02","przyjazd":3960,"kto":"Henryk 2","zapas":false},{"t":3925,"typ":"odjazd","z":30,"p":"P16","do":"P02","przyjazd":3960,"kto":"Henryk 2","zapas":false},{"t":3925,"typ":"nieobecny","z":32,"p":"P23","kto":"Tamara 4"},{"t":3940,"typ":"odjazd","z":46,"p":"P05","do":"P21","przyjazd":3970,"kto":"Darek 3","zapas":false},{"t":3960,"typ":"przyjazd","z":27,"p":"P02","cel":true},{"t":3960,"typ":"przyjazd","z":30,"p":"P02","cel":true},{"t":3970,"typ":"przyjazd","z":46,"p":"P21","cel":true},{"t":3980,"typ":"odebrane","z":38,"p":"P03"},{"t":4050,"typ":"odebrane","z":46,"p":"P21"},{"t":4070,"typ":"odebrane","z":30,"p":"P02"}],"podsumowanie":{"zgloszen":50,"gotowosc":47,"dotarlo":46,"odebrano":45,"nieprzyszli":14,"zapasowy":28,"nieDamRady":26,"sasiadowWozilo":58,"odcinkowSrednio":4.0212765957446805},"czasy":[141,348,509,384,346,251,472,601,439,257,545,504,1465,1160,1570,1411,1540,1732,1475,1208,1252,1250,1485,1364,1251,1853,1851,1765,1433,1355,1767,1529,1829,1663,2041,1379,1459,1444,2380,2371,2372,2722,2790,3083,3035,2864],"skan":[{"kurierzy":15,"nieobecnosc":0.0,"dotarlo":0.2733333333333333,"mediana":1361},{"kurierzy":15,"nieobecnosc":0.2,"dotarlo":0.2533333333333333,"mediana":1211},{"kurierzy":15,"nieobecnosc":0.4,"dotarlo":0.18666666666666668,"mediana":1573},{"kurierzy":30,"nieobecnosc":0.0,"dotarlo":0.6066666666666667,"mediana":1514},{"kurierzy":30,"nieobecnosc":0.2,"dotarlo":0.43333333333333335,"mediana":1219},{"kurierzy":30,"nieobecnosc":0.4,"dotarlo":0.3,"mediana":1758},{"kurierzy":60,"nieobecnosc":0.0,"dotarlo":0.8333333333333333,"mediana":1628},{"kurierzy":60,"nieobecnosc":0.2,"dotarlo":0.7133333333333334,"mediana":1777},{"kurierzy":60,"nieobecnosc":0.4,"dotarlo":0.45999999999999996,"mediana":2035},{"kurierzy":120,"nieobecnosc":0.0,"dotarlo":0.9533333333333331,"mediana":1066},{"kurierzy":120,"nieobecnosc":0.2,"dotarlo":0.8866666666666667,"mediana":1185},{"kurierzy":120,"nieobecnosc":0.4,"dotarlo":0.7333333333333334,"mediana":1864}]};
+const NS = 'http://www.w3.org/2000/svg';
+const DNI = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
+const kiedy = m => `${DNI[Math.floor(m / 1440)].slice(0, 3)} ${hhmm(m)}`;
+const godz = m => `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')} min`;
+const tip = document.getElementById('tip');
+function pokaz(e, html) { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function schowaj() { tip.style.opacity = 0; }
+
+const P = Object.fromEntries(DANE.punkty.map(p => [p.id, p]));
+const krotko = id => P[id].nazwa.split('– ').pop();
+const par = DANE.parametry, pod = DANE.podsumowanie;
+document.getElementById('opis').textContent =
+  `Symulacja na prawdziwej logice aplikacji: ${DANE.punkty.length} punktów przekazania, ${par.kurierzy} sąsiadów z ${par.rutyn} rutynami, ` +
+  `${par.zgloszenia} zgłoszeń w poniedziałek, ${Math.round(par.nieobecnosc * 100)}% kursów bez kuriera. Nikt nie jedzie specjalnie: paczki jadą trasami, którymi ludzie i tak jeżdżą.`;
+
+// ---------------------------------------------------------------- mapa
+const svg = document.getElementById('mapa');
+const W = 900, H = 640, M = 36;
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const lats = DANE.punkty.map(p => p.lat), lngs = DANE.punkty.map(p => p.lng);
+const kx = Math.cos(52.23 * Math.PI / 180);
+const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+const skala = Math.min((W - 2 * M) / ((maxLng - minLng) * kx), (H - 2 * M) / (maxLat - minLat));
+const ox = (W - (maxLng - minLng) * kx * skala) / 2, oy = (H - (maxLat - minLat) * skala) / 2;
+const xy = (lat, lng) => [ox + (lng - minLng) * kx * skala, oy + (maxLat - lat) * skala];
+
+// Wisła (orientacyjnie)
+const wisla = [[52.10, 21.13], [52.15, 21.09], [52.19, 21.06], [52.215, 21.045], [52.235, 21.04], [52.255, 21.025], [52.275, 21.008], [52.30, 20.988], [52.33, 20.965]];
+el('path', { d: 'M' + wisla.map(([a, b]) => xy(a, b).map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#1e3a5c', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+const [wx, wy] = xy(52.308, 20.996);
+el('text', { x: wx, y: wy, 'font-style': 'italic', fill: '#4f79a8' }, svg).textContent = 'Wisła';
+
+const gTrasy = el('g', {}, svg), gPunkty = el('g', {}, svg), gPaczki = el('g', {}, svg);
+const punktyEl = {};
+for (const p of DANE.punkty) {
+  const [x, y] = xy(p.lat, p.lng);
+  const g = el('g', { transform: `translate(${x},${y})`, style: 'cursor:default' }, gPunkty);
+  const pierscien = el('circle', { r: 13, fill: 'none', stroke: 'var(--series-3)', 'stroke-width': 3, opacity: 0 }, g);
+  const znak = p.apteka ? el('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3 }, g) : el('circle', { r: 6 }, g);
+  const plakietka = el('g', { opacity: 0 }, g);
+  el('circle', { cx: 12, cy: -12, r: 9, fill: 'var(--series-2)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, plakietka);
+  const licz = el('text', { x: 12, y: -8, 'text-anchor': 'middle', style: 'fill:#111;font-weight:700;font-size:11px' }, plakietka);
+  // Podpis: na prawo, a gdy tam blisko jest inny punkt, na lewo albo nad punktem.
+  const inne = DANE.punkty.filter(q => q !== p).map(q => xy(q.lat, q.lng));
+  const zajete = (dx0, dx1, dy0, dy1) => inne.some(([qx, qy]) => qx - x > dx0 && qx - x < dx1 && qy - y > dy0 && qy - y < dy1);
+  const [lx, ly, anchor] = !zajete(-10, 120, -6, 26) && x < W - 130 ? [11, 17, 'start']
+    : !zajete(-120, 10, -6, 26) && x > 130 ? [-11, 17, 'end'] : [0, -14, 'middle'];
+  el('text', { x: lx, y: ly, 'text-anchor': anchor, style: 'font-size:12px;fill:var(--text-tertiary)' }, g).textContent = krotko(p.id);
+  el('circle', { r: 16, fill: 'transparent' }, g); // większe pole najechania
+  g.addEventListener('mousemove', e => pokaz(e, `<b>${p.nazwa}</b><br>${p.od == null ? 'bez dyżurów' : `dyżur ${hhmm(p.od)}–${hhmm(p.do)}`}${p.apteka ? '<br>apteka' : ''}`));
+  g.addEventListener('mouseleave', schowaj);
+  punktyEl[p.id] = { znak, pierscien, plakietka, licz };
+}
+
+// Ruchy pogrupowane po zgłoszeniach.
+const zgl = {};
+for (const r of DANE.ruchy) (zgl[r.z] ??= []).push(r);
+const paczkaEl = {};
+
+function stan(T) {
+  const wynik = { zgl: 0, droga: 0, got: 0, odeb: 0, wPunkcie: {}, gotowe: new Set(), jada: [] };
+  for (const [z, rs] of Object.entries(zgl)) {
+    let gdzie = null, jazda = null, nadana = false, gotowa = false, odebrana = false, zgloszone = false;
+    for (const r of rs) {
+      if (r.t > T) break;
+      if (r.typ === 'zgloszenie') zgloszone = true;
+      if (r.typ === 'nadane') { nadana = true; gdzie = r.p; }
+      if (r.typ === 'odjazd') { jazda = r; gdzie = null; }
+      if (r.typ === 'przyjazd') { jazda = null; gdzie = r.p; if (r.cel) gotowa = true; }
+      if (r.typ === 'odebrane') { odebrana = true; gdzie = null; }
+    }
+    if (zgloszone) wynik.zgl++;
+    if (odebrana) { wynik.odeb++; continue; }
+    if (gotowa) { wynik.got++; wynik.gotowe.add(gdzie); continue; }
+    if (!nadana) continue;
+    wynik.droga++;
+    if (jazda && jazda.przyjazd > T) wynik.jada.push({ z, r: jazda, f: (T - jazda.t) / (jazda.przyjazd - jazda.t) });
+    else if (gdzie) wynik.wPunkcie[gdzie] = (wynik.wPunkcie[gdzie] || 0) + 1;
+  }
+  return wynik;
+}
+
+const otwarty = (p, T) => p.od != null && (T % 1440) >= p.od && (T % 1440) < p.do;
+
+const ZDARZENIA = DANE.ruchy.filter(r => ['zgloszenie', 'nadane', 'odjazd', 'nieobecny', 'niedamrady', 'przyjazd', 'odebrane', 'beztrasy'].includes(r.typ)
+  && !(r.typ === 'przyjazd' && !r.cel));
+function opisz(r) {
+  switch (r.typ) {
+    case 'zgloszenie': return [`Zgłoszenie: ${r.lek} do ${krotko(r.p)}`, false];
+    case 'nadane': return [`${krotko(r.p)}: apteka nadaje paczkę ${r.kod}`, false];
+    case 'odjazd': return [`${r.kto} wiezie paczkę ${krotko(r.p)} → ${krotko(r.do)}${r.zapas ? ' (zapasowy kurier)' : ''}`, r.zapas];
+    case 'nieobecny': return [`${r.kto} nie przychodzi do ${krotko(r.p)}`, true];
+    case 'niedamrady': return [`${r.kto}: „Nie dam rady”, trasa liczy się od nowa`, true];
+    case 'przyjazd': return [`Gotowe do odbioru w ${krotko(r.p)}`, false];
+    case 'odebrane': return [`Odebrane na hasło w ${krotko(r.p)}`, false];
+    case 'beztrasy': return [`Brak trasy z ${krotko(r.p)}: zgłaszający dostaje szczery komunikat`, true];
+  }
+}
+
+function rysuj(T) {
+  document.getElementById('zegar').textContent = hhmm(T);
+  document.getElementById('dzien').textContent = `${DNI[Math.floor(T / 1440)]}, dzień ${Math.floor(T / 1440) + 1} z ${par.dni}`;
+  const s = stan(T);
+  for (const p of DANE.punkty) {
+    const e = punktyEl[p.id];
+    e.znak.setAttribute('fill', otwarty(p, T) ? 'var(--point-open)' : 'var(--point-closed)');
+    const n = s.wPunkcie[p.id] || 0;
+    e.plakietka.setAttribute('opacity', n ? 1 : 0);
+    e.licz.textContent = n;
+    e.pierscien.setAttribute('opacity', s.gotowe.has(p.id) ? 1 : 0);
+  }
+  const widoczne = new Set();
+  gTrasy.replaceChildren();
+  for (const { z, r, f } of s.jada) {
+    const [x1, y1] = xy(P[r.p].lat, P[r.p].lng), [x2, y2] = xy(P[r.do].lat, P[r.do].lng);
+    el('line', { x1, y1, x2, y2, stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-opacity': 0.35, 'stroke-dasharray': '4 4' }, gTrasy);
+    let c = paczkaEl[z];
+    if (!c) {
+      c = paczkaEl[z] = el('circle', { r: 6, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, gPaczki);
+      c.addEventListener('mouseleave', schowaj);
+    }
+    c.setAttribute('cx', x1 + (x2 - x1) * f);
+    c.setAttribute('cy', y1 + (y2 - y1) * f);
+    c.onmousemove = e => pokaz(e, `<b>${r.kto}${r.zapas ? ' (zapasowy)' : ''}</b><br>${krotko(r.p)} ${hhmm(r.t)} → ${krotko(r.do)} ${hhmm(r.przyjazd)}`);
+    c.style.display = '';
+    widoczne.add(z);
+  }
+  for (const [z, c] of Object.entries(paczkaEl)) if (!widoczne.has(z)) c.style.display = 'none';
+  document.getElementById('t-zgl').textContent = s.zgl;
+  document.getElementById('t-droga').textContent = s.droga;
+  document.getElementById('t-got').textContent = s.got;
+  document.getElementById('t-odeb').textContent = s.odeb;
+
+  const ostatnie = ZDARZENIA.filter(r => r.t <= T).slice(-7).reverse();
+  document.getElementById('feed').innerHTML = ostatnie.map(r => {
+    const [tekst, waz] = opisz(r);
+    return `<li class="${waz ? 'waz' : ''}"><span class="t">${kiedy(r.t)}</span><span>${tekst}</span></li>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- odtwarzanie
+const suwak = document.getElementById('suwak');
+suwak.max = par.dni * 1440 - 5;
+let T = 360, gra = false, tempo = 1, ost = null;
+const graj = document.getElementById('graj');
+function krok(ts) {
+  if (!gra) return;
+  if (ost != null) T = Math.min(+suwak.max, T + (ts - ost) / 1000 * 60 * tempo); // ×1 = godzina na sekundę
+  ost = ts;
+  suwak.value = T;
+  rysuj(T);
+  if (T >= +suwak.max) ustawGre(false); else requestAnimationFrame(krok);
+}
+function ustawGre(v) {
+  gra = v; ost = null;
+  graj.textContent = v ? '❚❚ Pauza' : '▶ Odtwórz';
+  graj.setAttribute('aria-pressed', v);
+  if (v) { if (T >= +suwak.max) T = 360; requestAnimationFrame(krok); }
+}
+graj.onclick = () => ustawGre(!gra);
+suwak.oninput = () => { T = +suwak.value; rysuj(T); };
+for (const b of document.querySelectorAll('[data-tempo]')) b.onclick = () => {
+  tempo = +b.dataset.tempo;
+  document.querySelectorAll('[data-tempo]').forEach(x => x.setAttribute('aria-pressed', x === b));
+};
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); ustawGre(!gra); } });
+rysuj(T);
+
+// ---------------------------------------------------------------- wykres: skan
+(function () {
+  const karta = document.getElementById('karta-skan');
+  if (!DANE.skan.length) { karta.style.display = 'none'; return; }
+  const s = document.getElementById('skan');
+  const kurierzy = [...new Set(DANE.skan.map(r => r.kurierzy))];
+  const nieob = [...new Set(DANE.skan.map(r => r.nieobecnosc))];
+  const kolory = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
+  document.getElementById('skan-opis').textContent =
+    `Odsetek zgłoszeń, które dotarły do punktu przy domu w ciągu ${par.dni} dni. Średnia z kilku losowych miast, ${par.zgloszenia} zgłoszeń w każdym.`;
+  const L = 50, R = 120, T0 = 16, B = 40, w = 620 - L - R, h = 300 - T0 - B;
+  const x = i => L + i * w / (kurierzy.length - 1), y = v => T0 + h - v * h;
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    el('line', { x1: L, x2: L + w, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, s);
+    el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, s).textContent = `${v * 100}%`;
+  }
+  kurierzy.forEach((k, i) => { el('text', { x: x(i), y: T0 + h + 20, 'text-anchor': 'middle' }, s).textContent = k; });
+  el('text', { x: L + w / 2, y: 296, 'text-anchor': 'middle' }, s).textContent = 'sąsiadów z rutynami';
+  nieob.forEach((n, j) => {
+    const pkt = kurierzy.map((k, i) => [x(i), y(DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n).dotarlo)]);
+    el('path', { d: 'M' + pkt.map(p => p.join(',')).join(' L'), fill: 'none', stroke: kolory[j], 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+    pkt.forEach(([px, py]) => el('circle', { cx: px, cy: py, r: 4, fill: kolory[j], stroke: 'var(--surface-1)', 'stroke-width': 2 }, s));
+    const [lx, ly] = pkt[pkt.length - 1];
+    el('text', { x: lx + 10, y: ly + 4 + (j - 1) * 13, style: 'fill:var(--text-primary)' }, s).textContent = `${Math.round(n * 100)}% nie przychodzi`;
+  });
+  // crosshair + tooltip po kolumnach
+  const kreska = el('line', { y1: T0, y2: T0 + h, stroke: 'var(--text-tertiary)', opacity: 0 }, s);
+  kurierzy.forEach((k, i) => {
+    const pas = el('rect', { x: x(i) - w / (kurierzy.length - 1) / 2, y: T0, width: w / (kurierzy.length - 1), height: h, fill: 'transparent' }, s);
+    pas.addEventListener('mousemove', e => {
+      kreska.setAttribute('x1', x(i)); kreska.setAttribute('x2', x(i)); kreska.setAttribute('opacity', 1);
+      pokaz(e, `<b>${k} sąsiadów</b><br>` + nieob.map(n => {
+        const r = DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n);
+        return `${Math.round(n * 100)}% nie przychodzi: <b>${Math.round(r.dotarlo * 100)}%</b> dotarło${r.mediana != null ? `, mediana ${godz(r.mediana)}` : ''}`;
+      }).join('<br>'));
+    });
+    pas.addEventListener('mouseleave', () => { kreska.setAttribute('opacity', 0); schowaj(); });
+  });
+  document.getElementById('skan-legenda').innerHTML = nieob.map((n, j) =>
+    `<span><i class="sw" style="background:${kolory[j]}"></i>${Math.round(n * 100)}% kursów: kurier nie przychodzi</span>`).join('');
+  document.getElementById('skan-tabela').innerHTML =
+    `<tr><th>sąsiadów</th>${nieob.map(n => `<th>${Math.round(n * 100)}% nie przychodzi</th>`).join('')}</tr>` +
+    kurierzy.map(k => `<tr><td>${k}</td>${nieob.map(n => {
+      const r = DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n);
+      return `<td>${Math.round(r.dotarlo * 100)}%${r.mediana != null ? ` · ${godz(r.mediana)}` : ''}</td>`;
+    }).join('')}</tr>`).join('');
+})();
+
+// ---------------------------------------------------------------- wykres: histogram
+(function () {
+  const s = document.getElementById('hist');
+  const przedzialy = [[0, 4], [4, 8], [8, 12], [12, 24], [24, 36], [36, 48], [48, 72]];
+  const ile = przedzialy.map(([a, b]) => DANE.czasy.filter(c => c >= a * 60 && c < b * 60).length);
+  const posort = [...DANE.czasy].sort((a, b) => a - b);
+  const med = posort[Math.floor(posort.length / 2)];
+  document.getElementById('hist-opis').textContent =
+    `Od zgłoszenia do paczki w punkcie przy domu, scenariusz z mapy (${DANE.czasy.length} dostarczonych z ${pod.zgloszen}).`;
+  const L = 40, R = 10, T0 = 16, B = 40, w = 620 - L - R, h = 300 - T0 - B;
+  const maks = Math.max(1, ...ile);
+  const krokY = maks > 10 ? 5 : maks > 4 ? 2 : 1;
+  for (let v = 0; v <= maks; v += krokY) {
+    el('line', { x1: L, x2: L + w, y1: T0 + h - v / maks * h, y2: T0 + h - v / maks * h, stroke: 'var(--grid)' }, s);
+    el('text', { x: L - 8, y: T0 + h - v / maks * h + 4, 'text-anchor': 'end' }, s).textContent = v;
+  }
+  const bw = w / przedzialy.length;
+  przedzialy.forEach(([a, b], i) => {
+    const bh = ile[i] / maks * h, bx = L + i * bw + 2, by = T0 + h - bh;
+    if (ile[i]) el('path', { d: `M${bx},${T0 + h} V${by + 4} Q${bx},${by} ${bx + 4},${by} H${bx + bw - 8} Q${bx + bw - 4},${by} ${bx + bw - 4},${by + 4} V${T0 + h} Z`, fill: 'var(--series-1)' }, s);
+    if (ile[i]) el('text', { x: bx + (bw - 4) / 2, y: by - 6, 'text-anchor': 'middle', style: 'fill:var(--text-primary)' }, s).textContent = ile[i];
+    el('text', { x: bx + (bw - 4) / 2, y: T0 + h + 20, 'text-anchor': 'middle' }, s).textContent = `${a}–${b} h`;
+    const hit = el('rect', { x: L + i * bw, y: T0, width: bw, height: h, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => pokaz(e, `<b>${a}–${b} h</b><br>${ile[i]} ${ile[i] === 1 ? 'paczka' : 'paczek'}`));
+    hit.addEventListener('mouseleave', schowaj);
+  });
+  el('line', { x1: L, x2: L + w, y1: T0 + h, y2: T0 + h, stroke: 'var(--line)' }, s);
+  el('text', { x: L + w / 2, y: 296, 'text-anchor': 'middle' }, s).textContent = 'godziny czekania';
+
+  const proc = v => `${Math.round(100 * v)}%`;
+  const najw = DANE.skan.length ? DANE.skan.reduce((a, b) => (b.kurierzy > a.kurierzy || (b.kurierzy === a.kurierzy && b.nieobecnosc > a.nieobecnosc)) ? b : a) : null;
+  const wnioski = [
+    `<b>${proc(pod.dotarlo / pod.zgloszen)}</b> zgłoszeń dotarło do punktu przy domu, mediana czekania <b>${med != null ? godz(med) : '–'}</b>.`,
+    `Paczkę przewiozło <b>${pod.sasiadowWozilo}</b> z ${par.kurierzy} sąsiadów, średnio <b>${pod.odcinkowSrednio.toFixed(1).replace('.', ',')}</b> odcinka sztafety na paczkę.`,
+    `<b>${pod.nieprzyszli + pod.nieDamRady}</b> razy kurier wypadł (${pod.nieDamRady} × „Nie dam rady”), a paczka i tak jechała dalej: zapasowym albo nową trasą.`,
+    najw ? `Przy <b>${najw.kurierzy}</b> sąsiadach nawet ${proc(najw.nieobecnosc)} nieobecnych kurierów daje <b>${proc(najw.dotarlo)}</b> dostarczonych.` : null,
+    `To nie jest szybka dostawa: ludzie jeżdżą swoimi trasami raz dziennie. Pasuje do leków stałych; w zagrożeniu życia: 112.`,
+  ].filter(Boolean);
+  document.getElementById('wnioski').innerHTML = wnioski.map(t => `<li>${t}</li>`).join('');
+})();
+</script>
+</body>
+</html>

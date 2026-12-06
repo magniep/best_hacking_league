@@ -31,7 +31,7 @@
   h2 { font-size: 17px; margin: 0 0 2px; font-weight: 650; }
   .sub { color: var(--text-secondary); margin: 0; }
   .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; margin-top: 16px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; margin-top: 16px; align-items: start; }
   .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   @media (max-width: 1000px) { .top, .bottom { grid-template-columns: 1fr; } }
 
@@ -169,9 +169,9 @@ const ox = (W - (maxLng - minLng) * kx * skala) / 2, oy = (H - (maxLat - minLat)
 const xy = (lat, lng) => [ox + (lng - minLng) * kx * skala, oy + (maxLat - lat) * skala];
 
 // Wisła (orientacyjnie)
-const wisla = [[52.10, 21.13], [52.15, 21.09], [52.19, 21.06], [52.215, 21.045], [52.235, 21.04], [52.255, 21.02], [52.275, 20.995], [52.30, 20.975], [52.33, 20.955]];
+const wisla = [[52.10, 21.13], [52.15, 21.09], [52.19, 21.06], [52.215, 21.045], [52.235, 21.04], [52.255, 21.025], [52.275, 21.008], [52.30, 20.988], [52.33, 20.965]];
 el('path', { d: 'M' + wisla.map(([a, b]) => xy(a, b).map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#1e3a5c', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
-const [wx, wy] = xy(52.16, 21.093);
+const [wx, wy] = xy(52.308, 20.996);
 el('text', { x: wx, y: wy, 'font-style': 'italic', fill: '#4f79a8' }, svg).textContent = 'Wisła';
 
 const gTrasy = el('g', {}, svg), gPunkty = el('g', {}, svg), gPaczki = el('g', {}, svg);
@@ -391,7 +391,7 @@ rysuj(T);
   const najw = DANE.skan.length ? DANE.skan.reduce((a, b) => (b.kurierzy > a.kurierzy || (b.kurierzy === a.kurierzy && b.nieobecnosc > a.nieobecnosc)) ? b : a) : null;
   const wnioski = [
     `<b>${proc(pod.dotarlo / pod.zgloszen)}</b> zgłoszeń dotarło do punktu przy domu, mediana czekania <b>${med != null ? godz(med) : '–'}</b>.`,
-    `Paczkę przewiozło <b>${pod.sasiadowWozilo}</b> z ${par.kurierzy} sąsiadów, średnio <b>${pod.odcinkowSrednio.toFixed(1)}</b> odcinka sztafety na paczkę.`,
+    `Paczkę przewiozło <b>${pod.sasiadowWozilo}</b> z ${par.kurierzy} sąsiadów, średnio <b>${pod.odcinkowSrednio.toFixed(1).replace('.', ',')}</b> odcinka sztafety na paczkę.`,
     `<b>${pod.nieprzyszli + pod.nieDamRady}</b> razy kurier wypadł (${pod.nieDamRady} × „Nie dam rady”), a paczka i tak jechała dalej: zapasowym albo nową trasą.`,
     najw ? `Przy <b>${najw.kurierzy}</b> sąsiadach nawet ${proc(najw.nieobecnosc)} nieobecnych kurierów daje <b>${proc(najw.dotarlo)}</b> dostarczonych.` : null,
     `To nie jest szybka dostawa: ludzie jeżdżą swoimi trasami raz dziennie. Pasuje do leków stałych; w zagrożeniu życia: 112.`,

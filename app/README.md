@@ -76,6 +76,17 @@ dart run tool/symulacja_miasta.dart --skan
 `--skan` porównuje 15/30/60/120 sąsiadów przy 0/20/40% nieobecności (kilka minut).
 `--dziennik N` wypisuje pierwszych N wpisów dziennika zdarzeń.
 
+**Wizualizacja na prezentację:** `tool/wizualizacja/symulacja.html` to gotowa strona
+(otwórz w przeglądarce, bez internetu). Jest na niej animowana mapa z paczkami,
+liczniki, dziennik zdarzeń, wykres skuteczności i histogram czasu czekania.
+Wygenerowana tak (około 35 min, w tym porównanie z 3 miast):
+
+```
+dart run tool/symulacja_miasta.dart --kurierzy 120 --zgloszenia 50 --dziennik 0 --skan --ziarna 3 --eksport tool/wizualizacja/symulacja.html
+```
+
+Szablon strony: `tool/wizualizacja/szablon.html` (dane wstawiane w miejsce `/*DANE*/null`).
+
 ## Struktura i właściciele
 
 | Folder            | Osoba | Co tam jest |
