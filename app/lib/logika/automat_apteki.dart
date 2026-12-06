@@ -8,6 +8,7 @@ import '../dane/model.dart';
 import '../dane/zdarzenie.dart';
 import 'planer.dart';
 import 'rutyny.dart';
+import 'sztafeta.dart';
 import 'wybor_apteki.dart';
 
 /// Zdarzenie do zapisania: treść i zgłoszenie, którego dotyczy.
@@ -25,8 +26,10 @@ List<NoweZdarzenieApteki> krokApteki({
 }) {
   if (inwentarz.isEmpty) return const [];
   final lista = zdarzenia.toList();
-  final rutyny = aktywneRutyny(lista).map(Rutyna.zZdarzenia).toList();
-  final dyzury = [for (final z in lista) if (z.typ == TypZdarzenia.dyzur) Dyzur.zZdarzenia(z)];
+  // Te same dane wejściowe co w sztafecie: rozkład bez dubli po odnowieniu,
+  // dyżury bez wycofanych i ucięte przez „Nikogo nie ma” (PUNKT_PUSTY).
+  final rutyny = rozkladJazdy(lista);
+  final dyzury = dyzuryOtwarte(lista);
   final wynik = <NoweZdarzenieApteki>[];
 
   // Wycofanie moich GOTOWOŚCI, gdy ktoś inny nadał albo zgłoszenie się zamknęło.

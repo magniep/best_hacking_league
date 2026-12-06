@@ -116,9 +116,23 @@ OsCzasu osCzasu({
   if (cel == null) return OsCzasu(etapy: etapy);
 
   // Szacunek z pełnej trasy: od punktu, w którym paczka jest albo do którego jedzie.
-  final rutyny = aktywneRutyny(lista).map(Rutyna.zZdarzenia).toList();
-  final dyzury = [for (final z in lista) if (z.typ == TypZdarzenia.dyzur) Dyzur.zZdarzenia(z)];
+  // Paczka w punkcie: ta sama trasa, z której sztafeta wyznacza głównego kuriera
+  // (wykluczenia, tolerancja spóźnienia, PUNKT_PUSTY), więc oś czasu i kurierzy
+  // widzą to samo.
   final stan = stanPaczki(lista, idZgloszenia);
+  if (stan is PaczkaWPunkcie && stan.punktId != cel) {
+    final przydzial = glownyIRezerwowy(lista, idZgloszenia, teraz: teraz, planer: planer);
+    if (przydzial == null || przydzial.brakTrasy) {
+      return OsCzasu(
+        etapy: etapy,
+        komunikat: 'Na razie nie ma trasy z ${nazwa(stan.punktId)} do ${nazwa(cel)}. Paczka poczeka w punkcie, '
+            'aż ktoś zapisze pasującą rutynę. W zagrożeniu życia dzwoń na 112.',
+      );
+    }
+    return OsCzasu(etapy: etapy, szacowanyOdbior: przydzial.plan!.szacowanyPrzyjazd);
+  }
+  final rutyny = rozkladJazdy(lista);
+  final dyzury = dyzuryOtwarte(lista);
   final (String? skad, DateTime od) = switch (stan) {
     PaczkaWPunkcie(:final punktId) => (punktId, teraz),
     PaczkaUKuriera(:final idKursu, :final zPunktu) => _celKursu(rutynyPoId[idKursu], zPunktu, teraz),

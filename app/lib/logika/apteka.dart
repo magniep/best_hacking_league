@@ -30,6 +30,9 @@ class ZadanieFarmaceuty {
   TrescZlecenie get tresc => zlecenie.tresc as TrescZlecenie;
 }
 
+/// `ja`: `Urzadzenie.wlasneId`, a nie `Urzadzenie.id`. Automat apteki podpisuje
+/// GOTOWOŚCI własnym ID laptopa, także gdy laptop „gra” kogoś z danych demo.
+///
 /// GOTOWOŚCI aptek tego urządzenia, które farmaceuta ma zobaczyć: „Spakuj”,
 /// „Nie wysyłaj, odłóż na półkę” i (na dole) czekające. Bez nadanych
 /// i bez wycofanych, przy których nic nie trzeba robić.
