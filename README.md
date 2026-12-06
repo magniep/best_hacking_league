@@ -37,7 +37,54 @@ Chętnych do pomocy nie brakuje. Brakuje koordynacji, która działa bez interne
   - „Kim jestem” i zegar demo.
 - **Logika:** wybór źródła, planer CSA, kurier główny i zapasowy, terminy ważności danych. 225 testów automatycznych przechodzi (`flutter test`).
 - **Wymiana przez prawdziwy Bluetooth.** Całe demo przeszło na trzech laptopach, z wyłączonym Wi-Fi.
-- **Symulacja miasta** na prawdziwej logice aplikacji: ile zgłoszeń dociera przy 15–120 sąsiadach z trasami. Wizualizacja to animowana mapa w przeglądarce.
+- **Symulacja miasta** na prawdziwej logice aplikacji, opis niżej.
+
+## Symulacja miasta
+
+Czy sztafeta zadziała w mieście, a nie tylko na trzech laptopach? Sprawdziliśmy to
+symulacją na prawdziwym kodzie aplikacji (`app/tool/symulacja_miasta.dart`).
+
+**Jak:** losowa Warszawa z 24 punktami (5 aptek, jeden punkt zamknięty). Każdy sąsiad
+ma dom i pracę: rano jedzie do pracy, po południu wraca, co trzeci ma jeszcze kurs
+po sprawunki. Każda apteka ma na stanie 3–6 z 8 leków. W poniedziałek między 7:00
+a 19:00 przychodzi 40 zgłoszeń. Zegar idzie co 5 minut przez 3 doby. Wybór apteki,
+planer CSA, kurier główny i rezerwowy oraz oś czasu to te same funkcje co w aplikacji.
+Symulowane jest tylko zachowanie ludzi: farmaceuta nadaje po „Spakuj”, dyżurny wydaje
+paczkę, część kurierów nie przychodzi (połowa z nich uprzedza „Nie dam rady”),
+odbiorca przychodzi z hasłem.
+
+**Wynik** (odsetek leków w punkcie przy domu w ciągu 3 dni, mediana czasu):
+
+| Sąsiadów z trasami | Wszyscy przychodzą | 20% kurierów nie przychodzi |
+|---|---|---|
+| 15  | 15% · 20 h | 15% · 20 h |
+| 30  | 43% · 25 h | 35% · 24 h |
+| 60  | 83% · 27 h | 73% · 29 h |
+| 120 | 95% · 24 h | 83% · 24 h |
+
+**Wnioski:** sieć zaczyna działać powyżej kilkudziesięciu osób z trasami. Kurier
+rezerwowy sprawia, że nieobecność co piątego kuriera obniża wynik umiarkowanie.
+Dostawa trwa około doby, bo większość ludzi jeździ raz rano i raz po południu.
+
+**Dlaczego te wnioski mają sens, choć to symulacja:**
+- **Decyzje podejmuje prawdziwy kod.** Wybór apteki, trasa, przydział kuriera
+  głównego i rezerwowego oraz wydanie w punkcie to te same funkcje, które działają
+  na laptopach w demo. Symulacja nie upraszcza aplikacji, tylko ludzi wokół niej.
+- **Wnioski dotyczą kształtu, nie dokładnych liczb.** Że sieć zaczyna działać
+  dopiero powyżej pewnej gęstości tras, wynika z samej idei przekazywania z rąk
+  do rąk: paczka przejedzie tylko tam, gdzie ktoś i tak jedzie. To samo zjawisko
+  znają sieci transportowe i sieci przenoszenia danych z urządzenia do urządzenia.
+- **Czas około doby bierze się z rytmu dnia, a nie z naszych założeń.** Większość
+  ludzi jeździ rano i po południu, więc paczka, która nie zdąży na popołudniowy
+  kurs, czeka do rana. W prawdziwym mieście byłoby tak samo.
+- **Założenia działają w obie strony.** Natychmiastowa wymiana danych i zawsze
+  sumienni ludzie zawyżają wynik. Tylko dwa kursy dziennie na osobę i ubogie apteki
+  go zaniżają. Nie twierdzimy, że te efekty się znoszą, ale żaden nie zmienia
+  kierunku wniosków.
+
+**Ograniczenia:** to ilustracja, nie prognoza. Symulacja zakłada natychmiastową
+wymianę danych (w terenie Bluetooth jest wolniejszy) i ludzi, którzy zawsze klikają
+poprawnie. Obejmuje tylko leki, bez żywności i higieny.
 
 ## Jak uruchomić demo
 
