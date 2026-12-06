@@ -30,8 +30,11 @@ class DyzurnyOdbior extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         children: [
           if (lista.isEmpty) const PustaLista('Żadna paczka nie czeka tu na odbiorcę.'),
-          for (final p in lista)
-            KartaSztafety(
+          ...kartyWSekcjach(
+            lista,
+            kategoria: (p) => p.tresc.kategoria,
+            karta: (p) => KartaSztafety(
+              kategoria: p.tresc.kategoria,
               naglowek: 'Paczka ${p.kodPaczki}, czeka od ${kiedy(p.od, teraz)}',
               tytul: '${p.tresc.nazwa} × ${p.tresc.ilosc}',
               opis: [
@@ -48,6 +51,7 @@ class DyzurnyOdbior extends StatelessWidget {
                 ),
               ],
             ),
+          ),
         ],
       );
     });

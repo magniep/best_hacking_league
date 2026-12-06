@@ -97,11 +97,14 @@ List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
 /// Na ile dni do przodu dane demo mają dyżury.
 const dniDyzurowDemo = 7;
 
+/// ID osoby z danych demo, która pilnuje punktu (dyżurny albo farmaceuta).
+String idDyzurnegoDemo(String punkt) => 'demo-dyzurny-$punkt';
+
 Zdarzenie _dyzurDemo(String punkt, DateTime dzien, String od, String doG) {
   final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
   return Zdarzenie(
     id: 'demo-dyzur-$punkt-$dataId',
-    autor: 'demo-dyzurny-$punkt',
+    autor: idDyzurnegoDemo(punkt),
     utworzono: dzien,
     wazneDo: dzien.add(const Duration(days: 1)),
     tresc: TrescDyzur(
@@ -113,7 +116,8 @@ Zdarzenie _dyzurDemo(String punkt, DateTime dzien, String od, String doG) {
 }
 
 /// Inwentarz demo (finalny_plan.md, rozdział 9): obie apteki mają Letrox 75.
-/// Wczytywany przy starcie tylko dla aptek z POMOC_APTEKI (patrz main.dart),
+/// Sklep na Saskiej Kępie (P06) ma magazyn żywności i higieny.
+/// Wczytywany przy starcie tylko dla punktów z POMOC_APTEKI (patrz main.dart),
 /// bo laptop wysyła GOTOWOŚĆ w imieniu każdej apteki ze swojego inwentarza.
 const inwentarzDemo = <String, List<PozycjaInwentarza>>{
   'P01': [
@@ -123,5 +127,14 @@ const inwentarzDemo = <String, List<PozycjaInwentarza>>{
   'P10': [
     PozycjaInwentarza(idLeku: 'lewotyroksyna', dawka: '75 µg', ilosc: 2),
     PozycjaInwentarza(idLeku: 'metformina', dawka: '500 mg', ilosc: 4),
+  ],
+  // Magazyn zwykłego punktu: żywność i higiena (nazwy z `ui/lista_artykulow.dart`).
+  'P06': [
+    PozycjaInwentarza(idLeku: 'woda 1,5 l', dawka: '', ilosc: 12, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'chleb', dawka: '', ilosc: 6, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'konserwa mięsna', dawka: '', ilosc: 10, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'papier toaletowy', dawka: '', ilosc: 8, kategoria: Kategoria.higiena),
+    PozycjaInwentarza(idLeku: 'mydło', dawka: '', ilosc: 5, kategoria: Kategoria.higiena),
+    PozycjaInwentarza(idLeku: 'pieluchy dla dzieci', dawka: '', ilosc: 3, kategoria: Kategoria.higiena),
   ],
 };

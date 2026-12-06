@@ -7,6 +7,7 @@ import '../dane/magazyn_zdarzen.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
 import '../dane/zegar.dart';
+import '../logika/kategorie.dart';
 import '../logika/planer.dart';
 import '../logika/sztafeta.dart';
 import 'components/form_page.dart';
@@ -49,12 +50,14 @@ class EkranKuriera extends StatelessWidget {
   Widget _karta(BuildContext context, PowiadomienieKuriera p, List<Zdarzenie> zdarzenia, String ja, DateTime teraz) {
     final o = p.odcinek;
     final trasa = '${nazwaPunktu(o.zPunktu)} → ${nazwaPunktu(o.doPunktu)}';
-    final paczka = p.kodPaczki == null ? 'paczka' : 'paczka ${p.kodPaczki}';
+    final kategoria = p.zlecenie.kategoria;
+    final paczka = '${p.kodPaczki == null ? 'paczka' : 'paczka ${p.kodPaczki}'} ${zCzym(kategoria)}';
     final lek = '${p.zlecenie.nazwa}${p.zlecenie.pilne ? ', PILNE' : ''}';
 
     switch (p.rola) {
       case RolaKuriera.glowny:
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: p.potwierdzone ? 'Twój kurs: potwierdzony' : 'Twój kurs: paczka na Twojej trasie',
           tytul: '${_wielka(kiedy(o.odjazd, teraz))} jedziesz: $trasa',
           opis: p.potwierdzone
@@ -91,6 +94,7 @@ class EkranKuriera extends StatelessWidget {
         );
       case RolaKuriera.rezerwowy:
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: 'Zapasowo',
           tytul: 'Jeśli ${kiedy(o.odjazd, teraz)} w punkcie ${nazwaPunktu(o.zPunktu)} będzie leżeć $paczka, '
               'weź ją do ${nazwaPunktu(o.doPunktu)}.',
@@ -98,9 +102,10 @@ class EkranKuriera extends StatelessWidget {
         );
       case RolaKuriera.zapowiedz:
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: 'Zapowiedź',
           tytul: 'Prawdopodobnie ${kiedy(o.odjazd, teraz)} w punkcie ${nazwaPunktu(o.zPunktu)} '
-              'będzie paczka na Twoją trasę.',
+              'będzie paczka ${zCzym(kategoria)} na Twoją trasę.',
           opis: 'Zajrzyj do punktu. To jeszcze nie jest pewne i nic nie musisz potwierdzać.',
         );
     }

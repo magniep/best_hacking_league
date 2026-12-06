@@ -29,8 +29,11 @@ class DyzurnyDoWydania extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         children: [
           if (lista.isEmpty) const PustaLista('Nie ma paczek do wydania. Paczki czekające na odbiorcę są w „Odbiór”.'),
-          for (final p in lista)
-            KartaSztafety(
+          ...kartyWSekcjach(
+            lista,
+            kategoria: (p) => p.zlecenie.kategoria,
+            karta: (p) => KartaSztafety(
+              kategoria: p.zlecenie.kategoria,
               naglowek: 'Paczka ${p.kodPaczki}',
               tytul: '${p.zlecenie.nazwa} × ${p.zlecenie.ilosc}${p.zlecenie.pilne ? ', PILNE' : ''}',
               opis: _opisKursow(p, teraz),
@@ -43,6 +46,7 @@ class DyzurnyDoWydania extends StatelessWidget {
                 ),
               ],
             ),
+          ),
         ],
       );
     });

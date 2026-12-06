@@ -26,8 +26,9 @@ Future<void> main() async {
   final magazyn = MagazynWPamieci(teraz: zegar.teraz);
   await magazyn.dodajWiele(zdarzeniaDemo(DateTime.now()));
 
-  // Apteki, w których imieniu działa ten laptop: POMOC_APTEKI=P01,P10.
-  // Dostają inwentarz demo, a automat wysyła za nie GOTOWOŚĆ.
+  // Apteki i magazyny, w których imieniu działa ten laptop: POMOC_APTEKI=P01,P10
+  // (P06 to magazyn żywności i higieny). Dostają inwentarz demo, a automat
+  // wysyła za nie GOTOWOŚĆ.
   final inwentarz = Inwentarz();
   for (final id in (Platform.environment['POMOC_APTEKI'] ?? '').split(',').map((s) => s.trim())) {
     if (inwentarzDemo[id] case final pozycje?) inwentarz.dodajWiele(id, pozycje);

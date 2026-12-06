@@ -1,5 +1,8 @@
 // Wybór apteki: GOTOWOŚĆ, rezerwacje, termin czekania (finalny_plan.md, rozdział 4).
 //
+// To samo dotyczy magazynów żywności i higieny w pozostałych punktach: „apteka”
+// w nazwach poniżej znaczy „punkt, który ma towar na stanie”.
+//
 // Czyste funkcje bez Fluttera. Każda apteka liczy sama, z tych samych reguł:
 //   1. GOTOWOŚĆ (zdarzenie OFERTA) wysyła, gdy ma dyżur, lek w dostępnej ilości
 //      i trasę do punktu docelowego.
@@ -14,6 +17,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../dane/model.dart';
 import '../dane/zdarzenie.dart';
+import 'kategorie.dart';
 import 'planer.dart';
 
 const czasNaKilometr = Duration(minutes: 5);
@@ -102,7 +106,8 @@ int rezerwacje(Iterable<Zdarzenie> zdarzenia, {required String aptekaId, require
     final idZgloszenia = z.idZgloszenia;
     if (idZgloszenia == null) continue;
     final zlecenie = zlecenieO(lista, idZgloszenia)?.tresc as TrescZlecenie?;
-    if (zlecenie == null || zlecenie.idLeku != idLeku || zlecenie.dawka != dawka) continue;
+    // Żywność i higiena nie mają dawki: w inwentarzu to pusty napis.
+    if (zlecenie == null || zlecenie.idLeku != idLeku || (zlecenie.dawka ?? '') != dawka) continue;
     if (gdzieNadano(lista, idZgloszenia) != null || zamkniete(lista, idZgloszenia)) continue;
     suma += t.ilosc;
   }
@@ -122,11 +127,15 @@ bool czyZglosicGotowosc({
   required DateTime teraz,
 }) {
   final t = zlecenie.tresc;
-  if (t is! TrescZlecenie || t.kategoria != Kategoria.leki) return false;
-  final idLeku = t.idLeku, dawka = t.dawka, cel = t.punktDocelowy;
+  if (t is! TrescZlecenie) return false;
+  final lek = sekcjaKategorii(t.kategoria) == Kategoria.leki;
+  // Lek musi mieć dawkę; żywność i higiena jej nie mają (w inwentarzu pusty napis).
+  final idLeku = t.idLeku, dawka = lek ? t.dawka : (t.dawka ?? ''), cel = t.punktDocelowy;
   if (idLeku == null || dawka == null || cel == null) return false;
   if (!zlecenie.wazneDo.isAfter(teraz)) return false;
-  if (punkty[aptekaId]?.category != 'apteka' || !punkty.containsKey(cel)) return false;
+  // Leki wydaje tylko apteka, żywność i higienę tylko pozostałe punkty.
+  final punkt = punkty[aptekaId];
+  if (punkt == null || !mozeWydawac(punkt, t.kategoria) || !punkty.containsKey(cel)) return false;
 
   final lista = zdarzenia.toList();
   if (gdzieNadano(lista, zlecenie.id) != null || zamkniete(lista, zlecenie.id)) return false;

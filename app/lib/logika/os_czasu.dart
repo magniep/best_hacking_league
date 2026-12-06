@@ -8,6 +8,7 @@
 
 import '../dane/model.dart';
 import '../dane/zdarzenie.dart';
+import 'kategorie.dart';
 import 'planer.dart';
 import 'rutyny.dart';
 import 'sztafeta.dart';
@@ -63,6 +64,8 @@ OsCzasu osCzasu({
     ..sort(_wKolejnosci);
 
   final etapy = <EtapOsi>[EtapOsi('Zgłoszono', zlecenie.utworzono)];
+  // Leki nadaje apteka, żywność i higienę zwykły punkt.
+  final lek = sekcjaKategorii((zlecenie.tresc as TrescZlecenie).kategoria) == Kategoria.leki;
   var potwierdzona = false;
   var nadana = false;
   var zamknieta = false;
@@ -70,11 +73,11 @@ OsCzasu osCzasu({
     switch (z.tresc) {
       case TrescOferta() when !potwierdzona:
         potwierdzona = true;
-        etapy.add(EtapOsi('Apteka potwierdziła', z.utworzono));
+        etapy.add(EtapOsi(lek ? 'Apteka potwierdziła' : 'Punkt potwierdził, że ma to na stanie', z.utworzono));
       case TrescPrzekazane(:final punktId):
         if (!nadana) {
           nadana = true;
-          etapy.add(EtapOsi('Nadane w aptece ${nazwa(punktId)}', z.utworzono));
+          etapy.add(EtapOsi('Nadane w ${lek ? 'aptece' : 'punkcie'} ${nazwa(punktId)}', z.utworzono));
           // Apteka jest punktem docelowym: od razu do odbioru.
           if (punktId == cel) etapy.add(EtapOsi('Gotowe do odbioru w ${nazwa(punktId)}', z.utworzono));
         } else if (punktId == cel) {
@@ -105,6 +108,13 @@ OsCzasu osCzasu({
   // Brak apteki: po 1 h ani jednej aktywnej GOTOWOŚCI i nic nie nadano.
   if (!nadana && aktywneGotowosci(lista, idZgloszenia).isEmpty) {
     if (teraz.difference(zlecenie.utworzono) >= czasNaApteke) {
+      if (!lek) {
+        return OsCzasu(
+          etapy: etapy,
+          komunikat: 'Żaden punkt jeszcze nie potwierdził, że ma to na stanie. '
+              'Zgłoszenie czeka, aż ktoś uzupełni magazyn.',
+        );
+      }
       final najblizsza = _najblizszaApteka(cel, punkty);
       return OsCzasu(
         etapy: etapy,

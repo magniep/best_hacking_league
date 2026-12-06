@@ -186,7 +186,7 @@ Zdarzenia mają ten sam format co w aplikacji, więc laptop z aplikacją widzi j
 | `POMOC_SASIEDZI=CC:15:31:06:D6:1D` | wymieniaj się tylko z podanymi adresami (po przecinku), zamiast ze wszystkimi sparowanymi |
 | `POMOC_TCP_PORT=4000` | dodatkowo serwer w sieci lokalnej; sąsiad podaje wtedy adres `tcp:IP:4000` |
 | `POMOC_BEZ_BLUETOOTH=1` | tylko sieć lokalna, bez Bluetootha |
-| `POMOC_APTEKI=P01,P10` | laptop działa w imieniu tych aptek: dostaje ich inwentarz demo i sam wysyła za nie GOTOWOŚĆ do pasujących zgłoszeń |
+| `POMOC_APTEKI=P01,P10` | laptop działa w imieniu tych aptek: dostaje ich inwentarz demo i sam wysyła za nie GOTOWOŚĆ do pasujących zgłoszeń. `P06` (Sklep – Saska Kępa) to magazyn żywności i higieny, np. `POMOC_APTEKI=P01,P10,P06` |
 
 Dwie kopie aplikacji na jednym laptopie (do prób bez drugiego komputera):
 

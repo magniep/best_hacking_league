@@ -9,7 +9,9 @@ import '../dane/model.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
 import '../dane/zegar.dart';
+import '../logika/kategorie.dart';
 import 'components/app_colors.dart';
+import 'components/category_chip.dart';
 import 'zapis.dart';
 
 String nazwaPunktu(String id) => punktyDemo.where((p) => p.id == id).map((p) => p.name).firstOrNull ?? id;
@@ -77,7 +79,11 @@ class KartaSztafety extends StatelessWidget {
     this.opis,
     this.akcje = const [],
     this.wyroznij = false,
+    this.kategoria,
   });
+
+  /// Kolorowa etykieta nad nagłówkiem: co jest w paczce (leki, żywność, higiena).
+  final Kategoria? kategoria;
 
   /// Mały szary napis nad tytułem, np. „Twój kurs”.
   final String naglowek;
@@ -101,7 +107,12 @@ class KartaSztafety extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(naglowek, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.jasnoszary)),
+          if (kategoria != null) ...[
+            EtykietaKategorii(kategoria!),
+            const SizedBox(height: 8),
+          ],
+          Text(naglowek,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.jasnoszary)),
           const SizedBox(height: 6),
           Text(tytul, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.bialy)),
           if (opis != null) ...[
@@ -117,6 +128,45 @@ class KartaSztafety extends StatelessWidget {
     );
   }
 }
+
+/// Etykieta kategorii: bordowe „LEKI”, zielone „ŻYWNOŚĆ”, niebieskie „HIGIENA”.
+class EtykietaKategorii extends StatelessWidget {
+  const EtykietaKategorii(this.kategoria, {super.key});
+
+  final Kategoria kategoria;
+
+  @override
+  Widget build(BuildContext context) => CategoryChip(
+        label: nazwaKategorii(kategoria),
+        color: switch (sekcjaKategorii(kategoria)) {
+          Kategoria.leki => AppColors.bordowy,
+          Kategoria.jedzenie => AppColors.zywnosc,
+          _ => AppColors.higiena,
+        },
+      );
+}
+
+/// Karty podzielone na sekcje kategorii z nagłówkami („Leki”, „Żywność”,
+/// „Higiena”), żeby lek nie leżał na liście obok papieru toaletowego.
+/// Leki są zawsze pierwsze; kolejność w sekcji zostaje taka jak na wejściu.
+List<Widget> kartyWSekcjach<T>(
+  Iterable<T> elementy, {
+  required Kategoria Function(T) kategoria,
+  required Widget Function(T) karta,
+}) =>
+    [
+      for (final (sekcja, lista) in wSekcjach(elementy, kategoria)) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 10),
+          child: Text(
+            nazwaKategorii(sekcja),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.bialy),
+          ),
+        ),
+        for (final e in lista) karta(e),
+        const SizedBox(height: 8),
+      ],
+    ];
 
 /// Spokojny tekst, gdy lista jest pusta.
 class PustaLista extends StatelessWidget {

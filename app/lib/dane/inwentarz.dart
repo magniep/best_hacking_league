@@ -1,4 +1,5 @@
-// Inwentarz apteki: jakie leki apteka ma na stanie (finalny_plan.md, rozdział 4).
+// Inwentarz apteki albo magazynu punktu: co punkt ma na stanie (finalny_plan.md,
+// rozdział 4). Apteka trzyma leki, pozostałe punkty żywność i higienę.
 //
 // Inwentarz NIE jest zdarzeniem i nie krąży po sieci: zostaje na urządzeniu
 // apteki. W danych pojawi się tylko GOTOWOŚĆ do konkretnego zgłoszenia
@@ -12,7 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'model.dart';
 
 class Inwentarz extends ChangeNotifier {
-  /// ID punktu-apteki -> (klucz leku -> pozycja).
+  /// ID punktu (apteki albo magazynu) -> (klucz pozycji -> pozycja).
   final Map<String, Map<String, PozycjaInwentarza>> _apteki = {};
 
   List<PozycjaInwentarza> pozycje(String aptekaId) =>
@@ -22,11 +23,7 @@ class Inwentarz extends ChangeNotifier {
   void dodaj(String aptekaId, PozycjaInwentarza nowa) {
     final apteka = _apteki.putIfAbsent(aptekaId, () => {});
     final stara = apteka[nowa.klucz];
-    apteka[nowa.klucz] = PozycjaInwentarza(
-      idLeku: nowa.idLeku,
-      dawka: nowa.dawka,
-      ilosc: (stara?.ilosc ?? 0) + nowa.ilosc,
-    );
+    apteka[nowa.klucz] = nowa.zIloscia((stara?.ilosc ?? 0) + nowa.ilosc);
     notifyListeners();
   }
 
@@ -42,15 +39,16 @@ class Inwentarz extends ChangeNotifier {
           if (e.value.isNotEmpty) e.key: pozycje(e.key),
       };
 
+  /// Punkty (apteki i magazyny), których inwentarz to urządzenie kiedykolwiek
+  /// prowadziło, także gdy wszystko już się skończyło. Od tego zależy, czy
+  /// ekran startowy pokazuje przycisk „Apteka” albo „Magazyn punktu”.
+  Set<String> get punkty => _apteki.keys.toSet();
+
   /// Dodaje wiele pozycji naraz (np. inwentarz demo przy starcie).
   void dodajWiele(String aptekaId, Iterable<PozycjaInwentarza> nowe) {
     for (final p in nowe) {
       final apteka = _apteki.putIfAbsent(aptekaId, () => {});
-      apteka[p.klucz] = PozycjaInwentarza(
-        idLeku: p.idLeku,
-        dawka: p.dawka,
-        ilosc: (apteka[p.klucz]?.ilosc ?? 0) + p.ilosc,
-      );
+      apteka[p.klucz] = p.zIloscia((apteka[p.klucz]?.ilosc ?? 0) + p.ilosc);
     }
     notifyListeners();
   }
@@ -63,7 +61,7 @@ class Inwentarz extends ChangeNotifier {
     if (apteka == null || stara == null) return;
     final zostaje = stara.ilosc - ilosc;
     if (zostaje > 0) {
-      apteka[klucz] = PozycjaInwentarza(idLeku: idLeku, dawka: dawka, ilosc: zostaje);
+      apteka[klucz] = stara.zIloscia(zostaje);
     } else {
       apteka.remove(klucz);
     }

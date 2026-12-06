@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../dane/dane_demo.dart';
 import '../dane/inwentarz.dart';
 import '../dane/urzadzenie.dart';
+import '../dane/zdarzenie.dart';
 import '../dane/zegar.dart';
 import '../logika/apteka.dart';
+import '../logika/kategorie.dart';
 import '../logika/wybor_apteki.dart';
 import 'components/app_colors.dart';
 import 'components/option_button.dart';
@@ -13,7 +15,9 @@ import 'inwentarz_apteki.dart';
 import 'wspolne_sztafeta.dart';
 import 'zdarzenia_builder.dart';
 
-/// Ekran farmaceuty (zadanie A4; finalny_plan.md, rozdział 4). Farmaceuta nie
+/// Ekran farmaceuty (zadanie A4; finalny_plan.md, rozdział 4), a w zwykłym punkcie
+/// ekran magazynu żywności i higieny: działa tak samo, tylko z innymi rzeczami
+/// na stanie. Karty są podzielone na sekcje kategorii. Farmaceuta nie
 /// odpowiada na każde zgłoszenie: GOTOWOŚĆ wysyła automat apteki. Tu widzi tylko
 /// to, co ma zrobić rękami:
 ///   „Spakuj”: pakuje lek, pisze kod na paczce, klika „Nadane” albo „Nie mam”,
@@ -44,6 +48,9 @@ class _EkranAptekiState extends State<EkranApteki> {
     final inwentarz = context.watch<Inwentarz>();
     final apteki = inwentarz.migawka().keys.toSet();
     final punkty = {for (final p in punktyDemo) p.id: p};
+    // Sama apteka: „Apteka”; sam magazyn zwykłego punktu: „Magazyn”.
+    final sameApteki = apteki.every((id) => punkty[id]?.category == 'apteka');
+    final tytul = sameApteki ? 'Apteka' : 'Magazyn';
 
     return Scaffold(
       backgroundColor: AppColors.tlo,
@@ -54,14 +61,14 @@ class _EkranAptekiState extends State<EkranApteki> {
         toolbarHeight: 72,
         iconTheme: const IconThemeData(size: 32, color: AppColors.bialy),
         title: Text(
-          apteki.isEmpty ? 'Apteka' : 'Apteka: ${apteki.map(nazwaPunktu).join(', ')}',
+          apteki.isEmpty ? 'Apteka albo magazyn punktu' : '$tytul: ${apteki.map(nazwaPunktu).join(', ')}',
           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.bialy),
         ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: OptionButton(
-              label: 'Inwentarz',
+              label: 'Stan magazynu',
               outlined: true,
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InwentarzApteki())),
             ),
@@ -84,12 +91,16 @@ class _EkranAptekiState extends State<EkranApteki> {
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 children: [
                   if (apteki.isEmpty)
-                    const PustaLista('Ten laptop nie prowadzi żadnej apteki. Wpisz stan w „Inwentarz” '
-                        '(albo uruchom aplikację z POMOC_APTEKI=P10).'),
+                    const PustaLista('Ten laptop nie prowadzi żadnej apteki ani magazynu. Wpisz, co macie, '
+                        'w „Stan magazynu” (albo uruchom aplikację z POMOC_APTEKI=P10).'),
                   if (apteki.isNotEmpty && zadania.isEmpty)
                     const PustaLista('Nic do spakowania. Aplikacja sama zgłasza gotowość, '
-                        'gdy ktoś potrzebuje leku, który macie.'),
-                  for (final z in zadania) _karta(context, z, teraz),
+                        'gdy ktoś potrzebuje czegoś, co macie.'),
+                  ...kartyWSekcjach(
+                    zadania,
+                    kategoria: (z) => z.tresc.kategoria,
+                    karta: (z) => _karta(context, z, teraz),
+                  ),
                 ],
               );
             }),
@@ -102,13 +113,18 @@ class _EkranAptekiState extends State<EkranApteki> {
   Widget _karta(BuildContext context, ZadanieFarmaceuty z, DateTime teraz) {
     final lek = '${z.tresc.nazwa} × ${z.tresc.ilosc}${z.tresc.pilne ? ', PILNE' : ''}';
     final cel = nazwaPunktu(z.tresc.punktDocelowy ?? '');
+    final kategoria = z.tresc.kategoria;
+    final toLek = sekcjaKategorii(kategoria) == Kategoria.leki;
     switch (z.stan) {
       case Spakuj():
-        final kod = _kody.putIfAbsent(z.gotowosc.id, () => nowyKodPaczki(z.aptekaId));
+        final kod = _kody.putIfAbsent(z.gotowosc.id, () => nowyKodPaczkiKategorii(kategoria, z.aptekaId));
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: 'Spakuj (${nazwaPunktu(z.aptekaId)})',
           tytul: lek,
-          opis: 'Napisz na paczce markerem: $kod\nOpisz też nazwę, dawkę i datę ważności. Paczka jedzie do: $cel.',
+          opis: 'Napisz na paczce markerem: $kod\n'
+              '${toLek ? 'Opisz też nazwę, dawkę i datę ważności.' : 'Opisz też, co jest w środku.'} '
+              'Paczka jedzie do: $cel.',
           wyroznij: true,
           akcje: [
             OptionButton(label: 'Nadane', selected: true, onPressed: () => _nadane(context, z, kod)),
@@ -117,9 +133,11 @@ class _EkranAptekiState extends State<EkranApteki> {
         );
       case Wycofaj():
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: 'Nie wysyłaj (${nazwaPunktu(z.aptekaId)})',
           tytul: 'Odłóż na półkę: $lek',
-          opis: 'Inna apteka nadała ten lek pierwsza. Jeśli już spakowałeś, rozpakuj i odłóż.',
+          opis: '${toLek ? 'Inna apteka nadała ten lek pierwsza.' : 'Inny punkt nadał to pierwszy.'} '
+              'Jeśli już spakowałeś, rozpakuj i odłóż.',
           wyroznij: true,
           akcje: [
             OptionButton(label: 'Odłożone', onPressed: () => setState(() => _odlozone.add(z.gotowosc.id))),
@@ -127,9 +145,12 @@ class _EkranAptekiState extends State<EkranApteki> {
         );
       case CzekajDo(:final termin):
         return KartaSztafety(
+          kategoria: kategoria,
           naglowek: 'Gotowość zgłoszona (${nazwaPunktu(z.aptekaId)})',
           tytul: lek,
-          opis: 'Jeśli bliższa apteka nie nada, ${kiedy(termin, teraz)} dostaniesz „Spakuj”. Lek jest zarezerwowany.',
+          opis:
+              'Jeśli ${toLek ? 'bliższa apteka' : 'bliższy punkt'} nie nada, ${kiedy(termin, teraz)} dostaniesz „Spakuj”. '
+              '${toLek ? 'Lek jest zarezerwowany.' : 'Towar jest zarezerwowany.'}',
         );
       case Nadane():
         return const SizedBox.shrink();
@@ -144,10 +165,10 @@ class _EkranAptekiState extends State<EkranApteki> {
       tresc: nadaj(z, kod),
       potwierdzenie: 'Nadane: paczka $kod w punkcie ${nazwaPunktu(z.aptekaId)}.',
     );
-    // Lek wyszedł z apteki: zdejmujemy go ze stanu.
+    // Paczka wyszła z punktu: zdejmujemy towar ze stanu. Żywność i higiena
+    // nie mają dawki (w inwentarzu pusty napis).
     final idLeku = z.tresc.idLeku;
-    final dawka = z.tresc.dawka;
-    if (idLeku != null && dawka != null) inwentarz.zdejmij(z.aptekaId, idLeku, dawka, z.tresc.ilosc);
+    if (idLeku != null) inwentarz.zdejmij(z.aptekaId, idLeku, z.tresc.dawka ?? '', z.tresc.ilosc);
   }
 
   Future<void> _nieMam(BuildContext context, ZadanieFarmaceuty z) async {
@@ -161,7 +182,7 @@ class _EkranAptekiState extends State<EkranApteki> {
       teraz: zegar.teraz(),
       idZgloszenia: z.zlecenie.id,
       tresc: nieMam(z),
-      potwierdzenie: 'Wycofane. Przejmie następna apteka.',
+      potwierdzenie: 'Wycofane. Przejmie następny punkt, który to ma.',
     );
   }
 }

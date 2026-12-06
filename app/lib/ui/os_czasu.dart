@@ -53,7 +53,8 @@ class EkranOsiCzasu extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 children: [
-                  if (moje.isEmpty) const PustaLista('Nie masz zgłoszeń. Zgłoś lek przyciskiem „Potrzebuję leku”.'),
+                  if (moje.isEmpty)
+                    const PustaLista('Nie masz zgłoszeń. Zgłoś potrzebę przyciskiem „Potrzebuję pomocy”.'),
                   for (final z in moje)
                     _KartaZgloszenia(
                       zlecenie: z,
@@ -92,6 +93,8 @@ class _KartaZgloszenia extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          EtykietaKategorii(t.kategoria),
+          const SizedBox(height: 8),
           Text(
             '${t.nazwa} × ${t.ilosc}$cel${t.pilne ? ', PILNE' : ''}',
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.bialy),

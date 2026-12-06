@@ -26,7 +26,7 @@ Checklista:
   Każdy laptop ma własny zegar, więc „+15 min” klikamy zawsze na wszystkich trzech naraz.
 - [ ] Stan wymiany pokazuje połączenie A–B i B–C.
 - [ ] Kartka i marker. Zapiszemy na niej **hasło odbioru** (krok 1) i **kod paczki** (krok 2).
-  Kod jest losowy, np. `P10-K7B`; niżej zapisany jako **KOD**.
+  Kod jest losowy i zaczyna się od litery kategorii (L = lek), np. `L-P10-K7B`; niżej zapisany jako **KOD**.
 
 ## Zegar w skrócie
 
@@ -46,7 +46,7 @@ Na scenie mówimy „jest 12:30”, choć zegar pokazuje 10:15.
 
 ### 1. Zgłoszenie (8:30)
 **Laptop A**, sąsiad:
-1. „Potrzebuję leku”.
+1. „Potrzebuję pomocy”, kategoria **„Leki”**.
 2. Lek: **lewotyroksyna**, dawka **75 µg**, **1** opakowanie.
 3. Punkt: **Biblioteka – Plac Wilsona** (P04).
 4. Dla kogo: **„W czyimś imieniu”**.
@@ -129,7 +129,7 @@ Narrator: *„Anna zachorowała i nawet nie musiała nic klikać. Zapasowy kurie
 
 ### 7. Brak trasy (zgłoszenie z Bielan)
 **Laptop A**:
-1. „Potrzebuję leku”: lewotyroksyna 75 µg, punkt **Parafia – Marymont** (P09, nikt nie ma tam dyżuru), „Wyślij zgłoszenie”.
+1. „Potrzebuję pomocy” → „Leki”: lewotyroksyna 75 µg, punkt **Parafia – Marymont** (P09, nikt nie ma tam dyżuru), „Wyślij zgłoszenie”.
 2. Automat na B **nic nie wysyła**, bo nie ma trasy.
 3. 4 × „+15 min” (tylko na laptopie A, to ostatni krok), potem „Moje zgłoszenia”. Karta nowego zgłoszenia jest obramowana i ma komunikat
    *„Żadna apteka jeszcze nie potwierdziła. Nie czekaj: najbliższa apteka to … W zagrożeniu życia dzwoń na 112.”*
@@ -143,7 +143,7 @@ Komunikat pojawia się dopiero **1 h po zgłoszeniu** bez potwierdzenia (`czasNa
 | Dane nie dochodzą przez Bluetooth | Odczekać chwilę. Jeśli dalej nic, przejść na TCP (`POMOC_BEZ_BLUETOOTH=1`, `POMOC_SASIEDZI=tcp:<IP>:<port>`). |
 | „Przyjmij”: *„Nie znamy tego kodu”* | Dane jeszcze nie doszły. Zaczekać na wymianę i kliknąć jeszcze raz. Sprawdzić KOD na kartce. |
 | „Moje zgłoszenia” na A jest puste | Ktoś przełączył „Kim jestem” na laptopie A. Wrócić do „Nikogo nie gram (to urządzenie)”. |
-| Ekran „Apteka” na B pusty | Aplikacja uruchomiona bez `POMOC_APTEKI=P01,P10`. Wpisać stan ręcznie przez „Inwentarz” albo uruchomić ponownie **przed** demo. |
+| Ekran „Apteka” na B pusty | Aplikacja uruchomiona bez `POMOC_APTEKI=P01,P10`. Wpisać stan ręcznie przez „Stan magazynu” albo uruchomić ponownie **przed** demo. |
 | Ktoś zrestartował aplikację w trakcie | Dane przepadły. Pokazujemy dalej na symulatorze. |
 | Na liście kursów brak kuriera | Sprawdzić zegar: na każdym laptopie ma być ta sama godzina (patrz „Zegar w skrócie”). |
 | Cokolwiek innego | `dart run tool/symulator_demo.dart` w `app/`. Przechodzi całe demo w terminalu, krok po kroku. |

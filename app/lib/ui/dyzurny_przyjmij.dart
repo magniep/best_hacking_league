@@ -52,7 +52,7 @@ class _DyzurnyPrzyjmijState extends State<DyzurnyPrzyjmij> {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.bialy),
           ),
           const SizedBox(height: 12),
-          SizedBox(width: 360, child: TextInput(controller: _kod, hint: 'np. P10-K7B', autofocus: true)),
+          SizedBox(width: 360, child: TextInput(controller: _kod, hint: 'np. L-P10-K7B', autofocus: true)),
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,

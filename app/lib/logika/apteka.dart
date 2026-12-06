@@ -6,6 +6,7 @@ import 'dart:math';
 
 import '../dane/model.dart';
 import '../dane/zdarzenie.dart';
+import 'kategorie.dart';
 import 'wybor_apteki.dart';
 
 /// Znaki kodu paczki bez łatwych do pomylenia (0/O, 1/I/L).
@@ -17,6 +18,11 @@ String nowyKodPaczki(String aptekaId, [Random? losowanie]) {
   final znaki = List.generate(3, (_) => _znakiKodu[r.nextInt(_znakiKodu.length)]).join();
   return '$aptekaId-$znaki';
 }
+
+/// Kod paczki z literą kategorii na początku, np. „L-P10-K7B” (lek),
+/// „Z-P06-K7B” (żywność), „H-P06-K7B” (higiena).
+String nowyKodPaczkiKategorii(Kategoria kategoria, String punktId, [Random? losowanie]) =>
+    '${literaKategorii(kategoria)}-${nowyKodPaczki(punktId, losowanie)}';
 
 /// Jedna pozycja na ekranie farmaceuty.
 class ZadanieFarmaceuty {

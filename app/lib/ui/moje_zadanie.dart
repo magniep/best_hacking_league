@@ -7,6 +7,7 @@ import '../dane/magazyn_zdarzen.dart';
 import '../dane/urzadzenie.dart';
 import '../dane/zdarzenie.dart';
 import '../dane/zegar.dart';
+import '../logika/kategorie.dart';
 import '../logika/moje_zadanie.dart';
 import '../logika/planer.dart';
 import '../logika/rutyny.dart';
@@ -86,7 +87,7 @@ class _MojeZadanieState extends State<MojeZadanie> {
     if (doPotwierdzenia != null) {
       final o = doPotwierdzenia.odcinek;
       return (
-        'Paczka na Twojej trasie',
+        'Paczka ${zCzym(doPotwierdzenia.zlecenie.kategoria)} na Twojej trasie',
         '${kiedy(o.odjazd, teraz)}: ${nazwaPunktu(o.zPunktu)} → ${nazwaPunktu(o.doPunktu)}. Dotknij, aby odpowiedzieć.',
       );
     }

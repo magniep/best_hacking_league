@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../dane/dane_demo.dart';
+import '../dane/inwentarz.dart';
 import '../dane/urzadzenie.dart';
 import 'components/app_colors.dart';
 import 'components/big_choice_button.dart';
@@ -36,6 +38,14 @@ class EkranStartowy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Przycisk „Apteka” albo „Magazyn punktu” widzi tylko ten, kto prowadzi stan:
+    // laptop ma inwentarz jakiegoś punktu albo w „Kim jestem” wybrano farmaceutę
+    // lub dyżurnego z danych demo. Apteka ma leki, zwykły punkt żywność i higienę.
+    final ja = context.watch<Urzadzenie>().id;
+    final zInwentarzem = context.watch<Inwentarz>().punkty;
+    final mojePunkty = punktyDemo.where((p) => zInwentarzem.contains(p.id) || idDyzurnegoDemo(p.id) == ja);
+    final farmaceuta = mojePunkty.any((p) => p.category == 'apteka');
+    final magazyn = mojePunkty.any((p) => p.category != 'apteka');
     return Scaffold(
       backgroundColor: AppColors.tlo,
       body: SafeArea(
@@ -47,8 +57,10 @@ class EkranStartowy extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Stały podział wysokości (w dwunastych): zadanie 3, cztery
-                  // główne przyciski 6, pasek sztafety 1, strefa demo 2.
+                  // Stały podział wysokości (w dwunastych): zadanie 3, główne
+                  // przyciski 6 (trzy; farmaceuta ma „Apteka” zamiast „Edytuj
+                  // rutyny”, dyżurny z magazynem ma cztery), pasek sztafety 1,
+                  // strefa demo 2.
                   const Expanded(flex: 3, child: MojeZadanie()),
                   Expanded(
                     flex: 6,
@@ -56,23 +68,30 @@ class EkranStartowy extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _przycisk(BigChoiceButton(
-                          title: 'Potrzebuję leku',
-                          subtitle: 'Lek z apteki do punktu przy moim domu',
+                          title: 'Potrzebuję pomocy',
+                          subtitle: 'Lek, żywność albo higiena do punktu przy moim domu',
                           color: AppColors.bordowy,
                           onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                         )),
-                        _przycisk(BigChoiceButton(
-                          title: 'Apteka',
-                          subtitle: 'Jestem farmaceutą: paczki do spakowania i stan leków',
-                          heart: true,
-                          onPressed: () => _otworz(context, const EkranApteki()),
-                        )),
-                        _przycisk(BigChoiceButton(
-                          title: 'Edytuj rutyny',
-                          subtitle: 'Trasy, którymi i tak jeżdżę i mogę coś przewieźć',
-                          heart: true,
-                          onPressed: () => _otworz(context, const EdytujRutynyFormularz()),
-                        )),
+                        if (farmaceuta || magazyn)
+                          _przycisk(BigChoiceButton(
+                            title: !magazyn ? 'Apteka' : (farmaceuta ? 'Apteka i magazyn' : 'Magazyn punktu'),
+                            subtitle: !magazyn
+                                ? 'Jestem farmaceutą: paczki do spakowania i stan leków'
+                                : (farmaceuta
+                                    ? 'Paczki do spakowania i stan: leki, żywność, higiena'
+                                    : 'Żywność i higiena: paczki do spakowania i stan magazynu'),
+                            heart: true,
+                            onPressed: () => _otworz(context, const EkranApteki()),
+                          )),
+                        // Laptop apteki stoi w aptece i nikogo nie wozi.
+                        if (!farmaceuta)
+                          _przycisk(BigChoiceButton(
+                            title: 'Edytuj rutyny',
+                            subtitle: 'Trasy, którymi i tak jeżdżę i mogę coś przewieźć',
+                            heart: true,
+                            onPressed: () => _otworz(context, const EdytujRutynyFormularz()),
+                          )),
                         _przycisk(BigChoiceButton(
                           title: 'Dyżur w punkcie',
                           subtitle: 'Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz',

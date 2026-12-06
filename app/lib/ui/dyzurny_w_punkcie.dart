@@ -19,8 +19,11 @@ class DyzurnyWPunkcie extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         children: [
           if (paczki.isEmpty) const PustaLista('W punkcie nie powinno być żadnej paczki.'),
-          for (final p in paczki)
-            KartaSztafety(
+          ...kartyWSekcjach(
+            paczki,
+            kategoria: (p) => p.zlecenie.kategoria,
+            karta: (p) => KartaSztafety(
+              kategoria: p.zlecenie.kategoria,
               naglowek: 'Paczka ${p.stan.kodPaczki} · ${p.doOdbioru ? 'czeka na odbiorcę' : 'jedzie dalej'}',
               tytul: '${p.zlecenie.nazwa} × ${p.zlecenie.ilosc}',
               opis: [
@@ -31,6 +34,7 @@ class DyzurnyWPunkcie extends StatelessWidget {
               ].join('\n'),
               wyroznij: p.doOdbioru && p.zlecenie.nieMogeWyjsc,
             ),
+          ),
         ],
       );
     });
