@@ -100,6 +100,13 @@ Potrzebny jest Linux z Bluetoothem i Flutterem. Kroki pierwszego uruchomienia s�
    ```
 3. Na każdym laptopie kliknij „Od 8:30” i przejdź scenariusz demo.
 
+**Scenariusz demo:** sąsiad zgłasza Letrox 75 dla sąsiadki z Żoliborza. Gotowość zgłaszają
+dwie apteki, Kabaty i Grochów. Nadaje bliższa (Grochów), a dalsza wycofuje się sama. Główny
+kurier nie przychodzi, więc paczkę bierze zapasowy. Paczka jedzie z przesiadkami przez dwa
+punkty, a sąsiadka odbiera ją w punkcie przy domu na hasło. Drugie zgłoszenie jest do zamkniętego
+punktu na Bielanach. Nie ma do niego trasy, więc żadna apteka nie zgłasza gotowości. Po
+godzinie zgłaszający widzi najbliższą aptekę i przypomnienie o 112.
+
 Zapasowe demo bez sprzętu: `cd app && dart run tool/symulator_demo.dart` przechodzi cały scenariusz w terminalu.
 
 ## Technologie
