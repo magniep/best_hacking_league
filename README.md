@@ -98,7 +98,7 @@ Potrzebny jest Linux z Bluetoothem i Flutterem. Kroki pierwszego uruchomienia s�
    flutter run -d linux                          # laptop zgłaszającego i kurierów
    POMOC_APTEKI=P01,P10 flutter run -d linux     # laptop aptek i dyżurnych
    ```
-3. Na każdym laptopie kliknij „Od 8:30” i idź według ściągi [`robocze/scenariusz-demo.md`](robocze/scenariusz-demo.md).
+3. Na każdym laptopie kliknij „Od 8:30” i przejdź scenariusz demo.
 
 Zapasowe demo bez sprzętu: `cd app && dart run tool/symulator_demo.dart` przechodzi cały scenariusz w terminalu.
 
@@ -128,9 +128,7 @@ Pełny opis i uzasadnienia: [`docs/technologie.md`](docs/technologie.md).
 
 | Plik | Co tam jest |
 |---|---|
-| [`robocze/finalny_plan.md`](robocze/finalny_plan.md) | obowiązujący plan (wygrywa przy sprzecznościach) |
-| [`prezentacja/prezentacja.pdf`](prezentacja/prezentacja.pdf) | slajdy; treść i pytania jury w [`prezentacja.md`](prezentacja.md) |
-| [`robocze/scenariusz-demo.md`](robocze/scenariusz-demo.md) | ściąga demo: kto, co i kiedy klika |
+| [`prezentacja/prezentacja.pdf`](prezentacja/prezentacja.pdf) | slajdy (źródło: `prezentacja/prezentacja.html`) |
 | [`app/README.md`](app/README.md) | aplikacja: pierwsze uruchomienie, struktura kodu |
 | [`map/README.md`](map/README.md) | prototyp mapy offline |
 | [`app/tool/`](app/tool/) | `symulator_demo.dart` (demo w terminalu), `symulacja_miasta.dart` (symulacja miasta, `--skan` porównuje liczbę sąsiadów) |

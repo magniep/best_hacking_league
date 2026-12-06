@@ -1,7 +1,6 @@
 # Ekrany (osoba 3)
 
-Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
-`robocze/podzial-pracy.md`, „Osoba 3”.
+Czarne tło, duże białe przyciski, minimum kliknięć.
 
 ## Co już jest
 

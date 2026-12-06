@@ -1,8 +1,7 @@
 # Aplikacja (Flutter)
 
 Aplikacja „Pomoc sąsiedzka”: model zdarzeń, logika (wybór źródła, CSA, sztafeta),
-ekrany i wymiana przez Bluetooth. Opis technologii: [`docs/technologie.md`](../docs/technologie.md),
-podział pracy: [`robocze/podzial-pracy.md`](../robocze/podzial-pracy.md).
+ekrany i wymiana przez Bluetooth. Opis technologii: [`docs/technologie.md`](../docs/technologie.md).
 
 Aplikacja jest skompilowana i uruchomiona na Linuksie (Flutter 3.50):
 `flutter analyze` nie zgłasza błędów, a `flutter test` przechodzi. Całe demo
@@ -36,8 +35,7 @@ Do budowania na Linuksie potrzebne są `clang cmake ninja-build pkg-config libgt
 
 ## Symulator demo (bez UI)
 
-`tool/symulator_demo.dart` przechodzi cały scenariusz demo ([`finalny_plan.md`](../robocze/finalny_plan.md),
-rozdział 9) na prawdziwej logice aplikacji i wypisuje w konsoli, co w każdym
+`tool/symulator_demo.dart` przechodzi cały scenariusz demo na prawdziwej logice aplikacji i wypisuje w konsoli, co w każdym
 kroku widzi każdy laptop: automat i farmaceuta apteki, Zosia, Anna, Bartek,
 Marek, dyżurni punktów i oś czasu zgłaszającego. Obejmuje też kuriera
 zapasowego, odbiór na hasło i zgłoszenie bez trasy. Przydaje się jako zapas na

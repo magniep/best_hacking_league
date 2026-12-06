@@ -106,7 +106,7 @@ kategorii: `L-`, `Z-`, `H-`.
 
 Kod: [`app/lib/dane/zdarzenie.dart`](../app/lib/dane/zdarzenie.dart).
 
-Aktualnie według [`finalny_plan.md`](../robocze/finalny_plan.md), rozdział 7. Ruch paczki
+Ruch paczki
 (PRZEKAZANE, ODEBRANE, DOSTARCZONE) zapisuje tylko dyżurny punktu.
 
 | Typ | Kto tworzy | Znaczenie | Treść |
@@ -139,7 +139,6 @@ Aktualnie według [`finalny_plan.md`](../robocze/finalny_plan.md), rozdział 7. 
 | `map/` | Prototyp mapy w przeglądarce: kontrakt danych GeoJSON, paleta, dane przykładowe |
 | `prezentacja/` | Slajdy (PDF i źródło HTML) |
 | `docs/` | Dokumentacja |
-| `robocze/` | Dokumenty robocze zespołu z hackathonu (plan, podział pracy, ściąga demo) |
 
 ## Przygotowanie komputera
 
