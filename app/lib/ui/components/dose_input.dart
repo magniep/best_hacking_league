@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../dane/dawka.dart';
 import 'option_button.dart';
 import 'text_input.dart';
 
-/// Jednostki dawki do wyboru.
-const jednostkiDawki = ['mg', 'µg', 'j.m.', 'ml'];
-
-/// Dawka jako tekst, np. „75 µg”. Ten sam zapis w zgłoszeniu i w inwentarzu apteki,
-/// żeby dało się je porównać. Null, gdy nie wpisano liczby.
-String? dawkaTekst(String liczba, String jednostka) {
-  final l = liczba.trim().replaceAll(',', '.');
-  if (l.isEmpty || double.tryParse(l) == null) return null;
-  return '$l $jednostka';
-}
+// Formularze importują dawkaTekst i jednostkiDawki stąd.
+export '../../dane/dawka.dart';
 
 /// Dawka: liczba w polu tekstowym i jednostka z przycisków.
 class DoseInput extends StatelessWidget {

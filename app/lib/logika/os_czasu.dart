@@ -60,7 +60,7 @@ OsCzasu osCzasu({
   };
 
   final wlasne = [for (final z in lista) if (z.idZgloszenia == idZgloszenia && z.id != zlecenie.id) z]
-    ..sort((a, b) => a.utworzono.compareTo(b.utworzono));
+    ..sort(_wKolejnosci);
 
   final etapy = <EtapOsi>[EtapOsi('Zgłoszono', zlecenie.utworzono)];
   var potwierdzona = false;
@@ -75,6 +75,8 @@ OsCzasu osCzasu({
         if (!nadana) {
           nadana = true;
           etapy.add(EtapOsi('Nadane w aptece ${nazwa(punktId)}', z.utworzono));
+          // Apteka jest punktem docelowym: od razu do odbioru.
+          if (punktId == cel) etapy.add(EtapOsi('Gotowe do odbioru w ${nazwa(punktId)}', z.utworzono));
         } else if (punktId == cel) {
           etapy.add(EtapOsi('Gotowe do odbioru w ${nazwa(punktId)}', z.utworzono));
         } else {
@@ -152,6 +154,23 @@ OsCzasu osCzasu({
     );
   }
   return OsCzasu(etapy: etapy, szacowanyOdbior: plan.szacowanyPrzyjazd);
+}
+
+/// Kolejność etapów: po czasie, a w tej samej chwili jak w `stanPaczki`
+/// (najpierw wydanie kurierowi, potem przyjęcie w punkcie), na końcu po ID.
+/// Wynik nie zależy od kolejności, w jakiej zdarzenia przyszły.
+int _wKolejnosci(Zdarzenie a, Zdarzenie b) {
+  final c = a.utworzono.compareTo(b.utworzono);
+  if (c != 0) return c;
+  int ranga(Zdarzenie z) => switch (z.tresc) {
+        TrescOferta() => 0,
+        TrescBiore() => 1,
+        TrescOdebrane() => 2,
+        TrescPrzekazane() => 3,
+        _ => 4,
+      };
+  final r = ranga(a).compareTo(ranga(b));
+  return r != 0 ? r : a.id.compareTo(b.id);
 }
 
 /// Dokąd i kiedy dojedzie paczka wydana kurierowi kursu `rutyna` (dziś, wg rozkładu).

@@ -16,14 +16,30 @@ String _normalizujKod(String kod) => kod.trim().toUpperCase().replaceAll(' ', ''
 String? zgloszeniePaczki(Iterable<Zdarzenie> zdarzenia, String kod) {
   final szukany = _normalizujKod(kod);
   if (szukany.isEmpty) return null;
-  for (final z in zdarzenia) {
+  final lista = zdarzenia.toList();
+  // Kod może się powtórzyć (stara, zamknięta paczka z tym samym kodem):
+  // pierwszeństwo ma otwarte zgłoszenie, potem najświeższe.
+  String? najlepsze;
+  var najlepszeOtwarte = false;
+  DateTime? najlepszeKiedy;
+  for (final z in lista) {
     final k = switch (z.tresc) {
       TrescPrzekazane(:final kodPaczki) || TrescOdebrane(:final kodPaczki) => kodPaczki,
       _ => null,
     };
-    if (k != null && _normalizujKod(k) == szukany && z.idZgloszenia != null) return z.idZgloszenia;
+    final id = z.idZgloszenia;
+    if (k == null || id == null || _normalizujKod(k) != szukany) continue;
+    final otwarte = !zamkniete(lista, id);
+    final lepsze = najlepsze == null ||
+        (otwarte && !najlepszeOtwarte) ||
+        (otwarte == najlepszeOtwarte && z.utworzono.isAfter(najlepszeKiedy!));
+    if (lepsze) {
+      najlepsze = id;
+      najlepszeOtwarte = otwarte;
+      najlepszeKiedy = z.utworzono;
+    }
   }
-  return null;
+  return najlepsze;
 }
 
 // --- Przyjęcie ---------------------------------------------------------------

@@ -76,7 +76,12 @@ String? gdzieNadano(Iterable<Zdarzenie> zdarzenia, String idZgloszenia) {
   Zdarzenie? pierwsze;
   for (final z in zdarzenia) {
     if (z.idZgloszenia != idZgloszenia || z.tresc is! TrescPrzekazane) continue;
-    if (pierwsze == null || z.utworzono.isBefore(pierwsze.utworzono)) pierwsze = z;
+    // Remis co do chwili: mniejsze ID, żeby każde urządzenie wskazało to samo.
+    if (pierwsze == null ||
+        z.utworzono.isBefore(pierwsze.utworzono) ||
+        (z.utworzono == pierwsze.utworzono && z.id.compareTo(pierwsze.id) < 0)) {
+      pierwsze = z;
+    }
   }
   return (pierwsze?.tresc as TrescPrzekazane?)?.punktId;
 }
@@ -232,7 +237,11 @@ StanGotowosci stanGotowosci({
   final idZgloszenia = gotowosc.idZgloszenia!;
 
   final nadanoW = gdzieNadano(lista, idZgloszenia);
-  if (nadanoW == aptekaId) return const Nadane();
+  // Ta apteka nadała, nawet jeśli nie pierwsza (obie nie wiedziały o sobie):
+  // paczka już wyszła, „Nie wysyłaj” nie ma sensu, a wycofanie GOTOWOŚCI też nie.
+  final nadalismy = lista.any((z) =>
+      z.idZgloszenia == idZgloszenia && z.tresc is TrescPrzekazane && (z.tresc as TrescPrzekazane).punktId == aptekaId);
+  if (nadanoW == aptekaId || nadalismy) return const Nadane();
 
   // Termin liczony tak, jakby nasza GOTOWOŚĆ była aktywna: po wycofaniu trzeba
   // wiedzieć, czy farmaceuta zdążył dostać „Spakuj”.
