@@ -16,14 +16,19 @@ class ZegarDemo extends StatelessWidget {
     final t = zegar.teraz();
     final minuty = zegar.przesuniecie.inMinutes;
     return Row(
+      // Przyciski na całą wysokość wiersza, równe z „Kim jestem” obok.
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Text(
-            'Czas demo: ${godzinaZMinut(t.hour * 60 + t.minute)}${minuty == 0 ? '' : ' (${minuty > 0 ? '+' : ''}$minuty min)'}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 15, color: Color(0xFFBDBDBD)),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              'Czas demo: ${godzinaZMinut(t.hour * 60 + t.minute)}${minuty == 0 ? '' : ' (${minuty > 0 ? '+' : ''}$minuty min)'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 15, color: Color(0xFFBDBDBD)),
+            ),
           ),
         ),
         const SizedBox(width: 8),

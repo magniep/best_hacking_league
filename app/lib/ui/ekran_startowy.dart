@@ -22,16 +22,26 @@ import 'zegar_demo.dart';
 class EkranStartowy extends StatelessWidget {
   const EkranStartowy({super.key});
 
+  /// Odstęp między ramką zadania, dużymi przyciskami i „Moim panelem”.
+  static const _odstepGrup = 16.0;
+
+  /// Odstęp nad strefą demo i taki sam pod nią, do dolnej krawędzi
+  /// (napis stanu wymiany ma własne 8 px pod tekstem).
+  static const _odstepDemo = 22.0;
+
+  /// Wysokość szarych przycisków w „Moim panelu”.
+  static const _wysokoscPanelu = 48.0;
+
   void _otworz(BuildContext context, Widget strona) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => strona));
   }
 
-  /// Jeden z czterech głównych przycisków: równy udział w swojej połowie ekranu.
+  /// Jeden z głównych przycisków: równy udział w miejscu, które zostaje.
   Widget _przycisk(BigChoiceButton przycisk) => Expanded(
         child: Padding(padding: const EdgeInsets.only(top: 8), child: przycisk),
       );
 
-  /// Przycisk w pasku sztafety: rozciągnięty na całą wysokość paska.
+  /// Przycisk w „Moim panelu”: rozciągnięty na całą wysokość wiersza.
   Widget _wPasku(BuildContext context, String label, Widget strona) => Expanded(
         child: OptionButton(label: label, dense: true, onPressed: () => _otworz(context, strona)),
       );
@@ -53,115 +63,112 @@ class EkranStartowy extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Stały podział wysokości (w dwunastych): zadanie 3, główne
-                  // przyciski 6 (trzy; farmaceuta ma „Apteka” zamiast „Edytuj
-                  // rutyny”, dyżurny z magazynem ma cztery), pasek sztafety 1,
-                  // strefa demo 2.
-                  const Expanded(flex: 3, child: MojeZadanie()),
-                  Expanded(
-                    flex: 6,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _przycisk(BigChoiceButton(
-                          title: 'Potrzebuję pomocy',
-                          subtitle: 'Lek, żywność albo higiena do punktu przy moim domu',
-                          color: AppColors.bordowy,
-                          onPressed: () => _otworz(context, const PotrzebujeFormularz()),
-                        )),
-                        if (farmaceuta || magazyn)
-                          _przycisk(BigChoiceButton(
-                            title: !magazyn ? 'Apteka' : (farmaceuta ? 'Apteka i magazyn' : 'Magazyn punktu'),
-                            subtitle: !magazyn
-                                ? 'Jestem farmaceutą: paczki do spakowania i stan leków'
-                                : (farmaceuta
-                                    ? 'Paczki do spakowania i stan: leki, żywność, higiena'
-                                    : 'Żywność i higiena: paczki do spakowania i stan magazynu'),
-                            heart: true,
-                            onPressed: () => _otworz(context, const EkranApteki()),
-                          )),
-                        // Laptop apteki stoi w aptece i nikogo nie wozi.
-                        if (!farmaceuta)
-                          _przycisk(BigChoiceButton(
-                            title: 'Edytuj rutyny',
-                            subtitle: 'Trasy, którymi i tak jeżdżę i mogę coś przewieźć',
-                            heart: true,
-                            onPressed: () => _otworz(context, const EdytujRutynyFormularz()),
-                          )),
-                        _przycisk(BigChoiceButton(
-                          title: 'Dyżur w punkcie',
-                          subtitle: 'Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz',
-                          heart: true,
-                          onPressed: () => _otworz(context, const PomocWPunkcieFormularz()),
-                        )),
-                      ],
-                    ),
-                  ),
-                  // Sztafeta (osoba B): zgłoszenia, kurier, dyżurny.
-                  Expanded(
-                    flex: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, _odstepDemo - 8),
+              child: LayoutBuilder(
+                  builder: (context, rozmiar) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _wPasku(context, 'Moje zgłoszenia', const EkranOsiCzasu()),
-                          const SizedBox(width: 8),
-                          _wPasku(context, 'Moje kursy', const EkranKuriera()),
-                          const SizedBox(width: 8),
-                          _wPasku(context, 'Dyżurny punktu', const EkranDyzurnego()),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Strefa demo: większy odstęp od reszty, wszystko ściśnięte.
-                  Expanded(
-                    flex: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 22),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SizedBox(
-                            height: 36,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Flexible(
-                                  child: OptionButton(
-                                    label: 'Kim jestem: ${context.watch<Urzadzenie>().nazwa ?? 'to urządzenie'}',
-                                    outlined: true,
-                                    dense: true,
-                                    fontSize: 15,
-                                    onPressed: () => _otworz(context, const KimJestem()),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Expanded(child: ZegarDemo()),
-                              ],
-                            ),
-                          ),
-                          // Stan wymiany dostaje resztę strefy; gdy jest za wysoki
-                          // (dwie linie i małe okno), zmniejsza się zamiast ucinać.
+                          // Podział wysokości: zadanie 1/4, „Mój panel” i strefa demo (na samym dole)
+                          // tyle, ile potrzebuje, a główne przyciski (zwykle trzy;
+                          // farmaceuta ma dwa, dyżurny z magazynem cztery) dzielą równo
+                          // całą resztę. Odstępy mieszczą się w swoich strefach.
+                          SizedBox(height: rozmiar.maxHeight / 4, child: const MojeZadanie()),
                           Expanded(
-                            child: LayoutBuilder(
-                              builder: (context, rozmiar) => FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.topLeft,
-                                child: SizedBox(width: rozmiar.maxWidth, child: const StanWymiany()),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: _odstepGrup - 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _przycisk(BigChoiceButton(
+                                    title: 'Potrzebuję pomocy',
+                                    subtitle: 'Lek, żywność albo higiena do punktu przy moim domu',
+                                    color: AppColors.bordowy,
+                                    onPressed: () => _otworz(context, const PotrzebujeFormularz()),
+                                  )),
+                                  if (farmaceuta || magazyn)
+                                    _przycisk(BigChoiceButton(
+                                      title: !magazyn ? 'Apteka' : (farmaceuta ? 'Apteka i magazyn' : 'Magazyn punktu'),
+                                      subtitle: !magazyn
+                                          ? 'Paczki do spakowania i stan leków'
+                                          : (farmaceuta
+                                              ? 'Paczki do spakowania i stan: leki, żywność, higiena'
+                                              : 'Żywność i higiena: paczki do spakowania i stan magazynu'),
+                                      heart: true,
+                                      onPressed: () => _otworz(context, const EkranApteki()),
+                                    )),
+                                  // Laptop apteki stoi w aptece i nikogo nie wozi.
+                                  if (!farmaceuta)
+                                    _przycisk(BigChoiceButton(
+                                      title: 'Edytuj rutyny',
+                                      subtitle: 'Trasy, którymi i tak jeżdżę i mogę coś przewieźć',
+                                      heart: true,
+                                      onPressed: () => _otworz(context, const EdytujRutynyFormularz()),
+                                    )),
+                                  // Apteki mają dyżury (godziny otwarcia) w danych demo.
+                                  if (!farmaceuta)
+                                    _przycisk(BigChoiceButton(
+                                      title: 'Dyżur w punkcie',
+                                      subtitle: 'Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz',
+                                      heart: true,
+                                      onPressed: () => _otworz(context, const PomocWPunkcieFormularz()),
+                                    )),
+                                ],
                               ),
                             ),
                           ),
+                          // „Mój panel” (sztafeta, osoba B): zgłoszenia, kurier, dyżurny.
+                          const Padding(
+                            padding: EdgeInsets.only(top: _odstepGrup, bottom: 6),
+                            child: Text(
+                              'Mój panel:',
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.jasnoszary),
+                            ),
+                          ),
+                          SizedBox(
+                            height: _wysokoscPanelu,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _wPasku(context, 'Zgłoszenia', const EkranOsiCzasu()),
+                                const SizedBox(width: 8),
+                                _wPasku(context, 'Kursy', const EkranKuriera()),
+                                const SizedBox(width: 8),
+                                _wPasku(context, 'Dyżur', const EkranDyzurnego()),
+                              ],
+                            ),
+                          ),
+                          // Strefa demo: większy odstęp od reszty, wszystko ściśnięte.
+                          Padding(
+                            padding: const EdgeInsets.only(top: _odstepDemo),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SizedBox(
+                                  height: 36,
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Flexible(
+                                        child: OptionButton(
+                                          label: 'Kim jestem: ${context.watch<Urzadzenie>().nazwa ?? 'to urządzenie'}',
+                                          outlined: true,
+                                          dense: true,
+                                          fontSize: 15,
+                                          onPressed: () => _otworz(context, const KimJestem()),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Expanded(child: ZegarDemo()),
+                                    ],
+                                  ),
+                                ),
+                                const StanWymiany(),
+                              ],
+                            ),
+                          ),
                         ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                      )),
             ),
           ),
         ),
