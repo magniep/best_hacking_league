@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Pomoc sąsiedzka: leki w kryzysie bez internetu</title>
+<title>Pomoc sąsiedzka: leki, żywność, higiena w kryzysie bez internetu</title>
 <style>
   @page { size: 1920px 1080px; margin: 0; }
   :root {
@@ -34,9 +34,11 @@
   /* title */
   .title h1 { font-size: 116px; max-width: 1500px; }
   .title .sub { font-size: 44px; color: rgba(255,255,255,.85); max-width: 1400px; line-height: 1.35; }
-  .title .team { position: absolute; left: 120px; bottom: 96px; font-size: 36px; }
-  .title .team b { display: inline-block; border: 3px dashed var(--amber); color: var(--amber); padding: 10px 26px; border-radius: 14px; margin-right: 28px; }
-  .title .pill { position: absolute; right: 120px; bottom: 104px; font-size: 30px; color: rgba(255,255,255,.75); }
+  .title .team { position: absolute; left: 120px; bottom: 72px; font-size: 36px; }
+  .title .team { line-height: 1.1; }
+  .title .team small { display: block; font-size: 17px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+  .title .team b { display: block; font-size: 46px; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+  .title .pill { position: absolute; right: 120px; bottom: 80px; font-size: 30px; color: rgba(255,255,255,.75); }
 
   /* example cards */
   .cards { display: grid; gap: 40px; }
@@ -107,7 +109,7 @@
   <h1>Pomoc sąsiedzka:<br><span class="hl">leki, żywność, higiena</span><br>w kryzysie bez internetu</h1>
   <div class="bar"></div>
   <div class="sub">Sąsiedzi rozwożą leki z aptek oraz żywność i środki higieny z punktów pomocy, przy okazji swoich codziennych tras. Bez serwera, przez Bluetooth.</div>
-  <div class="team"><b>[Nazwa drużyny]</b></div>
+  <div class="team"><small>Drużyna</small><b>Mmmmpu</b></div>
   <div class="pill">Best Hacking League 2026</div>
 </section>
 
@@ -129,7 +131,7 @@
     <div class="card warn">
       <div class="where">Houston, USA · huragan Harvey 2017</div>
       <div class="big">911</div>
-      <div class="bigl">przeciążone, ludzie nie mogli się dodzwonić</div>
+      <div class="bigl">linie przeciążone, ludzie nie mogli się dodzwonić</div>
       <ul>
         <li>Wołali o pomoc w aplikacji Zello.</li>
         <li>Zdalni wolontariusze spisywali zgłoszenia w arkuszu Google.</li>
@@ -149,7 +151,7 @@
     <div class="card">
       <div class="where">Kobe, Japonia · trzęsienie ziemi 1995</div>
       <div class="big">70%+</div>
-      <div class="bigl">uratowanych z gruzów uratowali sąsiedzi</div>
+      <div class="bigl">osób spod gruzów wyciągnęli sąsiedzi</div>
       <ul><li>Ponad milion wolontariuszy.</li></ul>
     </div>
     <div class="card">
@@ -184,48 +186,52 @@
 <section class="s light">
   <div class="kicker">Rozwiązanie</div>
   <h2>Sztafeta: paczka jedzie z ludźmi,<br>którzy <span class="gr">i tak tamtędy jadą</span></h2>
-  <svg width="1680" height="430" viewBox="0 0 1680 430" style="display:block;margin-top:10px">
+  <svg width="1680" height="460" viewBox="0 0 1680 460" style="display:block;margin-top:10px">
     <defs>
       <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F4A62A"/></marker>
+      <marker id="arp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8A9A90"/></marker>
     </defs>
     <!-- arrows -->
     <g stroke="#F4A62A" stroke-width="10" fill="none" stroke-dasharray="4 22" stroke-linecap="round" marker-end="url(#ar)">
       <path d="M250,170 C350,90 420,90 510,160"/>
       <path d="M700,170 C800,90 870,90 960,160"/>
-      <path d="M1150,170 C1250,90 1320,90 1410,160"/>
     </g>
+    <!-- ostatni krok: nie kurier, tylko kilka minut piechotą -->
+    <path d="M1165,235 H1372" stroke="#8A9A90" stroke-width="8" fill="none" stroke-linecap="round" marker-end="url(#arp)"/>
     <g font-family="Ubuntu, sans-serif" font-size="27" fill="#5A6B61" text-anchor="middle">
       <text x="380" y="70">kurier A</text><text x="380" y="102" font-size="23">jedzie do pracy</text>
       <text x="830" y="70">kurier B</text><text x="830" y="102" font-size="23">wraca z zakupów</text>
-      <text x="1280" y="70">kurier C</text><text x="1280" y="102" font-size="23">wraca do domu</text>
+      <text x="1270" y="205">pieszo</text><text x="1270" y="282" font-size="23">kilka minut</text>
     </g>
     <!-- nodes -->
     <g font-family="Ubuntu, sans-serif" text-anchor="middle">
       <rect x="40" y="150" width="210" height="170" rx="28" fill="#1B7F3B"/>
       <path d="M125,195 h40 v28 h28 v40 h-28 v28 h-40 v-28 h-28 v-40 h28z" fill="#fff"/>
-      <text x="145" y="370" font-size="38" font-weight="700" fill="#14201A">Apteka / sklep</text>
+      <text x="152" y="370" font-size="34" font-weight="700" fill="#14201A">Apteka / magazyn</text>
       <text x="145" y="408" font-size="26" fill="#5A6B61">pakuje paczkę</text>
 
       <rect x="490" y="150" width="210" height="170" rx="28" fill="#E7F4EA" stroke="#1B7F3B" stroke-width="5"/>
       <path d="M555,290 v-60 l40,-35 l40,35 v60 z" fill="#1B7F3B"/><rect x="583" y="255" width="24" height="35" fill="#E7F4EA"/>
       <text x="595" y="370" font-size="38" font-weight="700" fill="#14201A">Punkt</text>
-      <text x="595" y="408" font-size="26" fill="#5A6B61">dyżurny przyjmuje</text>
+      <text x="595" y="408" font-size="26" fill="#5A6B61">przesiadka</text>
 
       <rect x="940" y="150" width="210" height="170" rx="28" fill="#E7F4EA" stroke="#1B7F3B" stroke-width="5"/>
       <path d="M1005,290 v-60 l40,-35 l40,35 v60 z" fill="#1B7F3B"/><rect x="1033" y="255" width="24" height="35" fill="#E7F4EA"/>
-      <text x="1045" y="370" font-size="38" font-weight="700" fill="#14201A">Punkt</text>
-      <text x="1045" y="408" font-size="26" fill="#5A6B61">przesiadka</text>
+      <text x="1045" y="370" font-size="38" font-weight="700" fill="#14201A">Punkt przy domu</text>
+      <text x="1045" y="408" font-size="26" fill="#5A6B61">dyżurny wydaje</text>
+      <text x="1045" y="440" font-size="26" fill="#5A6B61">na 4-cyfrowe hasło</text>
 
       <rect x="1390" y="150" width="250" height="170" rx="28" fill="#F4A62A"/>
       <circle cx="1515" cy="210" r="26" fill="#08261A"/><path d="M1465,295 c0,-40 20,-55 50,-55 s50,15 50,55z" fill="#08261A"/>
       <text x="1515" y="370" font-size="38" font-weight="700" fill="#14201A">Odbiorca</text>
-      <text x="1515" y="408" font-size="26" fill="#5A6B61">odbiór na hasło 4 cyfry</text>
+      <text x="1515" y="408" font-size="26" fill="#5A6B61">przychodzi sam</text>
+      <text x="1515" y="440" font-size="26" fill="#5A6B61">albo sąsiad za niego</text>
     </g>
   </svg>
-  <div style="display:flex;gap:60px;margin-top:40px;font-size:34px">
+  <div style="display:flex;gap:60px;margin-top:16px;font-size:34px">
     <div><b class="gr">Źródło:</b> leki tylko z apteki, żywność i higiena z punktu z magazynem. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
   </div>
-  <div style="display:flex;gap:60px;margin-top:22px;font-size:34px">
+  <div style="display:flex;gap:60px;margin-top:14px;font-size:34px">
     <div><b class="gr">Bez serwera i internetu:</b> dane jadą w urządzeniach ludzi, wymiana przez Bluetooth przy spotkaniu</div>
   </div>
   <div class="num">5</div>
@@ -264,7 +270,7 @@
     <div class="sm"><div class="n">01</div><h3>Wybór źródła</h3><p>Gotowe apteki i magazyny czekają tym dłużej, im są dalej. Wygrywa najbliższa, reszta wycofuje się sama.</p></div>
     <div class="sm"><div class="n">02</div><h3>Trasa z przesiadkami</h3><p>Rutyny to rozkład jazdy. Algorytm CSA (jak w planerach komunikacji) układa drogę przez otwarte punkty.</p></div>
     <div class="sm"><div class="n">03</div><h3>Kurier główny i rezerwowy</h3><p>Gdy główny nie przyjdzie, paczkę bierze rezerwowy. Każde urządzenie liczy to samo z tych samych danych.</p></div>
-    <div class="sm"><div class="n">04</div><h3>Punkt wydaje paczkę raz</h3><p>Dyżurny jest jedynym świadkiem ruchu paczki. Nie ma dubli, odbiorca widzi oś czasu.</p></div>
+    <div class="sm"><div class="n">04</div><h3>Punkt wydaje paczkę raz</h3><p>Dyżurny jest jedynym świadkiem ruchu paczki. Każdy ruch jest zapisany, odbiorca widzi oś czasu.</p></div>
   </div>
   <div class="num">7</div>
 </section>
@@ -279,7 +285,7 @@
     <div class="lap"><b>Laptop C</b> kurierzy</div>
   </div>
   <ol class="steps">
-    <li>Formularz: Leki, Żywność, Higiena. Sąsiad zgłasza Letrox 75 dla sąsiadki z Żoliborza</li>
+    <li>Formularz: Leki, Żywność, Higiena. Sąsiad zgłasza lewotyroksynę 75 µg (np. Letrox) dla sąsiadki z Żoliborza</li>
     <li>Dwie apteki gotowe, nadaje bliższa, dalsza się wycofuje</li>
     <li>Kurier główny nie przychodzi, bierze rezerwowy</li>
     <li>Przesiadki przez dwa punkty, odbiór na hasło</li>
@@ -303,7 +309,7 @@
         </tbody>
       </table>
       <div style="font-size:27px;line-height:1.4;color:var(--mut);margin-top:34px">
-        <b style="color:var(--ink)">%</b> leków w punkcie przy domu w 3 dni, pod spodem mediana czasu.<br>Prawdziwa logika aplikacji, 40 zgłoszeń, jedno losowe miasto.
+        <b style="color:var(--ink)">Odsetek</b> leków w punkcie przy domu w 3 dni, pod spodem mediana czasu.<br>Prawdziwa logika aplikacji, 40 zgłoszeń, jedno losowe miasto.
       </div>
     </div>
     <div style="flex:1">
@@ -320,9 +326,9 @@
   <div class="kicker">Uczciwie</div>
   <h2>Czego to <span style="color:var(--red)">nie robi</span></h2>
   <ul class="list">
-    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Godziny, nie minuty</h3><p>Nie zastępuje 112. Gdy nie ma trasy, mówi to wprost i wskazuje aptekę oraz 112.</p></div></li>
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Godziny, nie minuty</h3><p>Nie zastępuje 112. Gdy nie ma apteki albo trasy, mówi to wprost: wskazuje najbliższą aptekę albo 112.</p></div></li>
     <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Leki tylko z aptek</h3><p>Bez leków kontrolowanych. Nie rozdajemy leków, tylko je rozwozimy.</p></div></li>
-    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Bez serwera nie wykluczymy każdej kolizji</h3><p>Najgorzej: pusty przejazd albo zapasowa paczka. Nigdy pacjent bez leku.</p></div></li>
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Bez serwera nie wykluczymy każdej kolizji</h3><p>Najgorzej: pusty przejazd albo zapasowa paczka. Kolizja nie gubi paczki ani zgłoszenia.</p></div></li>
     <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Prototyp zakłada uczciwość</h3><p>Nie jest odporny na złośliwych użytkowników. Zabezpieczenia są w planie.</p></div></li>
   </ul>
   <div class="num">10</div>
@@ -333,9 +339,9 @@
   <div class="kicker" style="margin-top:10px">Co dalej</div>
   <h2>Laptopy to demo.<br><span class="hl">Telefony to nie problem.</span></h2>
   <ul class="list">
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Android</h3><p>Ten sam kod Flutter. Podmieniamy tylko warstwę przesyłania na Google Nearby Connections.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Android</h3><p>Ten sam kod we Flutterze. Podmieniamy tylko warstwę przesyłania na Google Nearby Connections.</p></div></li>
     <li><span class="mk" style="background:var(--amber);color:var(--gdd)">2</span><div><h3>Android i iPhone razem</h3><p>Wspólna warstwa Bluetooth Low Energy. Uczciwie: iPhone w tle ogranicza Bluetooth.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Więcej kategorii i magazyny pomocy</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Ta sama sztafeta.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Więcej kategorii</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Ta sama sztafeta.</p></div></li>
     <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Serwer, gdy wraca internet. Bezpieczeństwo.</h3><p>Certyfikat dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
   </ul>
   <div class="num">11</div>
