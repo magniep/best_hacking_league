@@ -81,7 +81,7 @@ class EkranStartowy extends StatelessWidget {
                                 children: [
                                   _przycisk(BigChoiceButton(
                                     title: 'Potrzebuję pomocy',
-                                    subtitle: 'Lek, żywność albo higiena do punktu przy moim domu',
+                                    subtitle: 'Brakuje mi niezbędnego leku, żywności albo środków higieny',
                                     color: AppColors.bordowy,
                                     onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                                   )),
@@ -89,18 +89,18 @@ class EkranStartowy extends StatelessWidget {
                                     _przycisk(BigChoiceButton(
                                       title: !magazyn ? 'Apteka' : (farmaceuta ? 'Apteka i magazyn' : 'Magazyn punktu'),
                                       subtitle: !magazyn
-                                          ? 'Paczki do spakowania i stan leków'
+                                          ? 'Pakuję paczki z lekami i prowadzę stan apteki'
                                           : (farmaceuta
-                                              ? 'Paczki do spakowania i stan: leki, żywność, higiena'
-                                              : 'Żywność i higiena: paczki do spakowania i stan magazynu'),
+                                              ? 'Pakuję paczki i prowadzę stan: leki, żywność, higiena'
+                                              : 'Pakuję paczki z żywnością i higieną, prowadzę stan magazynu'),
                                       heart: true,
                                       onPressed: () => _otworz(context, const EkranApteki()),
                                     )),
                                   // Laptop apteki stoi w aptece i nikogo nie wozi.
                                   if (!farmaceuta)
                                     _przycisk(BigChoiceButton(
-                                      title: 'Edytuj rutyny',
-                                      subtitle: 'Trasy, którymi i tak jeżdżę i mogę coś przewieźć',
+                                      title: 'Moje rutyny',
+                                      subtitle: 'Trasy, którymi regularnie jeżdżę i mogę przy okazji coś przewieźć',
                                       heart: true,
                                       onPressed: () => _otworz(context, const EdytujRutynyFormularz()),
                                     )),
