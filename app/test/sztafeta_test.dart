@@ -10,7 +10,7 @@ import 'package:pomoc_sasiedzka/dane/inwentarz.dart';
 import 'package:pomoc_sasiedzka/dane/zdarzenie.dart';
 import 'package:pomoc_sasiedzka/ui/components/dose_input.dart';
 import 'package:pomoc_sasiedzka/ui/lista_lekow.dart';
-import 'package:pomoc_sasiedzka/ui/moje_zadanie.dart';
+import 'package:pomoc_sasiedzka/logika/moje_zadanie.dart';
 
 final _teraz = DateTime(2026, 12, 6, 10, 0);
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pomoc_sasiedzka/dane/zdarzenie.dart';
 import 'package:pomoc_sasiedzka/logika/rutyny.dart';
-import 'package:pomoc_sasiedzka/ui/moje_zadanie.dart';
+import 'package:pomoc_sasiedzka/logika/moje_zadanie.dart';
 
 final _teraz = DateTime(2026, 12, 6, 10, 0);
 

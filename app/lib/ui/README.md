@@ -8,7 +8,7 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | Plik | Co to jest |
 |---|---|
 | `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Apteka: inwentarz, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
-| `moje_zadanie.dart` | treść ramki: `najblizszeZadanie` liczy ją ze zdarzeń (dyżur, przewóz; stan paczki ze zdarzeń dyżurnych) |
+| `moje_zadanie.dart` | ramka „Moje zadanie”; treść liczy `najblizszeZadanie` z `logika/moje_zadanie.dart` ze zdarzeń (dyżur, przewóz; stan paczki ze zdarzeń dyżurnych) |
 | `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku (dawka, ilość, punkt docelowy), zapisuje `TrescZlecenie` i pokazuje hasło odbioru |
 | `inwentarz_apteki.dart` | inwentarz apteki: lokalny stan leków (`Inwentarz`), niesynchronizowany |
 | `edytuj_rutyny_formularz.dart` | lista moich rutyn: edycja, usuwanie (`TrescRezygnacja`), dodawanie |
