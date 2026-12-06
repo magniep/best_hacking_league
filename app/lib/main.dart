@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 
+import 'dane/automat_apteki_w_tle.dart';
 import 'dane/dane_demo.dart';
 import 'dane/inwentarz.dart';
 import 'dane/magazyn_zdarzen.dart';
@@ -21,22 +22,45 @@ Future<void> main() async {
   final magazyn = MagazynWPamieci();
   await magazyn.dodajWiele(zdarzeniaDemo(DateTime.now()));
 
+  // Apteki, w których imieniu działa ten laptop: POMOC_APTEKI=P01,P10.
+  // Dostają inwentarz demo, a automat wysyła za nie GOTOWOŚĆ.
+  final inwentarz = Inwentarz();
+  for (final id in (Platform.environment['POMOC_APTEKI'] ?? '').split(',').map((s) => s.trim())) {
+    if (inwentarzDemo[id] case final pozycje?) inwentarz.dodajWiele(id, pozycje);
+  }
+
   final transport = await _uruchomBluetooth(magazyn);
   final synchronizator = Synchronizator(magazyn: magazyn, transport: transport)..start();
+
+  final urzadzenie = Urzadzenie.losowe();
+  final zegar = Zegar();
+  // CSA z dyżurami (osoba B). Awaryjnie: const PlanerBezPrzesiadek().
+  const Planer planer = PlanerCsa();
+  // GOTOWOŚĆ i wycofania aptek z POMOC_APTEKI, bez udziału farmaceuty.
+  AutomatAptekiWTle(
+    magazyn: magazyn,
+    inwentarz: inwentarz,
+    zegar: zegar,
+    planer: planer,
+    // Stałe ID urządzenia, nie osoba z „Kim jestem”: GOTOWOŚCI tego laptopa
+    // mają jednego autora, nawet gdy w trakcie demo przełączymy rolę.
+    // Ekran farmaceuty filtruje GOTOWOŚCI też po `urzadzenie.wlasneId`.
+    ja: urzadzenie.wlasneId,
+    punkty: {for (final p in punktyDemo) p.id: p},
+  ).start();
 
   runApp(
     MultiProvider(
       providers: [
         Provider<MagazynZdarzen>.value(value: magazyn),
         // Zmienne: ekran „Kim jestem” przełącza, kogo gra ten laptop na demo.
-        ChangeNotifierProvider<Urzadzenie>(create: (_) => Urzadzenie.losowe()),
-        // CSA z dyżurami (osoba B). Awaryjnie: const PlanerBezPrzesiadek().
-        Provider<Planer>.value(value: const PlanerCsa()),
+        ChangeNotifierProvider<Urzadzenie>.value(value: urzadzenie),
+        Provider<Planer>.value(value: planer),
         ChangeNotifierProvider<Synchronizator>.value(value: synchronizator),
         // Zegar demo: „+15 min” na ekranie startowym.
-        ChangeNotifierProvider<Zegar>(create: (_) => Zegar()),
+        ChangeNotifierProvider<Zegar>.value(value: zegar),
         // Inwentarz apteki: tylko lokalnie, nie jest synchronizowany.
-        ChangeNotifierProvider<Inwentarz>(create: (_) => Inwentarz()),
+        ChangeNotifierProvider<Inwentarz>.value(value: inwentarz),
       ],
       child: const Aplikacja(),
     ),

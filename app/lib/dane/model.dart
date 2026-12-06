@@ -41,6 +41,22 @@ class PunktPrzekazania {
       );
 }
 
+/// Pozycja inwentarza apteki (finalny_plan.md, rozdział 4). Inwentarz zostaje na
+/// urządzeniu apteki, nie jest zdarzeniem.
+class PozycjaInwentarza {
+  /// Lek ze słownika (`lista_lekow.dart`): substancja czynna.
+  final String idLeku;
+
+  /// Dawka w tym samym zapisie co w zgłoszeniu, np. „75 µg”.
+  final String dawka;
+
+  final int ilosc;
+
+  const PozycjaInwentarza({required this.idLeku, required this.dawka, required this.ilosc});
+
+  String get klucz => '$idLeku|$dawka';
+}
+
 /// Rutyna jako kurs w rozkładzie jazdy (wejście planera CSA).
 class Rutyna {
   /// ID zdarzenia RUTYNA.

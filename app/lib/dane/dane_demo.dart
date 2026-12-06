@@ -111,3 +111,17 @@ Zdarzenie _dyzurDemo(String punkt, DateTime dzien, String od, String doG) {
     ),
   );
 }
+
+/// Inwentarz demo (finalny_plan.md, rozdział 9): obie apteki mają Letrox 75.
+/// Wczytywany przy starcie tylko dla aptek z POMOC_APTEKI (patrz main.dart),
+/// bo laptop wysyła GOTOWOŚĆ w imieniu każdej apteki ze swojego inwentarza.
+const inwentarzDemo = <String, List<PozycjaInwentarza>>{
+  'P01': [
+    PozycjaInwentarza(idLeku: 'lewotyroksyna', dawka: '75 µg', ilosc: 3),
+    PozycjaInwentarza(idLeku: 'salbutamol', dawka: '100 µg', ilosc: 2),
+  ],
+  'P10': [
+    PozycjaInwentarza(idLeku: 'lewotyroksyna', dawka: '75 µg', ilosc: 2),
+    PozycjaInwentarza(idLeku: 'metformina', dawka: '500 mg', ilosc: 4),
+  ],
+};

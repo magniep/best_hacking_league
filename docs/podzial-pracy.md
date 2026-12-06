@@ -42,14 +42,14 @@ Punkty 2–4 są zrobione (sprawdzone samym Dartem), został punkt 1.
 
 | # | Zadanie | Pliki |
 |---|---|---|
-| A1 | Inwentarz demo P01 i P10 wczytywany przy starcie | `dane/inwentarz.dart`, `main.dart` |
-| A2 | Wybór apteki: `czyZglosicGotowosc`, `terminApteki`, rezerwacje, wycofanie po cudzym PRZEKAZANE | `logika/wybor_apteki.dart` + testy |
-| A3 | Automatyczna GOTOWOŚĆ po nowym zgłoszeniu (trasa z atrapy planera do czasu B1) | `logika/`, podpięcie do magazynu |
-| A4 | Ekran farmaceuty: „Spakuj”, potem „Nadane” (PRZEKAZANE i kod `P10-K7B`) albo „Nie mam”; „Nie wysyłaj” | `ui/ekran_apteki.dart` |
-| A5 | Dyżurny (przeniesione od B): „Przyjmij” (kod → PRZEKAZANE) i wydanie na hasło (kod i hasło → DOSTARCZONE) | `ui/dyzurny_przyjmij.dart`, `ui/dyzurny_odbior.dart` (zakładki) |
-| A6 | Oś czasu zgłaszającego, „brak apteki”, „brak trasy” | `ui/os_czasu.dart` |
-| A7 | Pomost: PRZEKAZANE przed zwykłymi zdarzeniami; tryb TCP na Windowsie, jeśli demo go wymaga (wtedy też `main.dart`, który dziś uruchamia pomost tylko na Linuksie, i zmiana „tylko Linux” w planie) | `pomost/pomost_bluetooth.py` |
-| A8 | Prezentacja (od ok. 8:00) i dokumentacja: `ustalenia.md`, `debata.md` na `main` (`technologie.md` jest już zrobione) | docs, slajdy |
+| A1 | **Zrobione.** Inwentarz demo P01 i P10 wczytywany przy starcie (`POMOC_APTEKI=P01,P10`) | `dane/inwentarz.dart`, `main.dart` |
+| A2 | **Zrobione.** Wybór apteki: `czyZglosicGotowosc`, `terminyAptek`, `rezerwacje`, `stanGotowosci` (czekaj / „Spakuj” / nadane / wycofaj, z „odłóż na półkę”) | `logika/wybor_apteki.dart` + testy |
+| A3 | **Zrobione.** Automatyczna GOTOWOŚĆ i wycofanie (`krokApteki`, w tle `AutomatAptekiWTle`). Po scaleniu z B1 (CSA) obie apteki demo widzą trasę do P04 i wysyłają GOTOWOŚĆ (test `demo_calosc_test.dart`) | `logika/automat_apteki.dart`, `dane/automat_apteki_w_tle.dart` |
+| A4 | **Logika zrobiona** (`logika/apteka.dart`: `zadaniaFarmaceuty`, `nowyKodPaczki`, `nadaj`, `nieMam`); ekran wymaga Fluttera. Ekran farmaceuty: „Spakuj”, potem „Nadane” (PRZEKAZANE i kod `P10-K7B`) albo „Nie mam”; „Nie wysyłaj” | `ui/ekran_apteki.dart` |
+| A5 | **Logika zrobiona** (`logika/punkt.dart`: `przyjmij`, `doOdbioru`, `odbior`); ekran wymaga Fluttera. Dyżurny (przeniesione od B): „Przyjmij” (kod → PRZEKAZANE) i wydanie na hasło (kod i hasło → DOSTARCZONE) | `ui/dyzurny_przyjmij.dart`, `ui/dyzurny_odbior.dart` (zakładki) |
+| A6 | **Logika zrobiona** (`logika/os_czasu.dart`: `osCzasu` z etapami, komunikatami i szacunkiem); ekran wymaga Fluttera. Oś czasu zgłaszającego, „brak apteki”, „brak trasy” | `ui/os_czasu.dart` |
+| A7 | **Zrobione:** PRZEKAZANE przed zwykłymi zdarzeniami (priorytet w Darcie i w pomoście). Nie zrobione: tryb TCP na Windowsie, jeśli demo go wymaga (wtedy też `main.dart`, który dziś uruchamia pomost tylko na Linuksie, i zmiana „tylko Linux” w planie) | `pomost/pomost_bluetooth.py` |
+| A8 | Prezentacja (od ok. 8:00). Dokumentacja **zrobiona** (`ustalenia.md`, `technologie.md`, `debata.md` na `main`) | docs, slajdy |
 
 ### Osoba B: sztafeta i kurierzy
 
@@ -65,8 +65,13 @@ Punkty 2–4 są zrobione (sprawdzone samym Dartem), został punkt 1.
 | B8 | Mapa offline, tylko jeśli wszystko inne działa | `map/`, `ui/components/point_picker.dart` |
 
 **Stan osoby B (6.12, ok. 5:00).** Logika sprawdzona samym Dartem (`dart analyze`
-bez uwag, 89 testów, w tym cały scenariusz demo od kroku 3 do 6). Ekrany napisane,
-**jeszcze niekompilowane Flutterem**.
+bez uwag). Ekrany napisane, **jeszcze niekompilowane Flutterem**.
+
+**Po scaleniu `apteka` + `sztafeta`:** 125 testów logiki obu osób przechodzi, w tym
+`test/demo_calosc_test.dart`: cały scenariusz demo (kroki 1–7) na kodzie A i B
+z prawdziwym CSA. Atrapy planera w testach A dostały parametr `wyklucz`.
+Automat apteki podpisuje GOTOWOŚCI stałym `urzadzenie.wlasneId` (nie osobą
+z „Kim jestem”), więc ekran farmaceuty też filtruje po `wlasneId`.
 
 | # | Stan |
 |---|---|

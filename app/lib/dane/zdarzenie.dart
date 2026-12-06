@@ -52,7 +52,8 @@ abstract final class Priorytet {
   static const zwykly = 0;
   static const pilny = 1;
 
-  /// Zamknięcia (DOSTARCZONE, ANULOWANE) najpierw, żeby nikt nie jechał na próżno.
+  /// Zamknięcia (DOSTARCZONE, ANULOWANE) i PRZEKAZANE najpierw: nikt nie jedzie
+  /// na próżno, a dalsze apteki szybko widzą, że lek już nadano, i się wycofują.
   static const zamkniecie = 2;
 }
 
@@ -154,7 +155,7 @@ Duration domyslnaWaznosc(TypZdarzenia typ) => switch (typ) {
     };
 
 int domyslnyPriorytet(Tresc tresc) => switch (tresc) {
-      TrescDostarczone() || TrescAnulowane() => Priorytet.zamkniecie,
+      TrescDostarczone() || TrescAnulowane() || TrescPrzekazane() => Priorytet.zamkniecie,
       TrescZlecenie(pilne: true) => Priorytet.pilny,
       _ => Priorytet.zwykly,
     };
