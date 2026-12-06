@@ -10,6 +10,9 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Apteka: inwentarz, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
 | `moje_zadanie.dart` | ramka „Moje zadanie”; treść liczy `najblizszeZadanie` z `logika/moje_zadanie.dart` ze zdarzeń (dyżur, przewóz; stan paczki ze zdarzeń dyżurnych) |
 | `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku (dawka, ilość, punkt docelowy), zapisuje `TrescZlecenie` i pokazuje hasło odbioru |
+| `ekran_apteki.dart` | farmaceuta: „Spakuj” (kod paczki, „Nadane” / „Nie mam”), „Nie wysyłaj”, czekające; logika w `logika/apteka.dart` (niesprawdzony Flutterem) |
+| `dyzurny_przyjmij.dart`, `dyzurny_odbior.dart` | zakładki dyżurnego osoby A: przyjęcie po kodzie i wydanie na hasło; logika w `logika/punkt.dart` (niesprawdzone Flutterem) |
+| `os_czasu.dart` | „Moje zgłoszenia”: oś czasu, szacunek, „brak apteki / trasy”, anulowanie; logika w `logika/os_czasu.dart` (niesprawdzony Flutterem) |
 | `inwentarz_apteki.dart` | inwentarz apteki: lokalny stan leków (`Inwentarz`), niesynchronizowany |
 | `edytuj_rutyny_formularz.dart` | lista moich rutyn: edycja, usuwanie (`TrescRezygnacja`), dodawanie |
 | `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
@@ -20,6 +23,12 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
 | `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i w inwentarzu apteki: 81 leków bez kontrolowanych ratujących i podtrzymujących życie, bez kategorii |
+| `kim_jestem.dart` | „Kim jestem”: laptop gra osobę z danych demo (kuriera, dyżurnego, farmaceutę); ustawia `Urzadzenie` |
+| `ekran_kuriera.dart` | „Moje kursy”: kurs główny („Biorę” / „Nie dam rady”), zapasowy, zapowiedzi, „Nikogo nie ma w punkcie” |
+| `ekran_dyzurnego.dart` | szkielet zakładek dyżurnego: Przyjmij (A), Do wydania (B), Odbiór (A), W punkcie (B) |
+| `dyzurny_do_wydania.dart` | paczki do wydania z kursem głównym i zapasowym; „Wydaj kurierowi”: kod + kurs → ODEBRANE |
+| `dyzurny_w_punkcie.dart` | co powinno leżeć w punkcie (K10), flaga „nie może wyjść” |
+| `wspolne_sztafeta.dart` | `KartaSztafety`, `PustaLista`, `zapiszZdarzenie` (zapis bez wychodzenia z ekranu), `kiedy`, `nazwaPunktu` |
 
 ## Komponenty (`components/`)
 
@@ -45,7 +54,6 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 ## Czego jeszcze nie ma
 
 - lista zgłoszeń (własnych i odebranych od innych) i oś czasu zamawiającego,
-- ekran kuriera („Biorę”, „Zostawiłem w punkcie”, „Nikogo nie ma”, „nie jedź”),
 - powiadomienia i potwierdzenie odbioru,
 - wybór punktu z mapy (czeka na `lib/mapa/`).
 

@@ -45,7 +45,7 @@ class EdytujRutynyFormularz extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ja = context.read<Urzadzenie>().id;
+    final ja = context.watch<Urzadzenie>().id;
     return ZdarzeniaBuilder(
       builder: (context, zdarzenia) {
         final rutyny = aktywneRutyny(zdarzenia, autor: ja);

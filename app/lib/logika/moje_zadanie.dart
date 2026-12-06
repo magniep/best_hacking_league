@@ -4,6 +4,7 @@
 import '../dane/dane_demo.dart';
 import '../dane/model.dart';
 import '../dane/zdarzenie.dart';
+import 'kategorie.dart';
 
 String _nazwaPunktu(String id) =>
     punktyDemo.where((p) => p.id == id).map((p) => p.name).firstOrNull ?? id;
@@ -54,6 +55,16 @@ String _zaIle(Duration d) {
         (z.idZgloszenia!, (z.tresc as TrescPrzekazane).punktId),
   };
 
+  // Co jest w paczce zgłoszenia: „z lekiem”, „z żywnością”… (nieznane zgłoszenie: nic).
+  final kategorie = {
+    for (final z in zdarzenia)
+      if (z.tresc case TrescZlecenie(:final kategoria)) z.id: kategoria
+  };
+  String zCzymPaczka(String zgloszenie) => switch (kategorie[zgloszenie]) {
+        final k? => ' ${zCzym(k)}',
+        null => '',
+      };
+
   final kandydaci = <(DateTime, String, String)>[];
 
   for (final z in moje) {
@@ -86,7 +97,7 @@ String _zaIle(Duration d) {
         }
         kandydaci.add((
           odbior,
-          'Przewieź paczkę: ${_nazwaPunktu(zPunktu)} → ${_nazwaPunktu(doPunktu)}',
+          'Przewieź paczkę${zCzymPaczka(zgloszenie)}: ${_nazwaPunktu(zPunktu)} → ${_nazwaPunktu(doPunktu)}',
           'Odbiór o ${_hhmm(odbior)}',
         ));
       default:

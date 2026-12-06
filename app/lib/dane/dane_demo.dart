@@ -36,14 +36,14 @@ const _codziennie = [1, 2, 3, 4, 5, 6, 7];
 /// - Bartek jeździ tą samą trasą co Anna 15 min później: konflikt „dwie osoby biorą”,
 /// - Kasia daje drugą drogę na Żoliborz przez Wolę.
 const _rutyny = [
-  ('demo-rutyna-tomek', 'demo-tomek', 'Tomek, do pracy', 'P01', 'P02', '07:30', '08:00'),
+  ('demo-rutyna-tomek', 'demo-tomek', 'Tomek, do pracy', 'P01', 'P02', '08:15', '08:45'),
   ('demo-rutyna-anna', 'demo-anna', 'Anna, na zajęcia', 'P02', 'P03', '12:15', '12:40'),
   ('demo-rutyna-bartek', 'demo-bartek', 'Bartek, na zakupy', 'P02', 'P03', '12:30', '12:55'),
   ('demo-rutyna-marek', 'demo-marek', 'Marek, do domu', 'P03', 'P04', '16:00', '16:40'),
   ('demo-rutyna-ola', 'demo-ola', 'Ola, do mamy', 'P05', 'P06', '11:00', '11:20'),
   ('demo-rutyna-piotr', 'demo-piotr', 'Piotr, na trening', 'P07', 'P08', '14:45', '15:00'),
   ('demo-rutyna-kasia', 'demo-kasia', 'Kasia, do pracy', 'P08', 'P04', '17:00', '17:30'),
-  ('demo-rutyna-zosia', 'demo-zosia', 'Zosia, do pracy', 'P10', 'P02', '09:00', '09:40'),
+  ('demo-rutyna-zosia', 'demo-zosia', 'Zosia, do pracy', 'P10', 'P02', '09:30', '10:10'),
 ];
 
 /// (punkt, początek, koniec). P09 nie ma dyżuru: jest zamknięty.
@@ -64,7 +64,6 @@ const _dyzury = [
 /// każde urządzenie dostaje identyczny zbiór.
 List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
   final poczatekDnia = DateTime(dzien.year, dzien.month, dzien.day);
-  final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
 
   final rutyny = [
     for (final (id, autor, nazwa, z, doP, odjazd, przyjazd) in _rutyny)
@@ -84,20 +83,58 @@ List<Zdarzenie> zdarzeniaDemo(DateTime dzien) {
       ),
   ];
 
+  // Dyżury na 7 dni od [dzien]: planer może liczyć trasę także na jutro
+  // (gdy dzisiejszy kurs już odjechał). ID zawiera datę, więc są stałe.
   final dyzury = [
-    for (final (punkt, od, doG) in _dyzury)
-      Zdarzenie(
-        id: 'demo-dyzur-$punkt-$dataId',
-        autor: 'demo-dyzurny-$punkt',
-        utworzono: poczatekDnia,
-        wazneDo: poczatekDnia.add(const Duration(days: 1)),
-        tresc: TrescDyzur(
-          punktId: punkt,
-          poczatek: poczatekDnia.add(Duration(minutes: minutyZGodziny(od))),
-          koniec: poczatekDnia.add(Duration(minutes: minutyZGodziny(doG))),
-        ),
-      ),
+    for (var d = 0; d < dniDyzurowDemo; d++)
+      for (final (punkt, od, doG) in _dyzury)
+        _dyzurDemo(punkt, DateTime(dzien.year, dzien.month, dzien.day + d), od, doG),
   ];
 
   return [...rutyny, ...dyzury];
 }
+
+/// Na ile dni do przodu dane demo mają dyżury.
+const dniDyzurowDemo = 7;
+
+/// ID osoby z danych demo, która pilnuje punktu (dyżurny albo farmaceuta).
+String idDyzurnegoDemo(String punkt) => 'demo-dyzurny-$punkt';
+
+Zdarzenie _dyzurDemo(String punkt, DateTime dzien, String od, String doG) {
+  final dataId = '${dzien.year}-${dzien.month.toString().padLeft(2, '0')}-${dzien.day.toString().padLeft(2, '0')}';
+  return Zdarzenie(
+    id: 'demo-dyzur-$punkt-$dataId',
+    autor: idDyzurnegoDemo(punkt),
+    utworzono: dzien,
+    wazneDo: dzien.add(const Duration(days: 1)),
+    tresc: TrescDyzur(
+      punktId: punkt,
+      poczatek: dzien.add(Duration(minutes: minutyZGodziny(od))),
+      koniec: dzien.add(Duration(minutes: minutyZGodziny(doG))),
+    ),
+  );
+}
+
+/// Inwentarz demo (finalny_plan.md, rozdział 9): obie apteki mają Letrox 75.
+/// Sklep na Saskiej Kępie (P06) ma magazyn żywności i higieny.
+/// Wczytywany przy starcie tylko dla punktów z POMOC_APTEKI (patrz main.dart),
+/// bo laptop wysyła GOTOWOŚĆ w imieniu każdej apteki ze swojego inwentarza.
+const inwentarzDemo = <String, List<PozycjaInwentarza>>{
+  'P01': [
+    PozycjaInwentarza(idLeku: 'lewotyroksyna', dawka: '75 µg', ilosc: 3),
+    PozycjaInwentarza(idLeku: 'salbutamol', dawka: '100 µg', ilosc: 2),
+  ],
+  'P10': [
+    PozycjaInwentarza(idLeku: 'lewotyroksyna', dawka: '75 µg', ilosc: 2),
+    PozycjaInwentarza(idLeku: 'metformina', dawka: '500 mg', ilosc: 4),
+  ],
+  // Magazyn zwykłego punktu: żywność i higiena (nazwy z `ui/lista_artykulow.dart`).
+  'P06': [
+    PozycjaInwentarza(idLeku: 'woda 1,5 l', dawka: '', ilosc: 12, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'chleb', dawka: '', ilosc: 6, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'konserwa mięsna', dawka: '', ilosc: 10, kategoria: Kategoria.jedzenie),
+    PozycjaInwentarza(idLeku: 'papier toaletowy', dawka: '', ilosc: 8, kategoria: Kategoria.higiena),
+    PozycjaInwentarza(idLeku: 'mydło', dawka: '', ilosc: 5, kategoria: Kategoria.higiena),
+    PozycjaInwentarza(idLeku: 'pieluchy dla dzieci', dawka: '', ilosc: 3, kategoria: Kategoria.higiena),
+  ],
+};

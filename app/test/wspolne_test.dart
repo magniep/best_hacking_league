@@ -89,13 +89,15 @@ void main() {
       expect(z.idZgloszenia, z.id);
     });
 
-    test('priorytety: zamknięcia > pilne > zwykłe', () {
+    test('priorytety: zamknięcia i PRZEKAZANE > pilne > zwykłe', () {
       int p(Tresc t) => Zdarzenie.nowe(autor: 'a', tresc: t, teraz: _teraz).priorytet;
       final pilne = TrescZlecenie(kategoria: Kategoria.leki, nazwa: 'x', dom: LatLng(52.2, 21.0), pilne: true);
       final zwykle = TrescZlecenie(kategoria: Kategoria.leki, nazwa: 'x', dom: LatLng(52.2, 21.0));
 
       expect(p(const TrescDostarczone(punktId: 'P04')), Priorytet.zamkniecie);
       expect(p(const TrescAnulowane()), Priorytet.zamkniecie);
+      // PRZEKAZANE też najpierw: dalsze apteki szybko widzą, że lek nadano.
+      expect(p(const TrescPrzekazane(punktId: 'P10', kodPaczki: 'P10-K7B')), Priorytet.zamkniecie);
       expect(p(pilne), Priorytet.pilny);
       expect(p(zwykle), Priorytet.zwykly);
     });

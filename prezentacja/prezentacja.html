@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Pomoc sąsiedzka: leki w kryzysie bez internetu</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root {
+    --g: #1B7F3B; --gd: #0E3B20; --gdd: #08261A; --gl: #E7F4EA;
+    --amber: #F4A62A; --ink: #14201A; --mut: #5A6B61; --red: #C8412B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "Ubuntu", "DejaVu Sans", sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .s { width: 1920px; height: 1080px; position: relative; overflow: hidden;
+       page-break-after: always; break-after: page; padding: 96px 120px; }
+  .s:last-child { page-break-after: auto; }
+  .dark { background: radial-gradient(1200px 800px at 85% 10%, #1B7F3B 0%, #0E3B20 45%, #08261A 100%); color: #fff; }
+  .light { background: #fff; }
+  .tint { background: var(--gl); }
+  .num { position: absolute; right: 120px; bottom: 56px; font-size: 26px; color: var(--mut); }
+  .dark .num { color: rgba(255,255,255,.55); }
+  .src { position: absolute; left: 120px; right: 260px; bottom: 50px; font-size: 19px; line-height: 1.45; color: var(--mut); }
+  .dark .src { color: rgba(255,255,255,.6); }
+  .kicker { font-size: 30px; letter-spacing: .14em; text-transform: uppercase; color: var(--g); font-weight: 700; margin-bottom: 26px; }
+  .dark .kicker { color: var(--amber); }
+  h1 { font-size: 96px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 72px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; margin-bottom: 56px; }
+  .hl { color: var(--amber); }
+  .gr { color: var(--g); }
+  .bar { width: 140px; height: 12px; background: var(--amber); border-radius: 6px; margin: 44px 0; }
+
+  /* title */
+  .title h1 { font-size: 116px; max-width: 1500px; }
+  .title .sub { font-size: 44px; color: rgba(255,255,255,.85); max-width: 1400px; line-height: 1.35; }
+  .title .team { position: absolute; left: 120px; bottom: 96px; font-size: 36px; }
+  .title .team b { display: inline-block; border: 3px dashed var(--amber); color: var(--amber); padding: 10px 26px; border-radius: 14px; margin-right: 28px; }
+  .title .pill { position: absolute; right: 120px; bottom: 104px; font-size: 30px; color: rgba(255,255,255,.75); }
+
+  /* example cards */
+  .cards { display: grid; gap: 40px; }
+  .c2 { grid-template-columns: 1fr 1fr; }
+  .c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card { background: #fff; border-radius: 28px; padding: 48px 52px; box-shadow: 0 10px 40px rgba(14,59,32,.12); border-top: 12px solid var(--g); }
+  .card.warn { border-top-color: var(--red); }
+  .card .where { font-size: 30px; color: var(--mut); font-weight: 500; margin-bottom: 14px; }
+  .card .big { font-size: 92px; font-weight: 700; line-height: 1; color: var(--g); margin-bottom: 10px; }
+  .card.warn .big { color: var(--red); }
+  .card .bigl { font-size: 32px; font-weight: 500; margin-bottom: 30px; }
+  .card ul { list-style: none; }
+  .card li { font-size: 32px; line-height: 1.35; padding-left: 36px; position: relative; margin-bottom: 14px; }
+  .card li::before { content: ""; position: absolute; left: 0; top: 15px; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); }
+  .note { font-size: 22px; color: var(--mut); font-style: italic; }
+
+  /* punchline */
+  .tools { display: flex; gap: 36px; margin: 10px 0 70px; }
+  .tool { font-size: 40px; padding: 22px 40px; border-radius: 60px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); position: relative; }
+  .tool::after { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; height: 5px; background: var(--red); transform: rotate(-8deg); border-radius: 3px; }
+  .big-q { font-size: 84px; font-weight: 700; line-height: 1.12; max-width: 1600px; }
+
+  /* roles */
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 44px; }
+  .role { display: flex; gap: 34px; align-items: flex-start; background: var(--gl); border-radius: 26px; padding: 40px 44px; }
+  .role .ic { flex: 0 0 104px; height: 104px; border-radius: 26px; background: var(--g); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .role h3 { font-size: 44px; margin-bottom: 12px; }
+  .role p { font-size: 32px; line-height: 1.35; color: #2B3B32; }
+
+  /* smart */
+  .smart { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .sm { border-left: 12px solid var(--g); padding: 14px 0 14px 40px; }
+  .sm .n { font-size: 30px; color: var(--g); font-weight: 700; margin-bottom: 8px; }
+  .sm h3 { font-size: 46px; margin-bottom: 14px; }
+  .sm p { font-size: 31px; line-height: 1.4; color: #34443B; }
+
+  /* demo */
+  .steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 70px; margin-top: 10px; }
+  .steps li { counter-increment: st; font-size: 36px; line-height: 1.3; padding-left: 84px; position: relative; min-height: 64px; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: -6px; width: 60px; height: 60px; border-radius: 50%; background: var(--amber); color: var(--gdd); font-weight: 700; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+  .laptops { display: flex; gap: 28px; margin-bottom: 56px; }
+  .lap { font-size: 32px; padding: 18px 30px; border-radius: 16px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); }
+  .lap b { color: var(--amber); }
+
+  /* table */
+  table { border-collapse: collapse; font-size: 40px; }
+  th, td { padding: 18px 44px; text-align: center; }
+  thead th { font-size: 28px; color: var(--mut); font-weight: 500; border-bottom: 3px solid var(--g); }
+  tbody td:first-child { font-weight: 700; color: var(--g); text-align: left; }
+  tbody tr:nth-child(odd) td { background: var(--gl); }
+  .ok { font-weight: 700; }
+  .t { font-size: 28px; color: var(--mut); display: block; margin-top: 4px; }
+
+  /* honest / next */
+  .list { list-style: none; }
+  .list li { display: flex; gap: 30px; align-items: flex-start; margin-bottom: 40px; }
+  .list .mk { flex: 0 0 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; margin-top: 2px; }
+  .list h3 { font-size: 42px; margin-bottom: 6px; }
+  .list p { font-size: 31px; line-height: 1.35; color: #3A4A41; }
+  .dark .list p { color: rgba(255,255,255,.8); }
+</style>
+</head>
+<body>
+
+<!-- 1. Tytuł -->
+<section class="s dark title">
+  <div class="kicker" style="margin-top:80px">Cyfrowa Tarcza · Systemy odporne na kryzys</div>
+  <h1>Pomoc sąsiedzka:<br><span class="hl">leki, żywność, higiena</span><br>w kryzysie bez internetu</h1>
+  <div class="bar"></div>
+  <div class="sub">Sąsiedzi rozwożą leki z aptek oraz żywność i środki higieny z punktów pomocy, przy okazji swoich codziennych tras. Bez serwera, przez Bluetooth.</div>
+  <div class="team"><b>[Nazwa drużyny]</b></div>
+  <div class="pill">Best Hacking League 2026</div>
+</section>
+
+<!-- 2. Służby nie nadążają -->
+<section class="s tint">
+  <div class="kicker">Problem</div>
+  <h2>W kryzysie służby <span style="color:var(--red)">nie nadążają</span></h2>
+  <div class="cards c2">
+    <div class="card warn">
+      <div class="where">Walencja, Hiszpania · powódź 2024</div>
+      <div class="big">230+</div>
+      <div class="bigl">ofiar śmiertelnych</div>
+      <ul>
+        <li>Leki były: insuliny, heparyny. Nie było jak ich rozdać.</li>
+        <li>Państwo przez kilka dni mobilizowało wojsko i policję.</li>
+        <li>Tysiące wolontariuszy zorganizowały się same.</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <div class="where">Houston, USA · huragan Harvey 2017</div>
+      <div class="big">911</div>
+      <div class="bigl">przeciążone, ludzie nie mogli się dodzwonić</div>
+      <ul>
+        <li>Wołali o pomoc w aplikacji Zello.</li>
+        <li>Zdalni wolontariusze spisywali zgłoszenia w arkuszu Google.</li>
+        <li>Cywile na łodziach (Cajun Navy): 8–10 tys. uratowanych <span class="note">(szacunek członka grupy)</span>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Źródła: EFE/Infobae, PreventionWeb, Euronews; en.wikipedia.org/wiki/2024_Spanish_floods · Yes! Magazine, FEMA; en.wikipedia.org/wiki/Hurricane_Harvey, en.wikipedia.org/wiki/Cajun_Navy</div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3. Ludzie pomagają ludziom -->
+<section class="s tint">
+  <div class="kicker">Co dzieje się zawsze</div>
+  <h2>Ludzie pomagają ludziom. <span class="gr">W każdej katastrofie.</span></h2>
+  <div class="cards c3">
+    <div class="card">
+      <div class="where">Kobe, Japonia · trzęsienie ziemi 1995</div>
+      <div class="big">70%+</div>
+      <div class="bigl">uratowanych z gruzów uratowali sąsiedzi</div>
+      <ul><li>Ponad milion wolontariuszy.</li></ul>
+    </div>
+    <div class="card">
+      <div class="where">Nowy Orlean, USA · Katrina 2005</div>
+      <div class="big" style="font-size:76px;padding:8px 0">łodzie</div>
+      <div class="bigl">cywile ruszyli sami, zanim dotarło państwo</div>
+      <ul><li>Tak powstała Cajun Navy.</li></ul>
+    </div>
+    <div class="card">
+      <div class="where">Polska · Widzialna Ręka 2020</div>
+      <div class="big">80 tys.</div>
+      <div class="bigl">członków głównej grupy</div>
+      <ul><li>Ponad 150 grup lokalnych.</li><li>Sąsiedzi robili zakupy seniorom na kwarantannie.</li></ul>
+    </div>
+  </div>
+  <div style="margin-top:56px;font-size:50px;font-weight:700;line-height:1.25">Ludzie będą potrzebować pomocy. <span class="gr">I będą gotowi ją dać.</span></div>
+  <div class="src">Źródła: IISEE, nippon.com; en.wikipedia.org/wiki/Great_Hanshin_earthquake · en.wikipedia.org/wiki/Cajun_Navy · OKO.press, Notes from Poland (notesfrompoland.com)</div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4. Puenta -->
+<section class="s dark">
+  <div class="kicker" style="margin-top:40px">Czego brakuje</div>
+  <div class="big-q" style="margin-bottom:60px">Chętnych nie brakuje.<br>Brakuje <span class="hl">koordynacji</span>.</div>
+  <div style="font-size:36px;color:rgba(255,255,255,.8);margin-bottom:28px">Wszędzie szła przez narzędzia, które wymagają internetu:</div>
+  <div class="tools"><span class="tool">Facebook</span><span class="tool">Zello</span><span class="tool">Arkusz Google</span></div>
+  <div class="big-q" style="font-size:64px">Gdy padnie prąd i sieć, to też pada.<br><span class="hl">My dajemy koordynację bez internetu.</span></div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5. Rozwiązanie -->
+<section class="s light">
+  <div class="kicker">Rozwiązanie</div>
+  <h2>Sztafeta: paczka jedzie z ludźmi,<br>którzy <span class="gr">i tak tamtędy jadą</span></h2>
+  <svg width="1680" height="430" viewBox="0 0 1680 430" style="display:block;margin-top:10px">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F4A62A"/></marker>
+    </defs>
+    <!-- arrows -->
+    <g stroke="#F4A62A" stroke-width="10" fill="none" stroke-dasharray="4 22" stroke-linecap="round" marker-end="url(#ar)">
+      <path d="M250,170 C350,90 420,90 510,160"/>
+      <path d="M700,170 C800,90 870,90 960,160"/>
+      <path d="M1150,170 C1250,90 1320,90 1410,160"/>
+    </g>
+    <g font-family="Ubuntu, sans-serif" font-size="27" fill="#5A6B61" text-anchor="middle">
+      <text x="380" y="70">kurier A</text><text x="380" y="102" font-size="23">jedzie do pracy</text>
+      <text x="830" y="70">kurier B</text><text x="830" y="102" font-size="23">wraca z zakupów</text>
+      <text x="1280" y="70">kurier C</text><text x="1280" y="102" font-size="23">wraca do domu</text>
+    </g>
+    <!-- nodes -->
+    <g font-family="Ubuntu, sans-serif" text-anchor="middle">
+      <rect x="40" y="150" width="210" height="170" rx="28" fill="#1B7F3B"/>
+      <path d="M125,195 h40 v28 h28 v40 h-28 v28 h-40 v-28 h-28 v-40 h28z" fill="#fff"/>
+      <text x="145" y="370" font-size="38" font-weight="700" fill="#14201A">Apteka / sklep</text>
+      <text x="145" y="408" font-size="26" fill="#5A6B61">pakuje paczkę</text>
+
+      <rect x="490" y="150" width="210" height="170" rx="28" fill="#E7F4EA" stroke="#1B7F3B" stroke-width="5"/>
+      <path d="M555,290 v-60 l40,-35 l40,35 v60 z" fill="#1B7F3B"/><rect x="583" y="255" width="24" height="35" fill="#E7F4EA"/>
+      <text x="595" y="370" font-size="38" font-weight="700" fill="#14201A">Punkt</text>
+      <text x="595" y="408" font-size="26" fill="#5A6B61">dyżurny przyjmuje</text>
+
+      <rect x="940" y="150" width="210" height="170" rx="28" fill="#E7F4EA" stroke="#1B7F3B" stroke-width="5"/>
+      <path d="M1005,290 v-60 l40,-35 l40,35 v60 z" fill="#1B7F3B"/><rect x="1033" y="255" width="24" height="35" fill="#E7F4EA"/>
+      <text x="1045" y="370" font-size="38" font-weight="700" fill="#14201A">Punkt</text>
+      <text x="1045" y="408" font-size="26" fill="#5A6B61">przesiadka</text>
+
+      <rect x="1390" y="150" width="250" height="170" rx="28" fill="#F4A62A"/>
+      <circle cx="1515" cy="210" r="26" fill="#08261A"/><path d="M1465,295 c0,-40 20,-55 50,-55 s50,15 50,55z" fill="#08261A"/>
+      <text x="1515" y="370" font-size="38" font-weight="700" fill="#14201A">Odbiorca</text>
+      <text x="1515" y="408" font-size="26" fill="#5A6B61">odbiór na hasło 4 cyfry</text>
+    </g>
+  </svg>
+  <div style="display:flex;gap:60px;margin-top:40px;font-size:34px">
+    <div><b class="gr">Źródło:</b> leki tylko z apteki, żywność i higiena z punktu z magazynem. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
+  </div>
+  <div style="display:flex;gap:60px;margin-top:22px;font-size:34px">
+    <div><b class="gr">Bez serwera i internetu:</b> dane jadą w urządzeniach ludzi, wymiana przez Bluetooth przy spotkaniu</div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6. Role -->
+<section class="s light">
+  <div class="kicker">Jak to działa</div>
+  <h2>Cztery role, każda ma <span class="gr">jeden prosty ekran</span></h2>
+  <div class="roles">
+    <div class="role">
+      <div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="7" r="4.5"/><path d="M3 22c0-5 4-8 9-8s9 3 9 8z"/></svg></div>
+      <div><h3>Zgłaszający</h3><p>Chory albo sąsiad w jego imieniu. Wybiera lek, żywność albo higienę i punkt przy domu, dostaje hasło odbioru.</p></div>
+    </div>
+    <div class="role">
+      <div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></div>
+      <div><h3>Apteka albo magazyn punktu</h3><p>Raz wpisuje stan. Resztę robi aplikacja, obsługa widzi tylko „Spakuj”.</p></div>
+    </div>
+    <div class="role">
+      <div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M3 7h12v9H3zM15 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg></div>
+      <div><h3>Kurier</h3><p>Wpisuje swoją stałą trasę. Dostaje pytanie „Zabierzesz paczkę?”: „Biorę” albo „Nie dam rady”.</p></div>
+    </div>
+    <div class="role">
+      <div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="#fff"><path d="M3 21V10l9-7 9 7v11h-6v-7H9v7z"/></svg></div>
+      <div><h3>Dyżurny punktu</h3><p>Przyjmuje paczkę. Wydaje ją kurierowi albo, na hasło, odbiorcy.</p></div>
+    </div>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7. Co jest sprytne -->
+<section class="s light">
+  <div class="kicker">Co jest sprytne</div>
+  <h2>Wszystko bez dyspozytora</h2>
+  <div class="smart">
+    <div class="sm"><div class="n">01</div><h3>Wybór źródła</h3><p>Gotowe apteki i magazyny czekają tym dłużej, im są dalej. Wygrywa najbliższa, reszta wycofuje się sama.</p></div>
+    <div class="sm"><div class="n">02</div><h3>Trasa z przesiadkami</h3><p>Rutyny to rozkład jazdy. Algorytm CSA (jak w planerach komunikacji) układa drogę przez otwarte punkty.</p></div>
+    <div class="sm"><div class="n">03</div><h3>Kurier główny i rezerwowy</h3><p>Gdy główny nie przyjdzie, paczkę bierze rezerwowy. Każde urządzenie liczy to samo z tych samych danych.</p></div>
+    <div class="sm"><div class="n">04</div><h3>Punkt wydaje paczkę raz</h3><p>Dyżurny jest jedynym świadkiem ruchu paczki. Nie ma dubli, odbiorca widzi oś czasu.</p></div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8. Demo -->
+<section class="s dark">
+  <div class="kicker" style="margin-top:20px">Demo na żywo</div>
+  <h1 style="margin-bottom:44px">Wi‑Fi <span class="hl">wyłączone</span>.<br>Tylko Bluetooth.</h1>
+  <div class="laptops">
+    <div class="lap"><b>Laptop A</b> zgłaszający</div>
+    <div class="lap"><b>Laptop B</b> apteki i dyżurni</div>
+    <div class="lap"><b>Laptop C</b> kurierzy</div>
+  </div>
+  <ol class="steps">
+    <li>Formularz: Leki, Żywność, Higiena. Sąsiad zgłasza Letrox 75 dla sąsiadki z Żoliborza</li>
+    <li>Dwie apteki gotowe, nadaje bliższa, dalsza się wycofuje</li>
+    <li>Kurier główny nie przychodzi, bierze rezerwowy</li>
+    <li>Przesiadki przez dwa punkty, odbiór na hasło</li>
+  </ol>
+  <div class="num">8</div>
+</section>
+
+<!-- 9. Symulacja -->
+<section class="s light">
+  <div class="kicker">Symulacja Warszawy</div>
+  <h2 style="margin-bottom:40px">Im więcej sąsiadów, <span class="gr">tym więcej leków dociera</span></h2>
+  <div style="display:flex;gap:56px;align-items:flex-start">
+    <div style="flex:0 0 820px">
+      <table>
+        <thead><tr><th style="text-align:left">sąsiadów<br>z trasami</th><th>wszyscy<br>przychodzą</th><th>20% kurierów<br>nie przychodzi</th></tr></thead>
+        <tbody>
+          <tr><td>15</td><td><span class="ok">15%</span><span class="t">20 h</span></td><td><span class="ok">15%</span><span class="t">20 h</span></td></tr>
+          <tr><td>30</td><td><span class="ok">43%</span><span class="t">25 h</span></td><td><span class="ok">35%</span><span class="t">24 h</span></td></tr>
+          <tr><td>60</td><td><span class="ok">83%</span><span class="t">27 h</span></td><td><span class="ok">73%</span><span class="t">29 h</span></td></tr>
+          <tr><td>120</td><td><span class="ok">95%</span><span class="t">24 h</span></td><td><span class="ok">83%</span><span class="t">24 h</span></td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:27px;line-height:1.4;color:var(--mut);margin-top:34px">
+        <b style="color:var(--ink)">%</b> leków w punkcie przy domu w 3 dni, pod spodem mediana czasu.<br>Prawdziwa logika aplikacji, 40 zgłoszeń, jedno losowe miasto.
+      </div>
+    </div>
+    <div style="flex:1">
+      <img src="mapa.png" style="width:100%;border-radius:22px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.25)">
+      <div style="font-size:24px;color:var(--mut);margin-top:14px">Poniedziałek 17:30, 60 sąsiadów: 27 paczek w sztafecie.</div>
+    </div>
+  </div>
+  <div class="num">9</div>
+</section>
+
+
+<!-- 10. Uczciwie -->
+<section class="s light">
+  <div class="kicker">Uczciwie</div>
+  <h2>Czego to <span style="color:var(--red)">nie robi</span></h2>
+  <ul class="list">
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Godziny, nie minuty</h3><p>Nie zastępuje 112. Gdy nie ma trasy, mówi to wprost i wskazuje aptekę oraz 112.</p></div></li>
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Leki tylko z aptek</h3><p>Bez leków kontrolowanych. Nie rozdajemy leków, tylko je rozwozimy.</p></div></li>
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Bez serwera nie wykluczymy każdej kolizji</h3><p>Najgorzej: pusty przejazd albo zapasowa paczka. Nigdy pacjent bez leku.</p></div></li>
+    <li><span class="mk" style="background:#FBE3DE;color:var(--red)">!</span><div><h3>Prototyp zakłada uczciwość</h3><p>Nie jest odporny na złośliwych użytkowników. Zabezpieczenia są w planie.</p></div></li>
+  </ul>
+  <div class="num">10</div>
+</section>
+
+<!-- 11. Co dalej -->
+<section class="s dark">
+  <div class="kicker" style="margin-top:10px">Co dalej</div>
+  <h2>Laptopy to demo.<br><span class="hl">Telefony to nie problem.</span></h2>
+  <ul class="list">
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Android</h3><p>Ten sam kod Flutter. Podmieniamy tylko warstwę przesyłania na Google Nearby Connections.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">2</span><div><h3>Android i iPhone razem</h3><p>Wspólna warstwa Bluetooth Low Energy. Uczciwie: iPhone w tle ogranicza Bluetooth.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Więcej kategorii i magazyny pomocy</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Ta sama sztafeta.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Serwer, gdy wraca internet. Bezpieczeństwo.</h3><p>Certyfikat dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
+  </ul>
+  <div class="num">11</div>
+</section>
+
+</body>
+</html>

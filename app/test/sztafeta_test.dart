@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pomoc_sasiedzka/dane/haslo_odbioru.dart';
 import 'package:pomoc_sasiedzka/dane/inwentarz.dart';
+import 'package:pomoc_sasiedzka/dane/model.dart';
 import 'package:pomoc_sasiedzka/dane/zdarzenie.dart';
 import 'package:pomoc_sasiedzka/ui/components/dose_input.dart';
 import 'package:pomoc_sasiedzka/ui/lista_lekow.dart';

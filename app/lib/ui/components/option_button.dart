@@ -11,6 +11,8 @@ class OptionButton extends StatelessWidget {
     this.selected = false,
     this.icon,
     this.outlined = false,
+    this.dense = false,
+    this.fontSize = 20,
   });
 
   final String label;
@@ -19,6 +21,11 @@ class OptionButton extends StatelessWidget {
 
   /// Przezroczysty z szarą obwódką: do użycia na ciemnoszarym tle karty.
   final bool outlined;
+
+  /// Ściśnięty: małe marginesy i brak minimalnej wysokości 60, żeby przycisk
+  /// zmieścił się w niskim pasku (ekran startowy).
+  final bool dense;
+  final double fontSize;
   final VoidCallback onPressed;
 
   @override
@@ -30,16 +37,26 @@ class OptionButton extends StatelessWidget {
         foregroundColor: selected ? Colors.black : Colors.white,
         elevation: 0,
         side: outlined && !selected ? const BorderSide(color: Color(0xFF6E6E6E), width: 1.5) : BorderSide.none,
-        minimumSize: const Size(64, 60),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+        minimumSize: dense ? const Size(48, 32) : const Size(64, 60),
+        padding: dense
+            ? const EdgeInsets.symmetric(horizontal: 14, vertical: 2)
+            : const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+        tapTargetSize: dense ? MaterialTapTargetSize.shrinkWrap : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        textStyle: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 26), const SizedBox(width: 10)],
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: dense ? 1 : null,
+              overflow: dense ? TextOverflow.ellipsis : null,
+            ),
+          ),
         ],
       ),
     );

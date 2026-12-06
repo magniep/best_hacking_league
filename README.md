@@ -125,6 +125,7 @@ Docelowy przepływ jest opisany w [`finalny_plan.md`](finalny_plan.md) (rozdzia�
 - **Miejsce zapisu** to `MagazynZdarzen` z `app/lib/dane/magazyn_zdarzen.dart`. Działa jedna implementacja, `MagazynWPamieci`: zwykły słownik „ID → zdarzenie" w pamięci programu. Cała aplikacja dostaje go przez `provider` (ustawiane w `app/lib/main.dart`).
 - **Dane startowe.** Przy uruchomieniu `main.dart` wczytuje dane demo z `app/lib/dane/dane_demo.dart`: 10 punktów przekazania, 8 rutyn i 9 dyżurów (dwie apteki z dyżurem: Kabaty P01 i Grochów P10). Mają stałe ID (`demo-...`), więc na każdym laptopie są identyczne.
 - **Zapis z formularza** idzie przez `zapiszIWroc` w `app/lib/ui/zapis.dart`, które tworzy `Zdarzenie.nowe(...)` i woła `magazyn.dodaj(...)`. Dodanie zdarzenia o ID, które już jest, nic nie zmienia.
+- **Terminy ważności** (`app/lib/dane/waznosc.dart`): co 10 s `Synchronizator` usuwa przeterminowane zdarzenia, a magazyn nie przyjmuje ich od sąsiadów. Rutyna i dyżur żyją 7 dni (aktywna aplikacja odnawia rutynę), REZYGNACJA też 7 dni i zostaje, dopóki jest w bazie to, co wycofuje. Zdarzenia jednego zgłoszenia znikają razem: bez nadania po 48 h, zamknięte po terminie ostatniego zdarzenia, a paczka w drodze najwyżej po 14 dniach. Liczy się zegar aplikacji, więc przesunięcie zegara demo o dni też sprząta.
 - **Autor zdarzenia** to losowe ID tego urządzenia (`app/lib/dane/urzadzenie.dart`), nadawane przy każdym uruchomieniu.
 - **Skrót bazy** do synchronizacji to SHA-256 z posortowanych ID zdarzeń (`skrotZbioru`). Dwa urządzenia z tymi samymi zdarzeniami mają ten sam skrót.
 
@@ -185,6 +186,7 @@ Zdarzenia mają ten sam format co w aplikacji, więc laptop z aplikacją widzi j
 | `POMOC_SASIEDZI=CC:15:31:06:D6:1D` | wymieniaj się tylko z podanymi adresami (po przecinku), zamiast ze wszystkimi sparowanymi |
 | `POMOC_TCP_PORT=4000` | dodatkowo serwer w sieci lokalnej; sąsiad podaje wtedy adres `tcp:IP:4000` |
 | `POMOC_BEZ_BLUETOOTH=1` | tylko sieć lokalna, bez Bluetootha |
+| `POMOC_APTEKI=P01,P10` | laptop działa w imieniu tych aptek: dostaje ich inwentarz demo i sam wysyła za nie GOTOWOŚĆ do pasujących zgłoszeń. `P06` (Sklep – Saska Kępa) to magazyn żywności i higieny, np. `POMOC_APTEKI=P01,P10,P06` |
 
 Dwie kopie aplikacji na jednym laptopie (do prób bez drugiego komputera):
 

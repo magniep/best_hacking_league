@@ -44,15 +44,18 @@ enum TypZdarzenia {
   punktPusty,
 }
 
-/// Kategorie z dużych przycisków w kroku 1 zgłoszenia.
-enum Kategoria { leki, woda, jedzenie, dziecko, inne }
+/// Kategoria zgłoszenia. W formularzu są do wyboru trzy: leki, jedzenie (żywność)
+/// i higiena; pozostałe zostały ze starszej wersji (patrz `logika/kategorie.dart`).
+/// Nowe wartości dopisujemy NA KOŃCU.
+enum Kategoria { leki, woda, jedzenie, dziecko, inne, higiena }
 
 /// Priorytety wymiany: wyższy jedzie pierwszy przy spotkaniu urządzeń.
 abstract final class Priorytet {
   static const zwykly = 0;
   static const pilny = 1;
 
-  /// Zamknięcia (DOSTARCZONE, ANULOWANE) najpierw, żeby nikt nie jechał na próżno.
+  /// Zamknięcia (DOSTARCZONE, ANULOWANE) i PRZEKAZANE najpierw: nikt nie jedzie
+  /// na próżno, a dalsze apteki szybko widzą, że lek już nadano, i się wycofują.
   static const zamkniecie = 2;
 }
 
@@ -150,11 +153,14 @@ Duration domyslnaWaznosc(TypZdarzenia typ) => switch (typ) {
       TypZdarzenia.rutyna => const Duration(days: 7),
       TypZdarzenia.dyzur => const Duration(days: 7),
       TypZdarzenia.zlecenie => const Duration(hours: 48),
+      // Tyle co rutyna i dyżur, które wycofuje (dane/waznosc.dart i tak trzyma
+      // rezygnację, dopóki jej cel jest w bazie).
+      TypZdarzenia.rezygnacja => const Duration(days: 7),
       _ => const Duration(hours: 72),
     };
 
 int domyslnyPriorytet(Tresc tresc) => switch (tresc) {
-      TrescDostarczone() || TrescAnulowane() => Priorytet.zamkniecie,
+      TrescDostarczone() || TrescAnulowane() || TrescPrzekazane() => Priorytet.zamkniecie,
       TrescZlecenie(pilne: true) => Priorytet.pilny,
       _ => Priorytet.zwykly,
     };
@@ -278,10 +284,12 @@ class TrescZlecenie extends Tresc {
   /// zgłaszający na hasło. Zapisany na stałe, żeby każdy telefon liczył to samo.
   final String? punktDocelowy;
 
-  /// Lek ze słownika (`lista_lekow.dart`): substancja czynna.
+  /// Lek ze słownika (`lista_lekow.dart`): substancja czynna. Przy żywności
+  /// i higienie: pozycja z `lista_artykulow.dart`, np. „woda 1,5 l”.
   final String? idLeku;
 
-  /// Dawka, np. „75 µg”. Razem z `idLeku` służy do dopasowania z inwentarzem apteki.
+  /// Dawka, np. „75 µg”. Razem z `idLeku` służy do dopasowania z inwentarzem.
+  /// Przy żywności i higienie null (w inwentarzu pusty napis).
   final String? dawka;
 
   /// Liczba opakowań.
