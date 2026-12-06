@@ -8,9 +8,10 @@ integracji każdy pracuje na atrapach, więc nikt nie czeka na nikogo.
 
 Obowiązuje zamiast podziału na 4 osoby niżej (ten zostaje jako tło). Zakres według
 [`finalny_plan.md`](../finalny_plan.md). Podział idzie wzdłuż drogi paczki:
-**osoba A** odpowiada za wszystko do nadania w aptece i za oś czasu zgłaszającego,
-**osoba B** za sztafetę od pierwszego punktu do wydania na hasło. Każdy pracuje
-głównie w swoich plikach, styk jest w kilku miejscach opisanych niżej.
+**osoba A** odpowiada za aptekę, zgłaszającego, punkt docelowy (przyjęcie i odbiór
+na hasło) i prezentację, **osoba B** za sztafetę i kurierów. Każdy pracuje głównie
+w swoich plikach, styk jest w kilku miejscach opisanych niżej. Szacunek: ok. 13–15 h
+pracy na osobę.
 
 **Zasada dla logiki:** wszystko w `app/lib/logika/` jako czyste funkcje bez importów
 Fluttera (`package:flutter/...`, `BuildContext`, `ChangeNotifier`). Wejście to lista
@@ -37,52 +38,57 @@ Punkty 2–4 są zrobione (sprawdzone samym Dartem), został punkt 1.
    `stanPaczki` jest już w `lib/logika/sztafeta.dart` (z testami), planer to
    istniejący interfejs `Planer` w `lib/logika/planer.dart`.
 
-### Osoba A: apteka, zgłaszający, dane
+### Osoba A: apteka, zgłaszający, punkt docelowy, prezentacja
 
 | # | Zadanie | Pliki |
 |---|---|---|
 | A1 | Inwentarz demo P01 i P10 wczytywany przy starcie | `dane/inwentarz.dart`, `main.dart` |
-| A2 | Wybór apteki: `czyZglosicGotowosc`, `terminApteki`, rezerwacje (stan − GOTOWOŚCI), wycofanie po cudzym PRZEKAZANE | nowy `logika/wybor_apteki.dart` + testy |
-| A3 | Automatyczna GOTOWOŚĆ: aplikacja apteki sama wysyła `oferta` po nowym zgłoszeniu | `logika/`, podpięcie do magazynu / `Synchronizator` |
-| A4 | Ekran farmaceuty: „Spakuj X dla zgłoszenia Y” → „Nadane” (PRZEKAZANE + kod `P10-K7B`) / „Nie mam” | nowy `ui/ekran_apteki.dart` (rozbudowa ekranu inwentarza) |
-| A5 | Oś czasu zgłaszającego: od „Apteka potwierdziła” do „Odebrane”, „brak apteki”, „brak trasy” | nowy `ui/os_czasu.dart` |
-| A6 | Sprawdzanie autorów zdarzeń: OFERTA tylko z apteki, ruch paczki tylko od dyżurnego | `logika/walidacja.dart` |
-| A7 | Pomost: PRZEKAZANE wysyłane przed zwykłymi zdarzeniami | `pomost/pomost_bluetooth.py` |
-| A8 | Dokumentacja: `ustalenia.md`, przeniesienie `debata.md` na `main` | docs |
+| A2 | Wybór apteki: `czyZglosicGotowosc`, `terminApteki`, rezerwacje, wycofanie po cudzym PRZEKAZANE | `logika/wybor_apteki.dart` + testy |
+| A3 | Automatyczna GOTOWOŚĆ po nowym zgłoszeniu (trasa z atrapy planera do czasu B1) | `logika/`, podpięcie do magazynu |
+| A4 | Ekran farmaceuty: „Spakuj”, potem „Nadane” (PRZEKAZANE i kod `P10-K7B`) albo „Nie mam”; „Nie wysyłaj” | `ui/ekran_apteki.dart` |
+| A5 | Dyżurny (przeniesione od B): „Przyjmij” (kod → PRZEKAZANE) i wydanie na hasło (kod i hasło → DOSTARCZONE) | `ui/dyzurny_przyjmij.dart`, `ui/dyzurny_odbior.dart` (zakładki) |
+| A6 | Oś czasu zgłaszającego, „brak apteki”, „brak trasy” | `ui/os_czasu.dart` |
+| A7 | Pomost: PRZEKAZANE przed zwykłymi zdarzeniami; tryb TCP na Windowsie, jeśli demo go wymaga (wtedy też `main.dart`, który dziś uruchamia pomost tylko na Linuksie, i zmiana „tylko Linux” w planie) | `pomost/pomost_bluetooth.py` |
+| A8 | Prezentacja (od ok. 8:00) i dokumentacja: `ustalenia.md`, `debata.md` na `main` (`technologie.md` jest już zrobione) | docs, slajdy |
 
-### Osoba B: sztafeta i punkty
+### Osoba B: sztafeta i kurierzy
 
 | # | Zadanie | Pliki |
 |---|---|---|
-| B1 | Planer CSA z dyżurami, startem od „teraz − 30 min”, wykluczeniami (REZYGNACJA kurs + dzień) i ustalonymi remisami, zamiast `PlanerBezPrzesiadek` | `logika/planer.dart` + testy |
-| B2 | `stanPaczki`, `glownyIRezerwowy`, `zapowiedzi`, `doWydania` | nowy `logika/sztafeta.dart` + testy |
-| B3 | Odnawianie rutyn co 2 dni (nowa RUTYNA + REZYGNACJA starej, ten sam kurs), pytanie „czy dalej jeździsz?” | `logika/rutyny.dart` |
-| B4 | Ekran kuriera: powiadomienie główne z „Biorę” / „Nie dam rady”, zapasowe, zapowiedzi, „Nikogo nie ma” | nowy `ui/ekran_kuriera.dart`, `ui/moje_zadanie.dart` |
-| B5 | Ekran dyżurnego: „Do wydania” (kod + kurs → ODEBRANE z `idKursu`), „Przyjmij” (PRZEKAZANE), „W punkcie”, wydanie na hasło (DOSTARCZONE) | nowy `ui/ekran_dyzurnego.dart`, rozbudowa `ui/pomoc_w_punkcie_formularz.dart` |
-| B6 | Mapa offline: punkty, zaznaczenie domu, wybór punktów rutyny. Tylko jeśli B1–B5 są gotowe; pierwsza do wycięcia | `map/`, `ui/components/point_picker.dart` |
-| B7 | Ustawienie łańcucha A–B–C na 3 laptopach (`POMOC_SASIEDZI`) i próba demo | README |
-
-Logika jest cięższa u B (CSA), dlatego A ma dokumentację, walidację i pomost.
+| B1 | Planer CSA: dyżury, start od „teraz − 30 min”, wykluczenia (REZYGNACJA z kursem i dniem), ustalone remisy | `logika/planer.dart` + testy |
+| B2 | `glownyIRezerwowy`, `zapowiedzi`, `doWydania` (`stanPaczki` już jest) | `logika/sztafeta.dart` + testy |
+| B3 | Ekran kuriera: powiadomienie główne z „Biorę” / „Nie dam rady”, zapasowe, zapowiedzi, „Nikogo nie ma” | `ui/ekran_kuriera.dart`, `ui/moje_zadanie.dart` |
+| B4 | Dyżurny: zakładki „Do wydania” (kod i kurs → ODEBRANE z `idKursu`) i „W punkcie” | `ui/dyzurny_do_wydania.dart`, `ui/dyzurny_w_punkcie.dart` (zakładki) |
+| B5 | Walidacja autorów (przeniesione od A): OFERTA tylko z apteki, ruch paczki tylko od dyżurnego | `logika/walidacja.dart` + testy |
+| B6 | Odnawianie rutyn co 2 dni, pytanie „czy dalej jeździsz?” | `logika/rutyny.dart` |
+| B7 | Łańcuch A–B–C na 3 laptopach, próba demo i **nagranie zapasowe** (9:00–11:00) | README |
+| B8 | Mapa offline, tylko jeśli wszystko inne działa | `map/`, `ui/components/point_picker.dart` |
 
 ### Punkty styku
 
-- **A potrzebuje od B:** `stanPaczki(zdarzenia, idZgloszenia)` (w punkcie X / u kuriera /
-  dostarczona) do osi czasu i `planer.zaplanuj(...)` do szacowanego czasu dostawy.
-  Do czasu gotowości A używa atrapy z tymi samymi parametrami.
-- **B potrzebuje od A:** nic na start. Paczka „pojawia się” w punkcie przez zdarzenie
-  PRZEKAZANE, które B wpisuje sobie w danych testowych.
-- **Wspólne pliki:** `ui/ekran_startowy.dart` (każdy dodaje tylko swój przycisk)
-  i `main.dart` (każdy dodaje swój provider). Konflikty będą małe.
-- **Gałęzie:** `apteka` i `sztafeta`, scalanie do `main` co 2–3 h, po testach.
+- **A potrzebuje od B:** `planer.zaplanuj(...)` do szacowanego czasu na osi czasu
+  i do „mam trasę” w A3. Do czasu B1 A używa atrapy `PlanerBezPrzesiadek` (ten sam
+  interfejs). `stanPaczki(zdarzenia, idZgloszenia)` jest już gotowe
+  (`logika/sztafeta.dart`).
+- **B potrzebuje od A:** nic na start. B wpisuje sobie PRZEKAZANE w danych testowych.
+- **Ekran dyżurnego:** `ui/ekran_dyzurnego.dart` to tylko szkielet zakładek, robi go A
+  na początku. Każda zakładka jest w osobnym pliku (wyżej), więc przy scalaniu nie ma
+  konfliktów.
+- **Wspólne pliki** `ui/ekran_startowy.dart` i `main.dart`: każdy dopisuje tylko swój
+  przycisk albo provider.
+- **Gałęzie:** `apteka` i `sztafeta`, scalanie do `main` co 2–3 h, zawsze po testach.
 
-### Kolejność i punkty kontrolne
+### Punkty kontrolne
 
-1. Po ok. 3 h: A ma A1–A3, B ma B1–B2 (logika z testami).
-2. Po ok. 6 h: ekrany A4–A5 i B4–B5 są scalone.
-3. Integracja: wspólna próba scenariusza z rozdziału 9 planu. Poprawia osoba, do
-   której należy dany krok demo.
-4. Przy braku czasu tniemy kolejno: B6 (mapa), A6 (walidacja), B3 (odnawianie),
-   zapowiedzi.
+1. Ok. 3 h: A ma A1–A3, B ma B1–B2, z testami.
+2. Ok. 6 h: A ma A4–A6, B ma B3–B5. Wszystko scalone.
+3. 6:00–9:00: integracja i scenariusz demo z rozdziału 9 planu. Każdy krok poprawia
+   jego właściciel.
+4. 9:00–11:00: B robi próbę demo i nagranie zapasowe, A kończy prezentację.
+5. 11:45: prezentacja wysłana mailem.
+
+**Kolejność cięć przy opóźnieniu:** B8 (mapa), potem B5 (walidacja), potem B6
+(odnawianie), potem zapowiedzi z B2.
 
 ## Wspólna część: gotowa w `app/`
 
