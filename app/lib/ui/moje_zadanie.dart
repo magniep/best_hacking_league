@@ -74,14 +74,26 @@ String _zaIle(Duration d) {
     for (final z in moje)
       if (z.tresc case TrescRezygnacja(:final idZdarzenia)) idZdarzenia,
   };
-  // Zgłoszenia, przy których już coś zrobiłem po „Biorę” albo które są zamknięte.
-  final zakonczone = {
+  // Zgłoszenia zamknięte (dostarczone albo anulowane).
+  final zamkniete = {
     for (final z in zdarzenia)
-      if (z.idZgloszenia != null &&
-          (z.typ == TypZdarzenia.dostarczone ||
-              z.typ == TypZdarzenia.anulowane ||
-              (z.typ == TypZdarzenia.przekazane && z.autor == autor)))
+      if (z.idZgloszenia != null && (z.typ == TypZdarzenia.dostarczone || z.typ == TypZdarzenia.anulowane))
         z.idZgloszenia!,
+  };
+
+  // Ruch paczek zapisuje tylko dyżurny punktu (finalny_plan.md, rozdział 3), więc
+  // o tym, co się stało z paczką, mówią zdarzenia dyżurnych, a nie kuriera:
+  // (zgłoszenie, punkt) -> ID kursu, któremu dyżurny wydał paczkę z tego punktu.
+  final wydane = <(String, String), String?>{
+    for (final z in zdarzenia)
+      if (z.idZgloszenia != null && z.tresc is TrescOdebrane)
+        (z.idZgloszenia!, (z.tresc as TrescOdebrane).punktId): (z.tresc as TrescOdebrane).idKursu,
+  };
+  // (zgłoszenie, punkt), do których dyżurny przyjął paczkę.
+  final przyjete = <(String, String)>{
+    for (final z in zdarzenia)
+      if (z.idZgloszenia != null && z.tresc is TrescPrzekazane)
+        (z.idZgloszenia!, (z.tresc as TrescPrzekazane).punktId),
   };
 
   final kandydaci = <(DateTime, String, String)>[];
@@ -96,8 +108,24 @@ String _zaIle(Duration d) {
           return ('Trwa Twój dyżur', '${_nazwaPunktu(punktId)}, do ${_hhmm(koniec)}');
         }
         kandydaci.add((poczatek, 'Masz dyżur ${_zaIle(poczatek.difference(teraz))}', '${_nazwaPunktu(punktId)}, $godziny'));
-      case TrescBiore(:final zPunktu, :final doPunktu, :final odbior):
-        if (zakonczone.contains(z.idZgloszenia)) continue;
+      case TrescBiore(:final zPunktu, :final doPunktu, :final odbior, :final idRutyny):
+        final zgloszenie = z.idZgloszenia;
+        if (zgloszenie == null || zamkniete.contains(zgloszenie)) continue;
+        // Paczka już dotarła do punktu, do którego miałem ją zawieźć.
+        if (przyjete.contains((zgloszenie, doPunktu))) continue;
+        final klucz = (zgloszenie, zPunktu);
+        if (wydane.containsKey(klucz)) {
+          final komu = wydane[klucz];
+          // Wydana mnie (albo nie wiadomo komu): nic nie pokazujemy, przewóz trwa.
+          if (komu == null || komu == idRutyny) continue;
+          // Wydana innemu kurierowi: nie ma po co jechać.
+          kandydaci.add((
+            odbior,
+            'Nie jedź: paczkę wziął inny kurier',
+            '${_nazwaPunktu(zPunktu)} → ${_nazwaPunktu(doPunktu)}, ${_hhmm(odbior)}',
+          ));
+          continue;
+        }
         kandydaci.add((
           odbior,
           'Przewieź paczkę: ${_nazwaPunktu(zPunktu)} → ${_nazwaPunktu(doPunktu)}',

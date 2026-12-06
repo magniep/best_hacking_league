@@ -16,12 +16,23 @@ final _teraz = DateTime(2026, 12, 6, 10, 0);
 final List<Tresc> _tresciWszystkichTypow = [
   const TrescRutyna(nazwa: 'Anna', zPunktu: 'P02', doPunktu: 'P03', dni: [1, 7], odjazd: 735, przyjazd: 760),
   TrescDyzur(punktId: 'P02', poczatek: _teraz, koniec: _teraz.add(const Duration(hours: 8))),
-  TrescZlecenie(kategoria: Kategoria.leki, nazwa: 'Insulina X', dom: LatLng(52.27, 20.98), pilne: true),
+  TrescZlecenie(
+    kategoria: Kategoria.leki,
+    nazwa: 'lewotyroksyna 75 µg',
+    dom: LatLng(52.269, 20.985),
+    pilne: true,
+    punktDocelowy: 'P04',
+    idLeku: 'lewotyroksyna',
+    dawka: '75 µg',
+    ilosc: 2,
+    nieMogeWyjsc: true,
+    wImieniu: true,
+    skrotHasla: 'abc',
+  ),
   TrescOferta(ilosc: 2, punktId: 'P02', doKiedy: _teraz.add(const Duration(hours: 4))),
-  TrescMamNadmiar(nazwa: 'Letrox 75', ilosc: 2, punktId: 'P02', doKiedy: _teraz.add(const Duration(hours: 4))),
   const TrescWyborDawcy(idOferty: 'oferta-1'),
   TrescBiore(zPunktu: 'P02', doPunktu: 'P03', odbior: _teraz, idRutyny: 'demo-rutyna-anna'),
-  const TrescOdebrane(punktId: 'P02', kodPaczki: 'K7-B2'),
+  const TrescOdebrane(punktId: 'P02', kodPaczki: 'K7-B2', idKursu: 'demo-rutyna-anna'),
   const TrescPrzekazane(punktId: 'P03', kodPaczki: 'K7-B2'),
   const TrescDostarczone(punktId: 'P04'),
   const TrescAnulowane(powod: 'już niepotrzebne'),
@@ -178,13 +189,13 @@ void main() {
       }
     });
 
-    test('punkty bez dyżuru to te zamknięte w pliku mapy (P09, P10)', () {
+    test('punkty bez dyżuru to te zamknięte w pliku mapy (P09)', () {
       final zDyzurem = zdarzeniaDemo(_teraz)
           .where((z) => z.typ == TypZdarzenia.dyzur)
           .map((z) => (z.tresc as TrescDyzur).punktId)
           .toSet();
       final bezDyzuru = punktyDemo.map((p) => p.id).toSet().difference(zDyzurem);
-      expect(bezDyzuru, {'P09', 'P10'});
+      expect(bezDyzuru, {'P09'});
     });
   });
 

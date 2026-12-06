@@ -36,7 +36,7 @@ Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
 
 | Folder            | Osoba | Co tam jest |
 |-------------------|-------|-------------|
-| `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart`, `urzadzenie.dart` (losowe ID urządzenia = `autor` zdarzeń) |
+| `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart`, `urzadzenie.dart` (losowe ID urządzenia = `autor` zdarzeń), `inwentarz.dart` (lokalny stan apteki, poza zdarzeniami), `haslo_odbioru.dart` (4 cyfry i ich skrót) |
 | `lib/komunikacja/`| 1     | `transport.dart` (interfejs), `bluetooth_transport.dart` (wymiana przez Bluetooth na Linuksie), `synchronizator.dart` (wymiana co 10 s i jej stan dla ekranu) |
 | `pomost/`         | 1     | `pomost_bluetooth.py`: skrypt w Pythonie, który prowadzi wymianę przez Bluetooth; aplikacja uruchamia go sama. Opis: „Wymiana danych przez Bluetooth” w [głównym README](../README.md) |
 | `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera tras, osoba 4), `rutyny.dart` (`aktywneRutyny`: rutyny bez tych, z których autor zrezygnował) |

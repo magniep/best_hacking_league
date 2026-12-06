@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 
 import 'dane/dane_demo.dart';
+import 'dane/inwentarz.dart';
 import 'dane/magazyn_zdarzen.dart';
 import 'dane/urzadzenie.dart';
 import 'komunikacja/bluetooth_transport.dart';
@@ -30,6 +31,8 @@ Future<void> main() async {
         // Osoba 4 podmienia atrapę na planer CSA.
         Provider<Planer>.value(value: const PlanerBezPrzesiadek()),
         ChangeNotifierProvider<Synchronizator>.value(value: synchronizator),
+        // Inwentarz apteki: tylko lokalnie, nie jest synchronizowany.
+        ChangeNotifierProvider<Inwentarz>(create: (_) => Inwentarz()),
       ],
       child: const Aplikacja(),
     ),

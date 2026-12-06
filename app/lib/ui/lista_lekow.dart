@@ -1,5 +1,7 @@
-/// Jedyne rzeczy, które można zgłosić w formularzach „Potrzebuję” i „Posiadam”:
-/// leki ratujące i podtrzymujące życie. Jedna płaska lista, bez kategorii.
+/// Słownik leków: jedyne pozycje do wyboru w zgłoszeniu („Potrzebuję leku”) i w inwentarzu apteki:
+/// leki ratujące i podtrzymujące życie. Jedna płaska lista substancji czynnych,
+/// bez kategorii; dawkę wpisuje się osobno. Bez leków kontrolowanych (opioidy,
+/// benzodiazepiny): ich na liście być nie może.
 const listaLekow = <String>[
   'insulina',
   'salbutamol',
@@ -52,8 +54,6 @@ const listaLekow = <String>[
   'lewodopa + karbidopa',
   'lewodopa + benserazyd',
   'pirydostygmina',
-  'diazepam',
-  'midazolam',
   'desmopresyna',
   'tiamazol',
   'kwetiapina',
@@ -84,6 +84,4 @@ const listaLekow = <String>[
   'tymolol',
   'atorwastatyna',
   'rozuwastatyna',
-  'metadon',
-  'morfina',
 ];

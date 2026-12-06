@@ -2,11 +2,11 @@
 
 Repo na hackaton Best Hacking League.
 
-Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet: ludzie przewożą rzeczy przy okazji swoich codziennych tras. Założenia projektu: [`ustalenia.md`](ustalenia.md).
+Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet: ludzie przewożą rzeczy przy okazji swoich codziennych tras. Obowiązujący plan: [`finalny_plan.md`](finalny_plan.md) (wygrywa przy sprzecznościach), tło: [`ustalenia.md`](ustalenia.md).
 
 ## Stan na 1:17 (niedziela)
 
-**Co działa w interfejsie.** Ekran startowy z ramką „Moje zadanie" i cztery formularze: „Potrzebuję leku", „Mam lek", „Edytuj rutyny" (dodawanie, edycja, usuwanie) i „Dyżur w punkcie". Każdy zapisuje dane w pamięci aplikacji, więc znikają po jej zamknięciu; nie ma jeszcze listy zgłoszeń, ekranu kuriera ani osi czasu.
+**Co działa w interfejsie.** Ekran startowy z ramką „Moje zadanie" i cztery formularze: „Potrzebuję leku", „Apteka: inwentarz", „Edytuj rutyny" (dodawanie, edycja, usuwanie) i „Dyżur w punkcie". Każdy zapisuje dane w pamięci aplikacji, więc znikają po jej zamknięciu; nie ma jeszcze listy zgłoszeń, ekranu kuriera ani osi czasu.
 
 **Bluetooth.** Wymiana danych między laptopami jest napisana i przechodzi testy automatyczne po sieci lokalnej, ale nikt jeszcze nie sprawdził jej przez prawdziwy Bluetooth między dwoma laptopami. Kod wymiany nie jest jeszcze w repo: przed testem trzeba go scommitować i wypchnąć z laptopa Ani, a na drugim laptopie pobrać gałąź `UI_szkielet`.
 
@@ -17,7 +17,7 @@ Pomoc sąsiedzka w kryzysie, gdy nie działają służby ani internet: ludzie pr
 ```
 cd app
 flutter pub get
-flutter run -d linux      # albo: -d windows
+flutter run -d linux      # tylko Linux: Bluetooth (pomost RFCOMM) nie działa na Windowsie
 ```
 
 Pierwsze uruchomienie na nowym komputerze wymaga jednorazowych kroków z [`app/README.md`](app/README.md).
@@ -54,13 +54,13 @@ Po huraganie Helene zdrowi wychodzą z gór pieszo albo wycinają sobie drogę p
 
 
 
-## Zakres: tylko leki ratujące i podtrzymujące życie
+## Zakres: tylko leki ratujące i podtrzymujące życie, tylko z aptek
 
-Ograniczamy się do leków ratujących i podtrzymujących życie. W formularzach „Potrzebuję" i „Posiadam" da się zaznaczyć wyłącznie pozycje z listy poniżej: nie ma kategorii, podkategorii ani wpisywania własnej nazwy. Wody, jedzenia i innych rzeczy aplikacja nie obsługuje.
+Ograniczamy się do leków ratujących i podtrzymujących życie, wydawanych wyłącznie przez apteki (prywatni dawcy i inne rzeczy później). W „Potrzebuję leku" i w inwentarzu apteki da się wybrać wyłącznie substancję z listy poniżej, a dawkę (liczba + jednostka) i liczbę opakowań wpisuje się osobno. Leków kontrolowanych (opioidy, benzodiazepiny) na liście nie ma.
 
-Lista (85 pozycji), w kodzie w `app/lib/ui/lista_lekow.dart`:
+Lista (81 pozycji), w kodzie w `app/lib/ui/lista_lekow.dart`:
 
-insulina, salbutamol, lewetyracetam, kwas walproinowy, karbamazepina, lamotrygina, hydrokortyzon, prednizon, takrolimus, cyklosporyna, mykofenolan mofetylu, warfaryna, acenokumarol, rywaroksaban, apiksaban, dabigatran, klopidogrel, kwas acetylosalicylowy, furosemid, torasemid, metoprolol, bisoprolol, lewotyroksyna, glukagon, glukoza, metformina, gliklazyd, glimepiryd, empagliflozyna, dapagliflozyna, nitrogliceryna, amiodaron, digoksyna, ramipryl, peryndopryl, enalapryl, losartan, walsartan, amlodypina, spironolakton, eplerenon, enoksaparyna, budezonid, flutykazon, formoterol, salmeterol, ipratropium, tiotropium, lewodopa + karbidopa, lewodopa + benserazyd, pirydostygmina, diazepam, midazolam, desmopresyna, tiamazol, kwetiapina, olanzapina, rysperydon, arypiprazol, lit, klozapina, sertralina, escitalopram, wenlafaksyna, amoksycylina, amoksycylina + kwas klawulanowy, doksycyklina, cefuroksym, tenofowir, lamiwudyna, dolutegrawir, ryfampicyna, izoniazyd, doustne płyny nawadniające (ORS), adrenalina, paracetamol, ibuprofen, omeprazol, pantoprazol, latanoprost, tymolol, atorwastatyna, rozuwastatyna, metadon, morfina.
+insulina, salbutamol, lewetyracetam, kwas walproinowy, karbamazepina, lamotrygina, hydrokortyzon, prednizon, takrolimus, cyklosporyna, mykofenolan mofetylu, warfaryna, acenokumarol, rywaroksaban, apiksaban, dabigatran, klopidogrel, kwas acetylosalicylowy, furosemid, torasemid, metoprolol, bisoprolol, lewotyroksyna, glukagon, glukoza, metformina, gliklazyd, glimepiryd, empagliflozyna, dapagliflozyna, nitrogliceryna, amiodaron, digoksyna, ramipryl, peryndopryl, enalapryl, losartan, walsartan, amlodypina, spironolakton, eplerenon, enoksaparyna, budezonid, flutykazon, formoterol, salmeterol, ipratropium, tiotropium, lewodopa + karbidopa, lewodopa + benserazyd, pirydostygmina, desmopresyna, tiamazol, kwetiapina, olanzapina, rysperydon, arypiprazol, lit, klozapina, sertralina, escitalopram, wenlafaksyna, amoksycylina, amoksycylina + kwas klawulanowy, doksycyklina, cefuroksym, tenofowir, lamiwudyna, dolutegrawir, ryfampicyna, izoniazyd, doustne płyny nawadniające (ORS), adrenalina, paracetamol, ibuprofen, omeprazol, pantoprazol, latanoprost, tymolol, atorwastatyna, rozuwastatyna.
 
 
 ## Ekrany
@@ -72,13 +72,14 @@ Czarne tło (`app/lib/ui/ekran_startowy.dart`). Na górze ramka **Moje zadanie**
 Ramka pokazuje najbliższe zadanie tej osoby, liczone ze zdarzeń:
 
 - „Trwa Twój dyżur" albo „Masz dyżur za 2 h", gdy zapisała dyżur,
-- „Przewieź paczkę: A → B", gdy kliknęła „Biorę" (tego przycisku jeszcze nie ma, więc na razie się nie pojawia),
+- „Przewieź paczkę: A → B", gdy kliknęła „Biorę" (tego przycisku jeszcze nie ma, więc na razie się nie pojawia); znika, gdy dyżurny punktu B przyjmie paczkę,
+- „Nie jedź: paczkę wziął inny kurier", gdy dyżurny punktu A wydał paczkę kurierowi innego kursu,
 - „Brak zadań teraz" w pozostałych przypadkach.
 
 Przyciski:
 
-- **Potrzebuję leku** (bordowy) – Potrzebuję, aby ktoś przywiózł mi LEK do domu
-- **Mam lek** ♥ – Mam lek do oddania
+- **Potrzebuję leku** (bordowy) – lek z apteki do punktu przekazania przy domu
+- **Apteka: inwentarz** ♥ – Jestem farmaceutą: wpisuję leki, które apteka ma na stanie
 - **Edytuj rutyny** ♥ – Trasy, którymi i tak jeżdżę i mogę coś przewieźć
 - **Dyżur w punkcie** ♥ – Zgłaszam się do pilnowania punktu paczkowego jako wolontariusz
 
@@ -88,45 +89,30 @@ Każdy formularz zapisuje jedno zdarzenie (patrz „Trzymanie danych" niżej) i 
 
 | Przycisk | Plik w `app/lib/ui/` | Co się wpisuje albo wybiera | Zapisywane zdarzenie |
 |---|---|---|---|
-| Potrzebuję leku | `potrzebuje_formularz.dart` | lek (lista z wyszukiwaniem), adres domu, pilność, ważność 24/48/72 h | `TrescZlecenie` |
-| Mam lek | `posiadam_formularz.dart` | lek (lista z wyszukiwaniem), ilość | `TrescMamNadmiar` |
+| Potrzebuję leku | `potrzebuje_formularz.dart` | lek (lista z wyszukiwaniem), dawka, liczba opakowań, punkt docelowy, „w czyimś imieniu", „nie może wyjść", pilność, ważność 24/48/72 h; po zapisie pokazuje 4-cyfrowe hasło odbioru | `TrescZlecenie` (ze skrótem hasła, bez adresu) |
+| Apteka: inwentarz | `inwentarz_apteki.dart` | apteka, lek, dawka, liczba opakowań; „Skończył się" usuwa pozycję | nic: inwentarz zostaje na urządzeniu (`app/lib/dane/inwentarz.dart`) |
 | Edytuj rutyny | `edytuj_rutyny_formularz.dart` (lista) i `dodaje_rutyne_formularz.dart` (jedna rutyna) | lista moich rutyn z „Edytuj" i „Usuń" oraz „Dodaj rutynę"; w formularzu: nazwa, dni tygodnia, skąd, dokąd, odjazd, przyjazd | `TrescRutyna`; usunięcie to `TrescRezygnacja`, a edycja to rezygnacja ze starej i nowa rutyna |
 | Dyżur w punkcie | `pomoc_w_punkcie_formularz.dart` | punkt, dzień, godziny od–do | `TrescDyzur` |
 
 Uwagi do stanu obecnego:
 
-- Lek wybiera się z jednej listy (`lista_lekow.dart`, patrz „Zakres" wyżej). Lista zawiera nazwy substancji bez dawek, więc formularz nie pyta jeszcze o dawkę.
+- Lek wybiera się z jednej listy (`lista_lekow.dart`, patrz „Zakres" wyżej); dawka to liczba i jednostka (`components/dose_input.dart`), zapisana tak samo w zgłoszeniu i w inwentarzu, żeby dało się je porównać.
 - Każde zlecenie zapisuje się z kategorią „leki"; pozostałe kategorie z modelu zdarzenia nie są używane.
-- „Potrzebuję leku" nie pyta o ilość ani o punkt: cel dostawy to adres wpisany tekstem. Model zlecenia wymaga współrzędnych domu, więc do czasu wyboru na mapie zapisuje się w nich środek Warszawy.
-- „Mam lek" nie pyta o punkt ani termin; te pola w `TrescMamNadmiar` są opcjonalne i zostają puste.
+- Paczka jedzie do punktu przekazania, nie pod drzwi. Model zlecenia wymaga współrzędnych domu, więc do czasu wyboru na mapie zapisuje się w nich położenie punktu docelowego. Adresu nie zapisujemy wcale.
+- Hasło odbioru zna tylko zgłaszający; w zdarzeniu jest jego skrót SHA-256 (`app/lib/dane/haslo_odbioru.dart`).
+- Inwentarz apteki jest w pamięci i znika po zamknięciu aplikacji, jak reszta danych.
 - „Moje rutyny" to rutyny zapisane na tym urządzeniu od uruchomienia aplikacji; rutyn z danych demo (Anna, Tomek…) tam nie ma, bo mają innych autorów.
-- Zapisanych zgłoszeń, nadmiarów i dyżurów nie da się jeszcze nigdzie obejrzeć ani usunąć.
+- Zapisanych zgłoszeń i dyżurów nie da się jeszcze nigdzie obejrzeć ani usunąć.
 
 Wygląd budujemy z własnych komponentów w `app/lib/ui/components/` (duży przycisk wyboru, przycisk opcji, pole tekstowe, wybór jednokrotny z wyszukiwaniem, szablon strony formularza). Spis: [`app/lib/ui/README.md`](app/lib/ui/README.md).
 
 ### Jeszcze niezaimplementowane
 
-**Powiadomienie do dawcy:**
-Czy masz dalej X (np. Letrox 75) i możesz zanieść je do punktu [PUNKT] do [GODZINA]?
+Docelowy przepływ jest opisany w [`finalny_plan.md`](finalny_plan.md) (rozdziały 4–6). W skrócie, czego brakuje:
 
-- TAK → zanoszę i klikam „Zostawiłem w punkcie"
-- NIE → pytanie idzie do następnego dawcy
-
-**Powiadomienie do kuriera z rutyną:**
-Czy możesz w czwartek w swojej rutynie zabrać paczkę [KOD] z punktu [A] do punktu [B]?
-
-- TAK → zabieram
-- NIE → pytanie idzie do następnej osoby
-
-Jeśli po drodze okaże się, że paczka jest nadmiarowa, bo ktoś już to dostarczył, zostaje w punkcie, w którym jest, jako zapas dla następnej osoby.
-
-Dostawa jest zawsze do domu odbiorcy (chory albo boi się wyjść). Ostatni odcinek prowadzi z punktu najbliżej odbiorcy do jego domu, a adres widzi tylko kurier tego odcinka.
-
-**Potwierdzenie odbioru:**
-Tak, dostałem to do domu.
-
-Nie ma też jeszcze osi czasu zamawiającego ani ekranu kuriera.
-
+- **Wybór apteki.** Aplikacja apteki sama sprawdza swój inwentarz i wysyła GOTOWOŚĆ (zdarzenie `oferta`); wygrywa apteka najbliżej punktu docelowego po czasie oczekiwania 5 min × km (najwyżej 1 h). Farmaceuta widzi tylko „Spakuj X dla zgłoszenia Y" i „Nadane".
+- **Sztafeta.** Planer CSA wyznacza trasę, kurier pierwszego odcinka (główny i rezerwowy) dostaje „Biorę?". Dyżurny każdego punktu zapisuje przyjęcie (`przekazane`), wydanie kurierowi danego kursu (`odebrane` z `idKursu`) i wydanie odbiorcy na hasło (`dostarczone`). Kurier zapisuje tylko `biore`, `rezygnacja` i `punktPusty`.
+- **Ekran dyżurnego** (przyjęcie, wydanie, sprawdzenie hasła), **ekran farmaceuty**, **oś czasu zgłaszającego**.
 
 ## Trzymanie danych
 
@@ -135,9 +121,9 @@ Nie ma też jeszcze osi czasu zamawiającego ani ekranu kuriera.
 ### Jak to działa
 
 - **Wszystko jest zdarzeniem.** Aplikacja nie ma tabel z rutynami czy zgłoszeniami, tylko jedną listę małych, niezmiennych zdarzeń. Zdarzenia się nie edytuje ani nie kasuje; zmiana to nowe zdarzenie.
-- **Format** jest w `app/lib/dane/zdarzenie.dart`. Każde `Zdarzenie` ma: `id`, `typ`, `autor`, `idZgloszenia`, `tresc`, `utworzono`, `wazneDo`, `priorytet`. Pole `tresc` zależy od typu (`TrescRutyna`, `TrescDyzur`, `TrescZlecenie`, `TrescMamNadmiar` i inne), a każda treść umie się zapisać do JSON i z niego wczytać.
+- **Format** jest w `app/lib/dane/zdarzenie.dart`. Każde `Zdarzenie` ma: `id`, `typ`, `autor`, `idZgloszenia`, `tresc`, `utworzono`, `wazneDo`, `priorytet`. Pole `tresc` zależy od typu (`TrescRutyna`, `TrescDyzur`, `TrescZlecenie` i inne), a każda treść umie się zapisać do JSON i z niego wczytać.
 - **Miejsce zapisu** to `MagazynZdarzen` z `app/lib/dane/magazyn_zdarzen.dart`. Działa jedna implementacja, `MagazynWPamieci`: zwykły słownik „ID → zdarzenie" w pamięci programu. Cała aplikacja dostaje go przez `provider` (ustawiane w `app/lib/main.dart`).
-- **Dane startowe.** Przy uruchomieniu `main.dart` wczytuje dane demo z `app/lib/dane/dane_demo.dart`: 10 punktów przekazania, 7 rutyn i 8 dyżurów. Mają stałe ID (`demo-...`), więc na każdym laptopie są identyczne.
+- **Dane startowe.** Przy uruchomieniu `main.dart` wczytuje dane demo z `app/lib/dane/dane_demo.dart`: 10 punktów przekazania, 8 rutyn i 9 dyżurów (dwie apteki z dyżurem: Kabaty P01 i Grochów P10). Mają stałe ID (`demo-...`), więc na każdym laptopie są identyczne.
 - **Zapis z formularza** idzie przez `zapiszIWroc` w `app/lib/ui/zapis.dart`, które tworzy `Zdarzenie.nowe(...)` i woła `magazyn.dodaj(...)`. Dodanie zdarzenia o ID, które już jest, nic nie zmienia.
 - **Autor zdarzenia** to losowe ID tego urządzenia (`app/lib/dane/urzadzenie.dart`), nadawane przy każdym uruchomieniu.
 - **Skrót bazy** do synchronizacji to SHA-256 z posortowanych ID zdarzeń (`skrotZbioru`). Dwa urządzenia z tymi samymi zdarzeniami mają ten sam skrót.
@@ -150,7 +136,8 @@ Ekrany, logika i synchronizacja korzystają tylko z interfejsu `MagazynZdarzen`.
 
 - **Zamknięcie aplikacji kasuje dane.** Laptop odzyska je od drugiego przy synchronizacji, poza własnymi zdarzeniami, których nie zdążył nikomu przekazać.
 - **Po ponownym uruchomieniu laptop ma nowe ID**, więc swoje wcześniejsze zdarzenia traktuje jak cudze. W trakcie demo nie restartujemy aplikacji.
-- **„Moje nadmiary z ilością" i „zadania, które zadeklarowałem"** nie mają własnych tabel. Wylicza się je ze zdarzeń: z moich `TrescMamNadmiar` oraz z moich `TrescBiore`, które nie zostały jeszcze zamknięte.
+- **„Zadania, które zadeklarowałem"** nie mają własnej tabeli. Wylicza się je ze zdarzeń: z moich `TrescBiore` oraz z tego, co zapisali dyżurni punktów (`TrescOdebrane`, `TrescPrzekazane`, `TrescDostarczone`).
+- **Usuwanie rutyny** to `TrescRezygnacja` wskazująca jej ID, ważna tylko od autora rutyny (`app/lib/logika/rutyny.dart`); edycja to rezygnacja ze starej i nowa rutyna.
 
 
 ## Wymiana danych przez Bluetooth
@@ -184,8 +171,7 @@ python3 pomost_bluetooth.py --samodzielnie
 W terminalu można wtedy wpisywać:
 
 ```
-potrzebuje insulina | ul. Mickiewicza 27 m. 3
-mam salbutamol 2
+potrzebuje lewotyroksyna 75 µg | P04
 lista
 wymiana
 ```

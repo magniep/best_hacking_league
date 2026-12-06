@@ -7,10 +7,10 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 
 | Plik | Co to jest |
 |---|---|
-| `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Mam lek, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
-| `moje_zadanie.dart` | treść ramki: `najblizszeZadanie` liczy ją ze zdarzeń (dyżur, przewóz) |
-| `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku, zapisuje `TrescZlecenie` |
-| `posiadam_formularz.dart` | zgłoszenie nadmiaru leku, zapisuje `TrescMamNadmiar` |
+| `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Apteka: inwentarz, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
+| `moje_zadanie.dart` | treść ramki: `najblizszeZadanie` liczy ją ze zdarzeń (dyżur, przewóz; stan paczki ze zdarzeń dyżurnych) |
+| `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku (dawka, ilość, punkt docelowy), zapisuje `TrescZlecenie` i pokazuje hasło odbioru |
+| `inwentarz_apteki.dart` | inwentarz apteki: lokalny stan leków (`Inwentarz`), niesynchronizowany |
 | `edytuj_rutyny_formularz.dart` | lista moich rutyn: edycja, usuwanie (`TrescRezygnacja`), dodawanie |
 | `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
 | `zdarzenia_builder.dart` | `ZdarzeniaBuilder`: przebudowuje widget po każdej zmianie w magazynie |
@@ -18,7 +18,7 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `stan_wymiany.dart` | napis na dole ekranu startowego: stan wymiany przez Bluetooth i ostatnio odebrane zdarzenie |
 | `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
-| `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i „Posiadam”: 85 leków ratujących i podtrzymujących życie, bez kategorii |
+| `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i w inwentarzu apteki: 81 leków bez kontrolowanych ratujących i podtrzymujących życie, bez kategorii |
 
 ## Komponenty (`components/`)
 
@@ -37,6 +37,7 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 | `text_input.dart` | `TextInput`: białe pole do wpisywania |
 | `point_picker.dart` | `PointPicker`: wybór punktu przekazania (na bazie `SearchSingleChoice`) |
 | `quantity_stepper.dart` | `QuantityStepper`: liczba sztuk z minusem i plusem |
+| `dose_input.dart` | `DoseInput`: dawka jako liczba i jednostka (mg, µg, j.m., ml); `dawkaTekst` daje wspólny zapis, np. „75 µg” |
 | `time_button.dart` | `TimeButton`: przycisk z godziną, otwiera wybór godziny |
 | `form_page.dart` | `FormPage` (szablon strony formularza z przyciskiem zapisu) i `FormSection` (jedno pytanie) |
 

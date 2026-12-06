@@ -15,7 +15,8 @@ Pomoc sąsiedzka w kryzysie bez internetu i bez służb (powódź, blackout, zim
 a ludzie przewożą paczki przy okazji tras, które i tak robią (rutyny), sztafetą przez
 stałe **punkty przekazania** z dyżurami. Dane rozchodzą się bez serwera: telefony
 wymieniają się nimi przy spotkaniach, a ludzie z rutynami przenoszą je między
-punktami (store-carry-forward, jak DakNet). Gdy wraca internet, serwer jest tylko
+punktami (store-carry-forward, jak DakNet). W prototypie wymiana idzie przez
+**Bluetooth** (już działa, rozdział 7). Gdy wraca internet, serwer jest tylko
 kolejnym partnerem wymiany.
 
 Model zagrożenia: **klęski żywiołowe i blackouty, nie wojna**. System służy
@@ -136,17 +137,25 @@ o tym dowiedzieć i wycofać.
   - **u kuriera**: ostatnie zdarzenie to ODEBRANE z X (wydana kurierowi danego kursu),
   - **dostarczona**: DOSTARCZONE w punkcie docelowym (wydana zgłaszającemu).
 
-### Rutyny: ważność i odnawianie
+### Rutyny: usuwanie, edycja i odnawianie
 
-- Rutyna ma **stałe ID kursu i numer wersji** nadawany przez autora. Stan bierze
-  najwyższą wersję, nie najnowszą według zegara (K9, K15).
-- **Rutyna jest ważna 7 dni.** Aplikacja aktywnego kuriera sama odnawia ją co 2 dni
-  (nowa wersja z tym samym ID kursu), dopóki kurier jej nie wyłączy. Kto przestał
-  używać aplikacji, po tygodniu znika z rozkładu jazdy i CSA przestaje go wybierać.
-- Kurier może rutynę **wstrzymać** („w tym tygodniu nie jeżdżę”) albo usunąć:
-  ANULOWANE z ID kursu.
+Tak, jak jest już w kodzie (`app/lib/logika/rutyny.dart`, ekran „Moje rutyny”):
+
+- Rutyna to zdarzenie RUTYNA ze swoim ID. **Kurs = (ID rutyny, dzień)**. Do niego
+  odnoszą się BIORĘ (`idRutyny` i dzień z godziny odbioru) i ODEBRANE (`idKursu`).
+- **Usunięcie:** REZYGNACJA wskazująca ID rutyny. Liczy się tylko rezygnacja **autora
+  rutyny**, cudza nic nie zmienia (`aktywneRutyny`). Wstrzymanie („w tym tygodniu nie
+  jeżdżę”) to w MVP po prostu usunięcie i później dodanie od nowa.
+- **Edycja:** REZYGNACJA starej rutyny i nowa RUTYNA (nowe ID). Kursy starej znikają
+  z rozkładu, nowej pojawiają się przy następnym przeliczeniu.
+- **Ważność 7 dni** (zmiana: w kodzie jest jeszcze 30). Aplikacja aktywnego kuriera
+  co 2 dni sama odnawia rutynę: nowa RUTYNA o tej samej treści i REZYGNACJA starej.
+  Rutyna i jej odnowienie (ten sam autor, te same punkty, dni i godziny) to dla
+  wszystkich obliczeń **ten sam kurs**, więc BIORĘ złożone przed odnowieniem dalej
+  obowiązuje. Kto przestał używać aplikacji, po tygodniu znika z rozkładu jazdy
+  i CSA przestaje go wybierać.
 - Gdy kurier dwa razy z rzędu nie zareaguje na powiadomienie, jego aplikacja pyta:
-  „Czy dalej jeździsz tą trasą?”. „Nie” wstrzymuje rutynę.
+  „Czy dalej jeździsz tą trasą?”. „Nie” usuwa rutynę.
 
 ### Kto ma wziąć paczkę: główny i rezerwowy
 
@@ -202,8 +211,8 @@ a paczka poczeka na następny kurs, czasem do jutra.
 
 - **Kurier dalszego odcinka** (paczka jeszcze do niego nie dotarła): nic się nie dzieje.
   Jego kurs był tylko w szacunku. Gdy paczka dotrze do jego punktu, trasa liczy się od
-  nowa. Jeśli kurier przestał jeździć na stałe, jego rutyna wygaśnie w ciągu tygodnia
-  (odnawianie wyżej).
+  nowa. Jeśli kurier przestał jeździć na stałe, usuwa rutynę albo ta wygaśnie w ciągu
+  tygodnia (odnawianie wyżej).
 - **Kurier bieżącego odcinka** (główny nie przyszedł): rezerwowy już wie, że może wziąć
   paczkę, a punkt wyda ją temu, kto pierwszy się zgłosi. Gdy minie „odjazd + 30 min”
   bez odbioru, kurs znika z obliczeń, bo CSA patrzy tylko na przyszłe kursy, i wszystkie
@@ -258,9 +267,11 @@ znajduje trasy albo dostawa przekracza szacunek, oś czasu mówi to wprost (K16)
 
 ## 6. Przepływ zgłoszenia w skrócie
 
-1. Zgłaszający: lek ze słownika i liczba opakowań, dom na mapie (do poziomu budynku).
-   Aplikacja wyznacza **punkt docelowy** (najbliższy punkt przy domu) i zapisuje go na
-   stałe w zgłoszeniu (K6). Zgłaszający dostaje hasło odbioru.
+1. Zgłaszający: lek ze słownika, dawka i liczba opakowań, dom na mapie (do poziomu
+   budynku). Aplikacja wyznacza **punkt docelowy** (najbliższy punkt przy domu) i zapisuje
+   go na stałe w zgłoszeniu (K6). Zgłaszający dostaje hasło odbioru. *Teraz w kodzie:*
+   mapy jeszcze nie ma, więc punkt docelowy wybiera się z listy, a jako dom zapisuje się
+   jego położenie.
 2. Aplikacje aptek ustalają, która nadaje (rozdział 4).
 3. Farmaceuta pakuje lek i przyjmuje paczkę do swojego punktu.
 4. Sztafeta: główny lub rezerwowy kurier, wydanie i przyjęcie przez dyżurnych, od nowa
@@ -269,9 +280,22 @@ znajduje trasy albo dostawa przekracza szacunek, oś czasu mówi to wprost (K16)
 
 ## 7. Dane i prywatność
 
-- Jedna tabela niezmiennych zdarzeń w SQLite. Połączenie baz to suma zbiorów.
-- Wymiana: skrót bazy, potem listy ID, potem brakujące zdarzenia (najpierw zamknięcia
-  i PRZEKAZANE, żeby dalsze apteki szybko się wycofały). W MVP pełne listy ID.
+- Jeden zbiór niezmiennych zdarzeń. **Na demo w pamięci programu** (`MagazynWPamieci`),
+  bez SQLite: zamknięcie aplikacji kasuje dane, a po restarcie urządzenie dostaje nowe ID
+  autora i swoje stare zdarzenia widzi jak cudze. W trakcie demo nie restartujemy
+  aplikacji. SQLite to później druga implementacja interfejsu `MagazynZdarzen`.
+  Połączenie baz to suma zbiorów.
+- **Wymiana przez Bluetooth (zrobione):** aplikacja uruchamia w tle skrypt w Pythonie
+  (`app/pomost/pomost_bluetooth.py`, „pomost”), który otwiera serwer RFCOMM (kanał 4)
+  i co ok. 10 s łączy się ze sparowanymi urządzeniami. Aplikacja rozmawia z nim liniami
+  JSON (`BluetoothTransport`, `Synchronizator`). **Tylko Linux**: gniazda Bluetooth
+  w Pythonie nie działają na Windowsie. Zapasowo TCP w sieci lokalnej (`tcp:IP:port`,
+  zmienne `POMOC_TCP_PORT`, `POMOC_BEZ_BLUETOOTH`), a `POMOC_SASIEDZI` ogranicza,
+  z kim laptop się wymienia (łańcuch A–B–C na demo). Laptop bez Fluttera może dołączyć
+  przez `pomost_bluetooth.py --samodzielnie`.
+- Jedna wymiana: skrót bazy (SHA-256 z posortowanych ID), potem listy ID, potem
+  brakujące zdarzenia, zamknięcia najpierw. *Do zrobienia:* PRZEKAZANE też przed
+  zwykłymi zdarzeniami, żeby dalsze apteki szybko się wycofały.
 - **Minimalizacja** (K2, K11, K14): bez nazwisk, dom zaokrąglony do budynku, rutyna
   podpisana pseudonimem, hasło odbioru tylko jako skrót, krótka ważność danych.
 - **Uczciwie:** prototyp nie ma zabezpieczeń przed złośliwym użytkownikiem. Na slajdzie
@@ -284,38 +308,42 @@ znajduje trasy albo dostawa przekracza szacunek, oś czasu mówi to wprost (K16)
 
 | Typ w kodzie | Kto tworzy | Znaczenie |
 |---|---|---|
-| RUTYNA | kurier | rutyna (nowa wersja przy każdym odnowieniu) |
+| RUTYNA | kurier | rutyna; kurs = (ID rutyny, dzień) |
 | DYŻUR | dyżurny | zmiana w punkcie |
 | ZLECENIE | zgłaszający | zgłoszenie leku |
 | OFERTA | aplikacja apteki | **GOTOWOŚĆ** apteki do nadania |
 | BIORĘ | kurier | zapowiedź „zabiorę tym kursem” |
-| REZYGNACJA | kurier / aplikacja apteki | „Nie dam rady” na dany kurs / wycofanie GOTOWOŚCI |
+| REZYGNACJA | kurier / aplikacja apteki | usunięcie własnej rutyny (ID rutyny), „Nie dam rady” na dany kurs, wycofanie GOTOWOŚCI |
 | ODEBRANE | **dyżurny** | paczka wydana kurierowi danego kursu |
 | PRZEKAZANE | **dyżurny** (w aptece farmaceuta) | paczka przyjęta do punktu; w aptece = nadana |
 | DOSTARCZONE | **dyżurny** punktu docelowego | paczka wydana zgłaszającemu na hasło; zamyka zgłoszenie |
-| ANULOWANE | zgłaszający / kurier | anulowanie zgłoszenia albo usunięcie rutyny (ID kursu) |
+| ANULOWANE | zgłaszający | anulowanie zgłoszenia; zamyka zgłoszenie |
 | PUNKT_PUSTY | kurier | „nikogo nie ma w punkcie” |
 
-**Usunąć z kontraktu:** WYBÓR_DAWCY i pole `doKiedy` w OFERCIE (nieużywane).
+**Usunięte z kontraktu (zrobione):** MAM_NADMIAR (`TrescMamNadmiar`, prywatni dawcy)
+i pole `adres` w ZLECENIU (paczka jedzie do punktu, adresu nie zapisujemy).
+**Do usunięcia:** WYBÓR_DAWCY i pole `doKiedy` w OFERCIE (nieużywane).
 
 Zmiany w kontrakcie (nowe pola **opcjonalne**, zgodnie z zasadą z `app/README.md`):
 
-| Gdzie | Pole | Po co |
-|---|---|---|
-| `TrescZlecenie` | `punktDocelowy` | punkt przy domu, zapisany na stałe (K6) |
-| `TrescZlecenie` | `idLeku`, `ilosc` | lek ze słownika |
-| `TrescZlecenie` | `nieMogeWyjsc`, `wImieniu` | flagi dla dyżurnego |
-| `TrescZlecenie` | `skrotHasla` | odbiór na hasło |
-| `TrescRutyna` | `idKursu`, `wersja` | odnawianie i usuwanie rutyn |
-| `TrescBiore` | `idRutyny` → znaczenie: ID kursu | zapowiedź dotyczy kursu |
-| `TrescOdebrane` | `idKursu` | któremu kursowi wydano paczkę |
-| `TrescRezygnacja` | `idKursu`, `dzien` | „Nie dam rady” bez wcześniejszego BIORĘ |
-| `domyslnaWaznosc` | RUTYNA: 30 dni → **7 dni** | martwe rutyny znikają po tygodniu |
-| walidacja | OFERTA tylko z punktu `apteka`; ODEBRANE / PRZEKAZANE / DOSTARCZONE tylko od kogoś z DYŻUREM w tym punkcie | leki tylko z aptek, punkt jedynym świadkiem |
+| Gdzie | Pole | Po co | Stan |
+|---|---|---|---|
+| `TrescZlecenie` | `punktDocelowy` | punkt przy domu, zapisany na stałe (K6) | zrobione |
+| `TrescZlecenie` | `idLeku`, `dawka`, `ilosc` | lek ze słownika, porównanie z inwentarzem | zrobione |
+| `TrescZlecenie` | `nieMogeWyjsc`, `wImieniu` | flagi dla dyżurnego | zrobione |
+| `TrescZlecenie` | `skrotHasla` | odbiór na hasło (SHA-256 z 4 cyfr) | zrobione |
+| `TrescBiore` | `idRutyny` | kurs = (ID rutyny, dzień odbioru) | już było |
+| `TrescOdebrane` | `idKursu` | któremu kursowi wydano paczkę (ID rutyny) | zrobione |
+| `TrescRezygnacja` | `idKursu`, `dzien` | „Nie dam rady” bez wcześniejszego BIORĘ | do zrobienia |
+| `domyslnaWaznosc` | RUTYNA: 30 dni → **7 dni** | martwe rutyny znikają po tygodniu | do zrobienia (razem z odnawianiem) |
+| walidacja | OFERTA tylko z punktu `apteka`; ODEBRANE / PRZEKAZANE / DOSTARCZONE tylko od kogoś z DYŻUREM w tym punkcie | leki tylko z aptek, punkt jedynym świadkiem | do zrobienia |
 
 Poza zdarzeniami (tylko lokalnie, **nie** synchronizowane):
-- **inwentarz** apteki: `idLeku`, `ilosc`; rezerwacje liczone ze zdarzeń GOTOWOŚĆ,
-- **słownik leków** wgrany razem z listą punktów. Na demo kilkanaście pozycji.
+- **inwentarz** apteki: `idLeku`, `dawka`, `ilosc` (`app/lib/dane/inwentarz.dart`,
+  ekran „Apteka: inwentarz”, zrobione); rezerwacje liczone ze zdarzeń GOTOWOŚĆ,
+- **słownik leków**: `app/lib/ui/lista_lekow.dart`, 81 substancji czynnych bez leków
+  kontrolowanych; dawka (liczba + jednostka) wpisywana osobno, w tym samym zapisie
+  w zgłoszeniu i w inwentarzu (`dawkaTekst`, np. „75 µg”).
 
 Logika osoby 2 (czyste funkcje, łatwe do testu):
 - `czyZglosicGotowosc(zgloszenie, inwentarz, dyzury, planer)`,
@@ -330,21 +358,21 @@ Logika osoby 2 (czyste funkcje, łatwe do testu):
 ## 8. Zakres na hackathon
 
 **W kodzie (zamrożone):**
-1. Dziennik zdarzeń (SQLite) i wymiana przez `LanTransport`, demo w łańcuchu A–B–C.
-   Reguły wygasania.
+1. Dziennik zdarzeń w pamięci i wymiana przez Bluetooth (pomost, Linux; zrobione),
+   demo w łańcuchu A–B–C przez `POMOC_SASIEDZI`. Reguły wygasania.
 2. Stan ze zdarzeń: wybór apteki, stan paczki, główny i rezerwowy kurier.
 3. CSA na kursach z dyżurami, komunikat „brak trasy / brak apteki”.
 4. Ekrany:
-   - zgłoszenie leku (także w imieniu) i oś czasu,
+   - zgłoszenie leku (także w imieniu; zrobione: dawka, ilość, punkt docelowy, hasło) i oś czasu,
    - kurier: rutyna, powiadomienie z „Biorę” / „Nie dam rady”, zapowiedzi, „Nikogo nie ma”,
-   - apteka: inwentarz („skończył się”), „Spakuj” z „nadane” / „nie mam”, „Nie wysyłaj”,
+   - apteka: inwentarz („skończył się”; zrobione), „Spakuj” z „nadane” / „nie mam”, „Nie wysyłaj”,
    - dyżurny: „Do wydania” (kod + kurs), „Przyjmij” (kod), „W punkcie”, wydanie na hasło.
 5. Mapa offline (`flutter_map`): punkty, zaznaczenie domu, wybór punktów rutyny.
 6. **Zegar demo** (przycisk „+15 min”), żeby na scenie minęły czasy czekania i odjazdy.
 7. Jeden serwer jako partner wymiany, **tylko jeśli 1–6 działają do 6:00**.
 
-**Na slajdzie:** inne produkty, certyfikaty i podpisy, szyfrowanie adresu, Nearby
-Connections na telefonach i iPhone, synchronizacja serwer–serwer, RODO. Liczby (czas
+**Na slajdzie:** inne produkty, certyfikaty i podpisy, szyfrowanie adresu, SQLite
+(trwałe dane), Nearby Connections na telefonach i iPhone, Windows, synchronizacja serwer–serwer, RODO. Liczby (czas
 rozchodzenia się danych) tylko z kodu, inaczej bez liczb.
 
 **Kolejność cięć przy opóźnieniu o 6:00:** serwer, potem ekran „W punkcie”, potem flaga
@@ -355,12 +383,15 @@ CSA z przesiadką, oś czasu, „brak trasy”.
 
 ## 9. Scenariusz demo
 
-Zmiany w danych demo: **Letrox 75 zamiast insuliny**, dyżur w Aptece – Grochów (P10)
-i rutyna z P10 do P02, żeby dwie apteki mogły się zgłosić. Inwentarz demo: P01 i P10
-mają Letrox 75. Trzy laptopy w łańcuchu A–B–C, role przełączane w aplikacji.
+Dane demo (zrobione): **Letrox 75 zamiast insuliny**, dyżur w Aptece – Grochów (P10,
+8:00–20:00) i rutyna Zosi P10 → P02 (9:00–9:40), żeby dwie apteki mogły się zgłosić.
+Inwentarz demo: P01 i P10 mają Letrox 75 (na razie wpisywany ręcznie na ekranie
+„Apteka: inwentarz”). **Trzy laptopy z Linuksem** sparowane przez Bluetooth, w łańcuchu
+A–B–C (A zna tylko B, C zna tylko B: `POMOC_SASIEDZI`), role przełączane w aplikacji.
+Aplikacji nie restartujemy w trakcie demo (dane są w pamięci).
 
-1. **Zgłoszenie.** Laptop A (sąsiad pani z Żoliborza): „Letrox 75, 1 opakowanie”, dom
-   przy P04. Na ekranie hasło odbioru.
+1. **Zgłoszenie.** Laptop A (sąsiad pani z Żoliborza, „w czyimś imieniu”):
+   lewotyroksyna 75 µg, 1 opakowanie, punkt docelowy P04. Na ekranie hasło odbioru.
 2. **Wybór apteki.** Apteki P01 (Kabaty, 16,3 km) i P10 (Grochów, 8,4 km) same zgłaszają
    gotowość. Zegar demo +45 min: P10 dostaje „Spakuj” i nadaje. P01 dowiaduje się
    o tym i wycofuje się sama, jej farmaceuta nic nie widzi.
@@ -385,6 +416,8 @@ mają Letrox 75. Trzy laptopy w łańcuchu A–B–C, role przełączane w aplik
   1. trasa z przesiadkami: lek z apteki po drugiej stronie miasta dociera rękami
      ludzi, którzy i tak tam jeżdżą,
   2. brak dublowania: aplikacje aptek same ustalają, która nadaje, a punkt wydaje paczkę raz.
+- **Bez internetu naprawdę:** w demo wyłączamy Wi-Fi, a dane dalej przechodzą
+  przez Bluetooth między laptopami.
 - **Odporność:** gdy kurier nie przyjdzie, paczkę bierze rezerwowy, bez telefonów
   i dyspozytora (krok 4 demo).
 - **Leki tylko z aptek:** „Nie rozdajemy leków, tylko je rozwozimy. Wydaje apteka.”
@@ -404,15 +437,15 @@ mają Letrox 75. Trzy laptopy w łańcuchu A–B–C, role przełączane w aplik
     zdejmuje ze stanu to, co nadała. Gdy stan się rozjedzie, farmaceuta klika »nie mam«
     i przejmuje następna apteka. Inwentarz nie wychodzi poza aptekę.”
   - „A jeśli kurier nie przyjdzie?”: „Każdy odcinek ma kuriera rezerwowego, a punkt wyda
-    paczkę temu, kto pierwszy przyjdzie. Kto przestał jeździć, po tygodniu znika
-    z rozkładu.”
+    paczkę temu, kto pierwszy przyjdzie. Kto przestał jeździć, usuwa rutynę albo
+    po tygodniu znika z rozkładu.”
 
 ## 11. Zespół
 
 | Osoba | Zakres |
 |---|---|
-| 1 | Komunikacja (`LanTransport`, `FakeTransport`), serwer warunkowo, **prezentacja** |
-| 2 | Dane i reguły: SQLite, stan ze zdarzeń, wybór apteki, inwentarz i rezerwacje, słownik leków, **stan paczki, główny i rezerwowy, zapowiedzi**, wygasanie i odnawianie rutyn |
+| 1 | Komunikacja: pomost Bluetooth (zrobiony), łańcuch A–B–C, kolejność wysyłki (PRZEKAZANE wcześnie), serwer warunkowo, **prezentacja** |
+| 2 | Dane i reguły: stan ze zdarzeń (magazyn w pamięci), wybór apteki, inwentarz i rezerwacje, słownik leków, **stan paczki, główny i rezerwowy, zapowiedzi**, wygasanie i odnawianie rutyn |
 | 3 | Ekrany: zgłoszenie i oś czasu, kurier, apteka, **dyżurny (do wydania, przyjmij, w punkcie, hasło)**, zegar demo |
 | 4 | Mapa offline, formularz rutyny z punktami, CSA z dyżurami i wykluczeniami, „brak trasy” |
 
@@ -421,18 +454,32 @@ próba demo i nagranie zapasowe 9–11, prezentacja mailem do 11:45.
 
 ## 12. Co poprawić w repo, żeby dokumenty się zgadzały
 
+Zrobione (bez kompilacji, patrz niżej):
+- [x] `zdarzenie.dart`: usunięte MAM_NADMIAR i `adres`; nowe pola ZLECENIA i `idKursu`
+      w ODEBRANE (rozdział 7).
+- [x] „Mam lek” zastąpiony ekranem „Apteka: inwentarz” (lokalny, niesynchronizowany).
+- [x] „Potrzebuję leku”: dawka, liczba opakowań, punkt docelowy, „w czyimś imieniu”,
+      „nie może wyjść”, hasło odbioru; bez adresu i bez „dostawy do domu”.
+- [x] Słownik bez leków kontrolowanych (diazepam, midazolam, metadon, morfina).
+- [x] „Moje zadanie”: stan przewozu ze zdarzeń dyżurnych (przyjęcie w punkcie końcowym
+      odcinka kończy zadanie; wydanie innemu kursowi daje „Nie jedź”).
+- [x] Dane demo: Letrox, dyżur w P10, rutyna P10 → P02; mapa: P10 otwarta do 20:00.
+- [x] Pomost (tryb samodzielny) i testy bez `adres` i `mamNadmiar`.
+- [x] `README.md`, `app/lib/ui/README.md`, `docs/podzial-pracy.md` (scenariusz).
+
+Do zrobienia:
+- [ ] **Skompilować i uruchomić testy** (`flutter analyze && flutter test`): zmiany
+      wyżej powstały bez Fluttera.
 - [ ] `ustalenia.md`: tylko leki z aptek, wybór apteki przez GOTOWOŚĆ (zamiast
       „Chcę od kogokolwiek: wybór dawcy”), dyżurny jedynym świadkiem ruchu paczki,
       główny i rezerwowy kurier zamiast kolejki chętnych, odbiór w punkcie docelowym
       na hasło, technologia: Flutter (bez „Flutter albo Python”).
-- [ ] `README.md`: POTRZEBUJĘ = lek ze słownika; POSIADAM zamienić na inwentarz apteki
-      i powiadomienie „Spakuj”; usunąć przykład z Mariupola.
+- [ ] `README.md`: usunąć przykład z Mariupola.
 - [ ] `docs/technologie.md`: tabela typów zdarzeń z rozdziału 7 (autorzy, bez WYBÓR_DAWCY).
-- [ ] `docs/podzial-pracy.md`: scenariusz demo z rozdziału 9 i podział z rozdziału 11.
+- [ ] `docs/podzial-pracy.md`: podział z rozdziału 11.
 - [ ] `map/README.md`: trzy tryby mapy (punkty, dom, wybór punktów rutyny).
-- [ ] `app/lib/dane/zdarzenie.dart`: zmiany z rozdziału 7 (nowe pola, usunięcie
-      WYBÓR_DAWCY i `doKiedy`, ważność rutyny 7 dni).
-- [ ] `app/lib/dane/dane_demo.dart` i `app/test/wspolne_test.dart`: Letrox zamiast
-      insuliny, dyżur w P10 i rutyna P10 → P02, inwentarz demo P01 i P10.
-- [ ] Nowe pliki: słownik leków demo (kilkanaście pozycji) i lokalny inwentarz apteki.
+- [ ] `zdarzenie.dart`: usunięcie WYBÓR_DAWCY i `doKiedy`, `TrescRezygnacja` z `idKursu`
+      i `dzien`, ważność rutyny 7 dni z odnawianiem.
+- [ ] Inwentarz demo P01 i P10 wczytywany przy starcie (teraz tylko ręcznie).
+- [ ] Ekrany dyżurnego i farmaceuty, wybór apteki, główny i rezerwowy, oś czasu.
 - [ ] `debata.md`: przenieść z `praca_nad_mapa` na `main`, żeby pytania jury były pod ręką.

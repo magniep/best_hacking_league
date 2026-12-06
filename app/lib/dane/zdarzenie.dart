@@ -20,28 +20,26 @@ enum TypZdarzenia {
   /// Dawca: „mam X, zaniosę do punktu P do godziny T” (odpowiedź na zlecenie).
   oferta,
 
-  /// „Mam nadmiar X”: ogłoszenie bez związku z konkretnym zleceniem.
-  mamNadmiar,
-
   /// Zamawiający sam wybiera ofertę („wybrany: X”), ma pierwszeństwo przed regułą.
   wyborDawcy,
 
   /// Kurier: „biorę odcinek z punktu A do punktu B, odbiorę o godzinie T”.
   biore,
 
-  /// Kurier odebrał paczkę z punktu.
+  /// Dyżurny wydał paczkę z punktu kurierowi danego kursu.
   odebrane,
 
-  /// Kurier albo dawca zostawił paczkę w punkcie („Zostawiłem w punkcie X”).
+  /// Dyżurny przyjął paczkę do punktu. W aptece: farmaceuta nadał paczkę.
   przekazane,
 
-  /// Paczka dotarła do celu. Zamyka zgłoszenie.
+  /// Dyżurny punktu docelowego wydał paczkę zgłaszającemu na hasło. Zamyka zgłoszenie.
   dostarczone,
 
   /// Zgłoszenie anulowane. Zamyka zgłoszenie.
   anulowane,
 
-  /// Cofnięcie własnego BIORĘ albo OFERTY („nie dam rady”).
+  /// Cofnięcie własnego zdarzenia: BIORĘ („nie dam rady”), OFERTY albo RUTYNY
+  /// (usunięcie rutyny; edycja to rezygnacja ze starej i nowa rutyna).
   rezygnacja,
 
   /// „W punkcie nikogo nie ma” – punkt traktujemy jako zamknięty.
@@ -177,7 +175,6 @@ sealed class Tresc {
         TypZdarzenia.dyzur => TrescDyzur.fromJson(j),
         TypZdarzenia.zlecenie => TrescZlecenie.fromJson(j),
         TypZdarzenia.oferta => TrescOferta.fromJson(j),
-        TypZdarzenia.mamNadmiar => TrescMamNadmiar.fromJson(j),
         TypZdarzenia.wyborDawcy => TrescWyborDawcy.fromJson(j),
         TypZdarzenia.biore => TrescBiore.fromJson(j),
         TypZdarzenia.odebrane => TrescOdebrane.fromJson(j),
@@ -262,10 +259,11 @@ class TrescDyzur extends Tresc {
 class TrescZlecenie extends Tresc {
   final Kategoria kategoria;
 
-  /// Krótki tekst, np. „Insulina X, 1 wkład”.
+  /// Nazwa do wyświetlenia, np. „lewotyroksyna 75 µg”.
   final String nazwa;
 
-  /// Dom zamawiającego: cel dostawy, zaznaczony na mapie w kroku 3.
+  /// Okolica domu zamawiającego (najwyżej z dokładnością do budynku). Do czasu
+  /// wyboru na mapie: położenie punktu docelowego. Dokładnego adresu nie zapisujemy.
   final LatLng dom;
 
   /// Punkt startowy przy zleceniu A→B. Null = „chcę od kogokolwiek”
@@ -277,8 +275,27 @@ class TrescZlecenie extends Tresc {
   final String? kodPaczki;
   final bool pilne;
 
-  /// Adres domu tekstem (opcjonalny), np. „ul. Mickiewicza 27 m. 3”.
-  final String? adres;
+  /// Punkt przekazania przy domu: tu paczka ma dotrzeć i tu ją odbiera
+  /// zgłaszający na hasło. Zapisany na stałe, żeby każdy telefon liczył to samo.
+  final String? punktDocelowy;
+
+  /// Lek ze słownika (`lista_lekow.dart`): substancja czynna.
+  final String? idLeku;
+
+  /// Dawka, np. „75 µg”. Razem z `idLeku` służy do dopasowania z inwentarzem apteki.
+  final String? dawka;
+
+  /// Liczba opakowań.
+  final int ilosc;
+
+  /// Odbiorca nie może sam przyjść do punktu: dyżurny szuka kogoś z jego klatki.
+  final bool nieMogeWyjsc;
+
+  /// Zgłoszenie złożone za kogoś (sąsiad, dyżurny przepisujący kartkę).
+  final bool wImieniu;
+
+  /// SHA-256 z hasła odbioru. Samo hasło zna tylko zgłaszający.
+  final String? skrotHasla;
 
   const TrescZlecenie({
     required this.kategoria,
@@ -287,7 +304,13 @@ class TrescZlecenie extends Tresc {
     this.zPunktu,
     this.kodPaczki,
     this.pilne = false,
-    this.adres,
+    this.punktDocelowy,
+    this.idLeku,
+    this.dawka,
+    this.ilosc = 1,
+    this.nieMogeWyjsc = false,
+    this.wImieniu = false,
+    this.skrotHasla,
   });
 
   bool get odKogokolwiek => zPunktu == null;
@@ -303,7 +326,13 @@ class TrescZlecenie extends Tresc {
         'zPunktu': zPunktu,
         'kodPaczki': kodPaczki,
         'pilne': pilne,
-        'adres': adres,
+        'punktDocelowy': punktDocelowy,
+        'idLeku': idLeku,
+        'dawka': dawka,
+        'ilosc': ilosc,
+        'nieMogeWyjsc': nieMogeWyjsc,
+        'wImieniu': wImieniu,
+        'skrotHasla': skrotHasla,
       };
 
   factory TrescZlecenie.fromJson(Map<String, dynamic> j) {
@@ -315,7 +344,13 @@ class TrescZlecenie extends Tresc {
       zPunktu: j['zPunktu'] as String?,
       kodPaczki: j['kodPaczki'] as String?,
       pilne: j['pilne'] as bool? ?? false,
-      adres: j['adres'] as String?,
+      punktDocelowy: j['punktDocelowy'] as String?,
+      idLeku: j['idLeku'] as String?,
+      dawka: j['dawka'] as String?,
+      ilosc: j['ilosc'] as int? ?? 1,
+      nieMogeWyjsc: j['nieMogeWyjsc'] as bool? ?? false,
+      wImieniu: j['wImieniu'] as bool? ?? false,
+      skrotHasla: j['skrotHasla'] as String?,
     );
   }
 }
@@ -343,46 +378,6 @@ class TrescOferta extends Tresc {
         ilosc: j['ilosc'] as int,
         punktId: j['punktId'] as String,
         doKiedy: _czasZJson(j['doKiedy']),
-      );
-}
-
-/// „Posiadam”: ktoś ma nadmiar rzeczy i może ją zanieść do punktu.
-/// W odróżnieniu od OFERTY nie odpowiada na konkretne zlecenie.
-class TrescMamNadmiar extends Tresc {
-  /// Nazwa leku z listy, np. „insulina”.
-  final String nazwa;
-  final int ilosc;
-
-  /// Punkt, do którego właściciel może to zanieść (opcjonalny: formularz
-  /// na razie o niego nie pyta).
-  final String? punktId;
-
-  /// Do kiedy oferta jest aktualna (opcjonalne).
-  final DateTime? doKiedy;
-
-  const TrescMamNadmiar({
-    required this.nazwa,
-    required this.ilosc,
-    this.punktId,
-    this.doKiedy,
-  });
-
-  @override
-  TypZdarzenia get typ => TypZdarzenia.mamNadmiar;
-
-  @override
-  Map<String, dynamic> toJson() => {
-        'nazwa': nazwa,
-        'ilosc': ilosc,
-        'punktId': punktId,
-        'doKiedy': doKiedy == null ? null : _czasDoJson(doKiedy!),
-      };
-
-  factory TrescMamNadmiar.fromJson(Map<String, dynamic> j) => TrescMamNadmiar(
-        nazwa: j['nazwa'] as String,
-        ilosc: j['ilosc'] as int,
-        punktId: j['punktId'] as String?,
-        doKiedy: j['doKiedy'] == null ? null : _czasZJson(j['doKiedy']),
       );
 }
 
@@ -440,21 +435,27 @@ class TrescBiore extends Tresc {
       );
 }
 
+/// Dyżurny wydał paczkę z punktu kurierowi danego kursu. Tworzy je tylko dyżurny
+/// punktu: punkt jest jedynym świadkiem ruchu paczki.
 class TrescOdebrane extends Tresc {
   final String punktId;
   final String kodPaczki;
 
-  const TrescOdebrane({required this.punktId, required this.kodPaczki});
+  /// ID rutyny (kursu), której kurierowi wydano paczkę.
+  final String? idKursu;
+
+  const TrescOdebrane({required this.punktId, required this.kodPaczki, this.idKursu});
 
   @override
   TypZdarzenia get typ => TypZdarzenia.odebrane;
 
   @override
-  Map<String, dynamic> toJson() => {'punktId': punktId, 'kodPaczki': kodPaczki};
+  Map<String, dynamic> toJson() => {'punktId': punktId, 'kodPaczki': kodPaczki, 'idKursu': idKursu};
 
   factory TrescOdebrane.fromJson(Map<String, dynamic> j) => TrescOdebrane(
         punktId: j['punktId'] as String,
         kodPaczki: j['kodPaczki'] as String,
+        idKursu: j['idKursu'] as String?,
       );
 }
 

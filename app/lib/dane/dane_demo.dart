@@ -30,7 +30,9 @@ const _codziennie = [1, 2, 3, 4, 5, 6, 7];
 /// (id, autor, nazwa, z, do, odjazd, przyjazd)
 ///
 /// Scenariusz:
-/// - insulina z Kabat (P01) na Żoliborz (P04) sztafetą: Tomek → Anna → Marek,
+/// - lewotyroksyna 75 µg (np. Letrox 75) na Żoliborz (P04). Gotowość zgłaszają dwie
+///   apteki: Kabaty (P01) i Grochów (P10); bliżej jest Grochów (finalny_plan.md),
+/// - z Kabat sztafeta Tomek → Anna → Marek, z Grochowa Zosia → Anna → Marek,
 /// - Bartek jeździ tą samą trasą co Anna 15 min później: konflikt „dwie osoby biorą”,
 /// - Kasia daje drugą drogę na Żoliborz przez Wolę.
 const _rutyny = [
@@ -41,9 +43,10 @@ const _rutyny = [
   ('demo-rutyna-ola', 'demo-ola', 'Ola, do mamy', 'P05', 'P06', '11:00', '11:20'),
   ('demo-rutyna-piotr', 'demo-piotr', 'Piotr, na trening', 'P07', 'P08', '14:45', '15:00'),
   ('demo-rutyna-kasia', 'demo-kasia', 'Kasia, do pracy', 'P08', 'P04', '17:00', '17:30'),
+  ('demo-rutyna-zosia', 'demo-zosia', 'Zosia, do pracy', 'P10', 'P02', '09:00', '09:40'),
 ];
 
-/// (punkt, początek, koniec). P09 i P10 nie mają dyżuru: są zamknięte.
+/// (punkt, początek, koniec). P09 nie ma dyżuru: jest zamknięty.
 /// Końce zgodne z `openUntil` w map/data/przyklad.geojson.
 const _dyzury = [
   ('P01', '08:00', '20:00'),
@@ -54,6 +57,7 @@ const _dyzury = [
   ('P06', '09:00', '22:00'),
   ('P07', '08:00', '20:00'),
   ('P08', '08:00', '18:30'),
+  ('P10', '08:00', '20:00'),
 ];
 
 /// Zdarzenia RUTYNA i DYŻUR na dany dzień. Stałe ID: dla tego samego dnia

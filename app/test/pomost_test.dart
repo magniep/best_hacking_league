@@ -28,7 +28,7 @@ BluetoothTransport _transport(int port, int portSasiada) => BluetoothTransport(
 Zdarzenie _zlecenie(String lek) => Zdarzenie.nowe(
       autor: 'laptop-a',
       teraz: _teraz,
-      tresc: TrescZlecenie(kategoria: Kategoria.leki, nazwa: lek, dom: const LatLng(52.2, 21.0), adres: 'ul. Testowa 1'),
+      tresc: TrescZlecenie(kategoria: Kategoria.leki, nazwa: lek, dom: const LatLng(52.2, 21.0), punktDocelowy: 'P04'),
     );
 
 void main() {
@@ -43,11 +43,11 @@ void main() {
     addTearDown(b.zamknij);
 
     final zamkniecie = Zdarzenie.nowe(autor: 'laptop-a', teraz: _teraz, tresc: const TrescDostarczone(punktId: 'P04'));
-    await magazynA.dodajWiele([_zlecenie('insulina'), zamkniecie]);
+    await magazynA.dodajWiele([_zlecenie('lewotyroksyna 75 µg'), zamkniecie]);
     await magazynB.dodaj(Zdarzenie.nowe(
       autor: 'laptop-b',
       teraz: _teraz,
-      tresc: const TrescMamNadmiar(nazwa: 'salbutamol', ilosc: 2),
+      tresc: const TrescRutyna(nazwa: 'Bartek', zPunktu: 'P02', doPunktu: 'P03', dni: [7], odjazd: 750, przyjazd: 775),
     ));
 
     await a.uruchom(magazynA);
@@ -66,7 +66,7 @@ void main() {
     // Laptop B dostał oba zdarzenia, zamknięcie (wyższy priorytet) jako pierwsze.
     final uB = await odebraneB.timeout(const Duration(seconds: 5));
     expect(uB.map((z) => z.typ), [TypZdarzenia.dostarczone, TypZdarzenia.zlecenie]);
-    expect((uB.last.tresc as TrescZlecenie).adres, 'ul. Testowa 1');
+    expect((uB.last.tresc as TrescZlecenie).punktDocelowy, 'P04');
 
     expect(magazynA.identyfikatory(), hasLength(3));
     expect(magazynA.skrot(), magazynB.skrot());
@@ -91,7 +91,7 @@ void main() {
     final magazyn = MagazynWPamieci();
     final t = _transport(port, martwy);
     addTearDown(t.zamknij);
-    await magazyn.dodaj(_zlecenie('insulina'));
+    await magazyn.dodaj(_zlecenie('lewotyroksyna 75 µg'));
     await t.uruchom(magazyn);
 
     final wynik = await t.synchronizuj(magazyn);
@@ -109,8 +109,7 @@ void main() {
       '--tcp-port', '$portSkryptu', '--sasiedzi', 'tcp:127.0.0.1:$portApki',
     ]);
     addTearDown(skrypt.kill);
-    skrypt.stdin.writeln('potrzebuje insulina | ul. Mickiewicza 27 m. 3');
-    skrypt.stdin.writeln('mam salbutamol 2');
+    skrypt.stdin.writeln('potrzebuje lewotyroksyna 75 µg | P04');
     await skrypt.stdin.flush();
 
     final magazyn = MagazynWPamieci();
@@ -119,7 +118,7 @@ void main() {
     await t.uruchom(magazyn);
 
     // Skrypt potrzebuje chwili na start serwera; próbujemy do skutku.
-    for (var i = 0; i < 20 && magazyn.identyfikatory().length < 2; i++) {
+    for (var i = 0; i < 20 && magazyn.identyfikatory().isEmpty; i++) {
       t.wymusNastepna = true;
       await t.synchronizuj(magazyn);
       await Future<void>.delayed(const Duration(milliseconds: 250));
@@ -127,10 +126,8 @@ void main() {
 
     final zdarzenia = await magazyn.wszystkie();
     final zlecenie = zdarzenia.map((z) => z.tresc).whereType<TrescZlecenie>().single;
-    expect(zlecenie.nazwa, 'insulina');
-    expect(zlecenie.adres, 'ul. Mickiewicza 27 m. 3');
-    final nadmiar = zdarzenia.map((z) => z.tresc).whereType<TrescMamNadmiar>().single;
-    expect((nadmiar.nazwa, nadmiar.ilosc), ('salbutamol', 2));
+    expect(zlecenie.nazwa, 'lewotyroksyna 75 µg');
+    expect((zlecenie.idLeku, zlecenie.dawka, zlecenie.punktDocelowy), ('lewotyroksyna', '75 µg', 'P04'));
     final z = zdarzenia.firstWhere((z) => z.typ == TypZdarzenia.zlecenie);
     expect(z.idZgloszenia, z.id);
     expect(z.wazneDo.isAfter(DateTime.now()), isTrue);

@@ -27,10 +27,11 @@ błędy, zanim reszta zacznie na niej budować.
    | `PunktPrzekazania`, `Rutyna`, `Dyzur` | `lib/dane/model.dart` | wspólne | – |
 
 4. **Wspólne dane demo** ([`lib/dane/dane_demo.dart`](../app/lib/dane/dane_demo.dart)):
-   10 punktów (te same co w `map/data/przyklad.geojson`), 7 rutyn i dyżury.
+   10 punktów (te same co w `map/data/przyklad.geojson`), 8 rutyn i dyżury.
    Stałe ID, wszystkie rutyny codziennie (demo jest w niedzielę). Scenariusz:
-   insulina sztafetą Tomek → Anna → Marek, a Bartek jeździ tą samą trasą co Anna
-   15 min później (konflikt „dwie osoby biorą”).
+   Letrox 75 (lewotyroksyna 75 µg) z apteki na Grochowie (P10) sztafetą
+   Zosia → Anna → Marek, a Bartek jeździ tą samą trasą co Anna 15 min później
+   (rezerwowy).
 
 ---
 
@@ -124,10 +125,13 @@ zdania o swojej części do `docs/`.
 
 ## Scenariusz demo, czyli cel integracji
 
-1. Laptop A: zgłoszenie „Insulina” z dostawą do domu na Żoliborzu (dom
-   zaznaczony na mapie).
-2. „Laptopy są blisko”: laptop B dostaje zgłoszenie i powiadomienie „to jest na
-   Twojej trasie”.
-3. Laptopy B i C klikają „Biorę” → konflikt → C widzi „nie jedź”.
-4. B: „Zostawiłem w punkcie” → oś czasu na laptopie A się aktualizuje.
+Aktualny scenariusz jest w [`finalny_plan.md`](../finalny_plan.md), rozdział 9.
+Poniżej wersja pierwotna, poprawiona o zmiany z planu:
+
+1. Laptop A: zgłoszenie „Letrox 75” do punktu przy domu na Żoliborzu (P04),
+   z hasłem odbioru.
+2. Wymiana przez Bluetooth (pomost RFCOMM, Linux): laptop B dostaje zgłoszenie
+   i powiadomienie „to jest na Twojej trasie”.
+3. Dyżurny wydaje paczkę kurierowi głównemu; rezerwowy widzi „nie jedź”.
+4. Dyżurny: „Przyjęte do punktu” → oś czasu na laptopie A się aktualizuje.
 5. „Internet wrócił” → 2 serwery, jeden wyłączony na żywo, a wszystko dalej działa.

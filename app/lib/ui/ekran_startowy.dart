@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'components/app_colors.dart';
 import 'components/big_choice_button.dart';
 import 'edytuj_rutyny_formularz.dart';
+import 'inwentarz_apteki.dart';
 import 'moje_zadanie.dart';
 import 'pomoc_w_punkcie_formularz.dart';
-import 'posiadam_formularz.dart';
 import 'potrzebuje_formularz.dart';
 import 'stan_wymiany.dart';
 
@@ -45,10 +45,10 @@ class EkranStartowy extends StatelessWidget {
                     onPressed: () => _otworz(context, const PotrzebujeFormularz()),
                   )),
                   _przycisk(BigChoiceButton(
-                    title: 'Mam lek',
-                    subtitle: 'Mam lek do oddania',
+                    title: 'Apteka: inwentarz',
+                    subtitle: 'Jestem farmaceutą: wpisuję leki, które apteka ma na stanie',
                     heart: true,
-                    onPressed: () => _otworz(context, const PosiadamFormularz()),
+                    onPressed: () => _otworz(context, const InwentarzApteki()),
                   )),
                   _przycisk(BigChoiceButton(
                     title: 'Edytuj rutyny',

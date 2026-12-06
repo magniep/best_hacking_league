@@ -11,6 +11,6 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[20.985,52.2195]},"properties":{"kind":"point","id":"P07","name":"Dom kultury – Plac Narutowicza","category":"dom_kultury","address":"Ochota, okolice placu Narutowicza","open":true,"openUntil":"20:00"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[20.984,52.23]},"properties":{"kind":"point","id":"P08","name":"Harcówka – Rondo Daszyńskiego","category":"inne","address":"Wola, okolice ronda Daszyńskiego","open":true,"openUntil":"18:30"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[20.972,52.272]},"properties":{"kind":"point","id":"P09","name":"Parafia – Marymont","category":"parafia","address":"Bielany, okolice stacji metra Marymont","open":false,"openUntil":null}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.1,52.241]},"properties":{"kind":"point","id":"P10","name":"Apteka – Grochów","category":"apteka","address":"Praga-Południe, Grochów","open":false,"openUntil":null}}
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[21.1,52.241]},"properties":{"kind":"point","id":"P10","name":"Apteka – Grochów","category":"apteka","address":"Praga-Południe, Grochów","open":true,"openUntil":"20:00"}}
   ]
 }

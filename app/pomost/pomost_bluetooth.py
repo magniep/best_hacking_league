@@ -73,9 +73,7 @@ def opis_zdarzenia(z):
     tresc = z.get("tresc", {})
     typ = z.get("typ")
     if typ == "zlecenie":
-        return f"Potrzebny lek: {tresc.get('nazwa')} ({tresc.get('adres') or 'bez adresu'})"
-    if typ == "mamNadmiar":
-        return f"Ktoś ma lek: {tresc.get('nazwa')} × {tresc.get('ilosc')}"
+        return f"Potrzebny lek: {tresc.get('nazwa')} × {tresc.get('ilosc', 1)} (punkt {tresc.get('punktDocelowy') or '?'})"
     if typ == "rutyna":
         return f"Rutyna: {tresc.get('nazwa')}"
     if typ == "dyzur":
@@ -354,8 +352,7 @@ def nowe_zdarzenie(autor, typ, tresc, wazne_godzin, id_zgloszenia_jak_id=False):
 def petla_samodzielna(sasiedzi):
     autor = str(uuid.uuid4())
     dziennik("Tryb samodzielny. Polecenia:")
-    dziennik("  potrzebuje <lek> | <adres>     np. potrzebuje insulina | ul. Mickiewicza 27 m. 3")
-    dziennik("  mam <lek> <ilość>              np. mam salbutamol 2")
+    dziennik("  potrzebuje <lek> <dawka> | <punkt>   np. potrzebuje lewotyroksyna 75 µg | P04")
     dziennik("  lista                          pokaż wszystkie znane zdarzenia")
     dziennik("  wymiana                        wymień dane teraz")
     dziennik("  koniec")
@@ -376,18 +373,16 @@ def petla_samodzielna(sasiedzi):
         if polecenie == "koniec":
             return
         if polecenie == "potrzebuje" and reszta:
-            lek, _, adres = (czesc.strip() for czesc in reszta.partition("|"))
+            # Bez adresu: paczka jedzie do punktu przekazania (finalny_plan.md).
+            nazwa, _, punkt = (czesc.strip() for czesc in reszta.partition("|"))
+            id_leku, _, dawka = nazwa.partition(" ")
             tresc = {
-                "kategoria": "leki", "nazwa": lek, "dom": {"lat": 52.2297, "lon": 21.0122},
-                "zPunktu": None, "kodPaczki": None, "pilne": False, "adres": adres or None,
+                "kategoria": "leki", "nazwa": nazwa, "dom": {"lat": 52.2297, "lon": 21.0122},
+                "zPunktu": None, "kodPaczki": None, "pilne": False,
+                "punktDocelowy": punkt or None, "idLeku": id_leku, "dawka": dawka.strip() or None,
+                "ilosc": 1, "nieMogeWyjsc": False, "wImieniu": False, "skrotHasla": None,
             }
             z = nowe_zdarzenie(autor, "zlecenie", tresc, 48, id_zgloszenia_jak_id=True)
-        elif polecenie == "mam" and reszta:
-            lek, _, ilosc = reszta.rpartition(" ")
-            if not ilosc.isdigit():
-                lek, ilosc = reszta, "1"
-            tresc = {"nazwa": lek.strip(), "ilosc": int(ilosc), "punktId": None, "doKiedy": None}
-            z = nowe_zdarzenie(autor, "mamNadmiar", tresc, 72)
         elif polecenie == "lista":
             for zdarzenie in kopia_stanu().values():
                 dziennik(f"  {opis_zdarzenia(zdarzenie)}")
