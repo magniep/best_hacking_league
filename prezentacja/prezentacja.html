@@ -99,6 +99,7 @@
   .list h3 { font-size: 42px; margin-bottom: 6px; }
   .list p { font-size: 31px; line-height: 1.35; color: #3A4A41; }
   .dark .list p { color: rgba(255,255,255,.8); }
+  .list.ciasna li { margin-bottom: 24px; }
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@
     </g>
   </svg>
   <div style="display:flex;gap:60px;margin-top:16px;font-size:34px">
-    <div><b class="gr">Źródło:</b> leki tylko z apteki, żywność i higiena z punktu z magazynem. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
+    <div><b class="gr">Źródło:</b> leki tylko z apteki, żywność i higiena z punktu z magazynem, do którego ludzie przynoszą swoje nadmiary. Kod paczki zaczyna się literą: <b>L</b>-P10-K7B, <b>Z</b>-…, <b>H</b>-…</div>
   </div>
   <div style="display:flex;gap:60px;margin-top:14px;font-size:34px">
     <div><b class="gr">Bez serwera i internetu:</b> dane jadą w urządzeniach ludzi, wymiana przez Bluetooth przy spotkaniu</div>
@@ -338,11 +339,12 @@
 <section class="s dark">
   <div class="kicker" style="margin-top:10px">Co dalej</div>
   <h2>Laptopy to demo.<br><span class="hl">Telefony to nie problem.</span></h2>
-  <ul class="list">
+  <ul class="list ciasna">
     <li><span class="mk" style="background:var(--amber);color:var(--gdd)">1</span><div><h3>Android</h3><p>Ten sam kod we Flutterze. Podmieniamy tylko warstwę przesyłania na Google Nearby Connections.</p></div></li>
     <li><span class="mk" style="background:var(--amber);color:var(--gdd)">2</span><div><h3>Android i iPhone razem</h3><p>Wspólna warstwa Bluetooth Low Energy. Uczciwie: iPhone w tle ogranicza Bluetooth.</p></div></li>
     <li><span class="mk" style="background:var(--amber);color:var(--gdd)">3</span><div><h3>Więcej kategorii</h3><p>Dary, punkty humanitarne, rzeczy dla dzieci. Ta sama sztafeta.</p></div></li>
-    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Serwer, gdy wraca internet. Bezpieczeństwo.</h3><p>Certyfikat dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">4</span><div><h3>Sieć, gdy jest</h3><p>Gdy działa internet albo Wi‑Fi, dane idą przez nie od razu. Bluetooth zostaje na awarię.</p></div></li>
+    <li><span class="mk" style="background:var(--amber);color:var(--gdd)">5</span><div><h3>Bezpieczeństwo</h3><p>Certyfikat dyżurnego, szyfrowanie danych odbiorcy, zgodność z RODO.</p></div></li>
   </ul>
   <div class="num">11</div>
 </section>
