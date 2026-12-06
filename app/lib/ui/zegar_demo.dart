@@ -25,7 +25,7 @@ class ZegarDemo extends StatelessWidget {
               style: const TextStyle(fontSize: 17, color: Color(0xFFBDBDBD)),
             ),
           ),
-          // Scenariusz demo zaczyna się rano (Zosia odjeżdża z Grochowa o 9:00),
+          // Scenariusz demo zaczyna się rano (Zosia odjeżdża z Grochowa o 9:30),
           // więc na scenie ustawiamy dzisiejsze 8:30 niezależnie od prawdziwej godziny.
           OptionButton(
             label: 'Od 8:30',

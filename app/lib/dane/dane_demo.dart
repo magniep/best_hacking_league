@@ -43,7 +43,7 @@ const _rutyny = [
   ('demo-rutyna-ola', 'demo-ola', 'Ola, do mamy', 'P05', 'P06', '11:00', '11:20'),
   ('demo-rutyna-piotr', 'demo-piotr', 'Piotr, na trening', 'P07', 'P08', '14:45', '15:00'),
   ('demo-rutyna-kasia', 'demo-kasia', 'Kasia, do pracy', 'P08', 'P04', '17:00', '17:30'),
-  ('demo-rutyna-zosia', 'demo-zosia', 'Zosia, do pracy', 'P10', 'P02', '09:00', '09:40'),
+  ('demo-rutyna-zosia', 'demo-zosia', 'Zosia, do pracy', 'P10', 'P02', '09:30', '10:10'),
 ];
 
 /// (punkt, początek, koniec). P09 nie ma dyżuru: jest zamknięty.

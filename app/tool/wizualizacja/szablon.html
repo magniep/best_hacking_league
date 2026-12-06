@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomoc sąsiedzka: symulacja miasta</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111;
+    --surface-1: #191919;
+    --surface-2: #232323;
+    --line: #383838;
+    --grid: #2c2c2c;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --text-tertiary: #6f6f6f;
+    --series-1: #338ced; /* w drodze; 0% nieobecnych */
+    --series-2: #e76624; /* czeka w punkcie; 20% */
+    --series-3: #00a888; /* gotowe do odbioru; 40% */
+    --point-open: #cfcfcf;
+    --point-closed: #4a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 24px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; font-weight: 750; letter-spacing: -0.01em; }
+  h2 { font-size: 17px; margin: 0 0 2px; font-weight: 650; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; margin-top: 16px; }
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 1000px) { .top, .bottom { grid-template-columns: 1fr; } }
+
+  /* mapa */
+  #mapa { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--text-secondary); font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* panel */
+  .zegar { font-size: 44px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+  .dzien { color: var(--text-secondary); margin-top: 4px; }
+  .ster { display: flex; gap: 8px; margin: 14px 0 8px; flex-wrap: wrap; }
+  button {
+    background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--text-tertiary); }
+  button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  input[type=range] { width: 100%; accent-color: var(--text-primary); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+  .tile .v { font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile .k { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .feed { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; }
+  .feed li { padding: 6px 0; border-top: 1px solid var(--grid); display: grid; grid-template-columns: 74px 1fr; gap: 8px; }
+  .feed .t { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .feed .waz { color: var(--text-primary); font-weight: 600; }
+  .feed li:not(.waz) span:last-child { color: var(--text-secondary); }
+
+  /* wykresy */
+  svg text { fill: var(--text-secondary); font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .tip {
+    position: fixed; pointer-events: none; background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; opacity: 0; transition: opacity .1s; max-width: 280px;
+  }
+  .tip b { color: var(--text-primary); }
+  .wnioski { margin: 16px 0 0; padding-left: 18px; color: var(--text-secondary); }
+  .wnioski b { color: var(--text-primary); }
+  details { margin-top: 10px; color: var(--text-secondary); font-size: 13px; }
+  table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pomoc sąsiedzka: lek z apteki sztafetą sąsiadów</h1>
+  <p class="sub" id="opis"></p>
+
+  <section class="top">
+    <div class="card">
+      <svg id="mapa" role="img" aria-label="Mapa Warszawy z punktami przekazania i paczkami w drodze"></svg>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--series-1)"></i>paczka w drodze</span>
+        <span><i class="sw" style="background:var(--series-2)"></i>paczka czeka w punkcie</span>
+        <span><i class="sw" style="background:none;border:2px solid var(--series-3)"></i>gotowa do odbioru</span>
+        <span><i class="sw" style="background:var(--point-open)"></i>punkt otwarty (dyżur)</span>
+        <span><i class="sw" style="background:var(--point-closed)"></i>zamknięty</span>
+        <span><i class="sw" style="background:var(--point-open);border-radius:2px"></i>apteka</span>
+      </div>
+    </div>
+
+    <aside class="card">
+      <div class="zegar" id="zegar">06:00</div>
+      <div class="dzien" id="dzien">poniedziałek</div>
+      <div class="ster">
+        <button id="graj" aria-pressed="false">▶ Odtwórz</button>
+        <button data-tempo="0.5">×½</button>
+        <button data-tempo="1" aria-pressed="true">×1</button>
+        <button data-tempo="3">×3</button>
+      </div>
+      <input type="range" id="suwak" min="360" max="4320" step="5" value="360" aria-label="Czas symulacji">
+      <div class="tiles">
+        <div class="tile"><div class="v" id="t-zgl">0</div><div class="k">zgłoszeń</div></div>
+        <div class="tile"><div class="v" id="t-droga">0</div><div class="k"><i class="sw" style="background:var(--series-1)"></i>w sztafecie</div></div>
+        <div class="tile"><div class="v" id="t-got">0</div><div class="k"><i class="sw" style="border:2px solid var(--series-3)"></i>czeka na odbiorcę</div></div>
+        <div class="tile"><div class="v" id="t-odeb">0</div><div class="k">odebrane na hasło</div></div>
+      </div>
+      <ul class="feed" id="feed" aria-live="polite"></ul>
+    </aside>
+  </section>
+
+  <section class="bottom">
+    <div class="card" id="karta-skan">
+      <h2>Ile zgłoszeń dociera: zależy od liczby sąsiadów</h2>
+      <p class="sub" id="skan-opis"></p>
+      <svg id="skan" viewBox="0 0 620 300" role="img" aria-label="Wykres liniowy: odsetek dostarczonych zgłoszeń w zależności od liczby sąsiadów"></svg>
+      <div class="legend" id="skan-legenda"></div>
+      <details><summary>Tabela</summary><table id="skan-tabela"></table></details>
+    </div>
+    <div class="card">
+      <h2>Ile czekano na lek</h2>
+      <p class="sub" id="hist-opis"></p>
+      <svg id="hist" viewBox="0 0 620 300" role="img" aria-label="Histogram czasu od zgłoszenia do punktu przy domu"></svg>
+      <ul class="wnioski" id="wnioski"></ul>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const DANE = /*DANE*/null;
+const NS = 'http://www.w3.org/2000/svg';
+const DNI = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
+const kiedy = m => `${DNI[Math.floor(m / 1440)].slice(0, 3)} ${hhmm(m)}`;
+const godz = m => `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')} min`;
+const tip = document.getElementById('tip');
+function pokaz(e, html) { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function schowaj() { tip.style.opacity = 0; }
+
+const P = Object.fromEntries(DANE.punkty.map(p => [p.id, p]));
+const krotko = id => P[id].nazwa.split('– ').pop();
+const par = DANE.parametry, pod = DANE.podsumowanie;
+document.getElementById('opis').textContent =
+  `Symulacja na prawdziwej logice aplikacji: ${DANE.punkty.length} punktów przekazania, ${par.kurierzy} sąsiadów z ${par.rutyn} rutynami, ` +
+  `${par.zgloszenia} zgłoszeń w poniedziałek, ${Math.round(par.nieobecnosc * 100)}% kursów bez kuriera. Nikt nie jedzie specjalnie: paczki jadą trasami, którymi ludzie i tak jeżdżą.`;
+
+// ---------------------------------------------------------------- mapa
+const svg = document.getElementById('mapa');
+const W = 900, H = 640, M = 36;
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const lats = DANE.punkty.map(p => p.lat), lngs = DANE.punkty.map(p => p.lng);
+const kx = Math.cos(52.23 * Math.PI / 180);
+const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+const skala = Math.min((W - 2 * M) / ((maxLng - minLng) * kx), (H - 2 * M) / (maxLat - minLat));
+const ox = (W - (maxLng - minLng) * kx * skala) / 2, oy = (H - (maxLat - minLat) * skala) / 2;
+const xy = (lat, lng) => [ox + (lng - minLng) * kx * skala, oy + (maxLat - lat) * skala];
+
+// Wisła (orientacyjnie)
+const wisla = [[52.10, 21.13], [52.15, 21.09], [52.19, 21.06], [52.215, 21.045], [52.235, 21.04], [52.255, 21.02], [52.275, 20.995], [52.30, 20.975], [52.33, 20.955]];
+el('path', { d: 'M' + wisla.map(([a, b]) => xy(a, b).map(v => v.toFixed(1)).join(',')).join(' L'), fill: 'none', stroke: '#1e3a5c', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+const [wx, wy] = xy(52.16, 21.093);
+el('text', { x: wx, y: wy, 'font-style': 'italic', fill: '#4f79a8' }, svg).textContent = 'Wisła';
+
+const gTrasy = el('g', {}, svg), gPunkty = el('g', {}, svg), gPaczki = el('g', {}, svg);
+const punktyEl = {};
+for (const p of DANE.punkty) {
+  const [x, y] = xy(p.lat, p.lng);
+  const g = el('g', { transform: `translate(${x},${y})`, style: 'cursor:default' }, gPunkty);
+  const pierscien = el('circle', { r: 13, fill: 'none', stroke: 'var(--series-3)', 'stroke-width': 3, opacity: 0 }, g);
+  const znak = p.apteka ? el('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3 }, g) : el('circle', { r: 6 }, g);
+  const plakietka = el('g', { opacity: 0 }, g);
+  el('circle', { cx: 12, cy: -12, r: 9, fill: 'var(--series-2)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, plakietka);
+  const licz = el('text', { x: 12, y: -8, 'text-anchor': 'middle', style: 'fill:#111;font-weight:700;font-size:11px' }, plakietka);
+  // Podpis: na prawo, a gdy tam blisko jest inny punkt, na lewo albo nad punktem.
+  const inne = DANE.punkty.filter(q => q !== p).map(q => xy(q.lat, q.lng));
+  const zajete = (dx0, dx1, dy0, dy1) => inne.some(([qx, qy]) => qx - x > dx0 && qx - x < dx1 && qy - y > dy0 && qy - y < dy1);
+  const [lx, ly, anchor] = !zajete(-10, 120, -6, 26) && x < W - 130 ? [11, 17, 'start']
+    : !zajete(-120, 10, -6, 26) && x > 130 ? [-11, 17, 'end'] : [0, -14, 'middle'];
+  el('text', { x: lx, y: ly, 'text-anchor': anchor, style: 'font-size:12px;fill:var(--text-tertiary)' }, g).textContent = krotko(p.id);
+  el('circle', { r: 16, fill: 'transparent' }, g); // większe pole najechania
+  g.addEventListener('mousemove', e => pokaz(e, `<b>${p.nazwa}</b><br>${p.od == null ? 'bez dyżurów' : `dyżur ${hhmm(p.od)}–${hhmm(p.do)}`}${p.apteka ? '<br>apteka' : ''}`));
+  g.addEventListener('mouseleave', schowaj);
+  punktyEl[p.id] = { znak, pierscien, plakietka, licz };
+}
+
+// Ruchy pogrupowane po zgłoszeniach.
+const zgl = {};
+for (const r of DANE.ruchy) (zgl[r.z] ??= []).push(r);
+const paczkaEl = {};
+
+function stan(T) {
+  const wynik = { zgl: 0, droga: 0, got: 0, odeb: 0, wPunkcie: {}, gotowe: new Set(), jada: [] };
+  for (const [z, rs] of Object.entries(zgl)) {
+    let gdzie = null, jazda = null, nadana = false, gotowa = false, odebrana = false, zgloszone = false;
+    for (const r of rs) {
+      if (r.t > T) break;
+      if (r.typ === 'zgloszenie') zgloszone = true;
+      if (r.typ === 'nadane') { nadana = true; gdzie = r.p; }
+      if (r.typ === 'odjazd') { jazda = r; gdzie = null; }
+      if (r.typ === 'przyjazd') { jazda = null; gdzie = r.p; if (r.cel) gotowa = true; }
+      if (r.typ === 'odebrane') { odebrana = true; gdzie = null; }
+    }
+    if (zgloszone) wynik.zgl++;
+    if (odebrana) { wynik.odeb++; continue; }
+    if (gotowa) { wynik.got++; wynik.gotowe.add(gdzie); continue; }
+    if (!nadana) continue;
+    wynik.droga++;
+    if (jazda && jazda.przyjazd > T) wynik.jada.push({ z, r: jazda, f: (T - jazda.t) / (jazda.przyjazd - jazda.t) });
+    else if (gdzie) wynik.wPunkcie[gdzie] = (wynik.wPunkcie[gdzie] || 0) + 1;
+  }
+  return wynik;
+}
+
+const otwarty = (p, T) => p.od != null && (T % 1440) >= p.od && (T % 1440) < p.do;
+
+const ZDARZENIA = DANE.ruchy.filter(r => ['zgloszenie', 'nadane', 'odjazd', 'nieobecny', 'niedamrady', 'przyjazd', 'odebrane', 'beztrasy'].includes(r.typ)
+  && !(r.typ === 'przyjazd' && !r.cel));
+function opisz(r) {
+  switch (r.typ) {
+    case 'zgloszenie': return [`Zgłoszenie: ${r.lek} do ${krotko(r.p)}`, false];
+    case 'nadane': return [`${krotko(r.p)}: apteka nadaje paczkę ${r.kod}`, false];
+    case 'odjazd': return [`${r.kto} wiezie paczkę ${krotko(r.p)} → ${krotko(r.do)}${r.zapas ? ' (zapasowy kurier)' : ''}`, r.zapas];
+    case 'nieobecny': return [`${r.kto} nie przychodzi do ${krotko(r.p)}`, true];
+    case 'niedamrady': return [`${r.kto}: „Nie dam rady”, trasa liczy się od nowa`, true];
+    case 'przyjazd': return [`Gotowe do odbioru w ${krotko(r.p)}`, false];
+    case 'odebrane': return [`Odebrane na hasło w ${krotko(r.p)}`, false];
+    case 'beztrasy': return [`Brak trasy z ${krotko(r.p)}: zgłaszający dostaje szczery komunikat`, true];
+  }
+}
+
+function rysuj(T) {
+  document.getElementById('zegar').textContent = hhmm(T);
+  document.getElementById('dzien').textContent = `${DNI[Math.floor(T / 1440)]}, dzień ${Math.floor(T / 1440) + 1} z ${par.dni}`;
+  const s = stan(T);
+  for (const p of DANE.punkty) {
+    const e = punktyEl[p.id];
+    e.znak.setAttribute('fill', otwarty(p, T) ? 'var(--point-open)' : 'var(--point-closed)');
+    const n = s.wPunkcie[p.id] || 0;
+    e.plakietka.setAttribute('opacity', n ? 1 : 0);
+    e.licz.textContent = n;
+    e.pierscien.setAttribute('opacity', s.gotowe.has(p.id) ? 1 : 0);
+  }
+  const widoczne = new Set();
+  gTrasy.replaceChildren();
+  for (const { z, r, f } of s.jada) {
+    const [x1, y1] = xy(P[r.p].lat, P[r.p].lng), [x2, y2] = xy(P[r.do].lat, P[r.do].lng);
+    el('line', { x1, y1, x2, y2, stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-opacity': 0.35, 'stroke-dasharray': '4 4' }, gTrasy);
+    let c = paczkaEl[z];
+    if (!c) {
+      c = paczkaEl[z] = el('circle', { r: 6, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, gPaczki);
+      c.addEventListener('mouseleave', schowaj);
+    }
+    c.setAttribute('cx', x1 + (x2 - x1) * f);
+    c.setAttribute('cy', y1 + (y2 - y1) * f);
+    c.onmousemove = e => pokaz(e, `<b>${r.kto}${r.zapas ? ' (zapasowy)' : ''}</b><br>${krotko(r.p)} ${hhmm(r.t)} → ${krotko(r.do)} ${hhmm(r.przyjazd)}`);
+    c.style.display = '';
+    widoczne.add(z);
+  }
+  for (const [z, c] of Object.entries(paczkaEl)) if (!widoczne.has(z)) c.style.display = 'none';
+  document.getElementById('t-zgl').textContent = s.zgl;
+  document.getElementById('t-droga').textContent = s.droga;
+  document.getElementById('t-got').textContent = s.got;
+  document.getElementById('t-odeb').textContent = s.odeb;
+
+  const ostatnie = ZDARZENIA.filter(r => r.t <= T).slice(-7).reverse();
+  document.getElementById('feed').innerHTML = ostatnie.map(r => {
+    const [tekst, waz] = opisz(r);
+    return `<li class="${waz ? 'waz' : ''}"><span class="t">${kiedy(r.t)}</span><span>${tekst}</span></li>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- odtwarzanie
+const suwak = document.getElementById('suwak');
+suwak.max = par.dni * 1440 - 5;
+let T = 360, gra = false, tempo = 1, ost = null;
+const graj = document.getElementById('graj');
+function krok(ts) {
+  if (!gra) return;
+  if (ost != null) T = Math.min(+suwak.max, T + (ts - ost) / 1000 * 60 * tempo); // ×1 = godzina na sekundę
+  ost = ts;
+  suwak.value = T;
+  rysuj(T);
+  if (T >= +suwak.max) ustawGre(false); else requestAnimationFrame(krok);
+}
+function ustawGre(v) {
+  gra = v; ost = null;
+  graj.textContent = v ? '❚❚ Pauza' : '▶ Odtwórz';
+  graj.setAttribute('aria-pressed', v);
+  if (v) { if (T >= +suwak.max) T = 360; requestAnimationFrame(krok); }
+}
+graj.onclick = () => ustawGre(!gra);
+suwak.oninput = () => { T = +suwak.value; rysuj(T); };
+for (const b of document.querySelectorAll('[data-tempo]')) b.onclick = () => {
+  tempo = +b.dataset.tempo;
+  document.querySelectorAll('[data-tempo]').forEach(x => x.setAttribute('aria-pressed', x === b));
+};
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); ustawGre(!gra); } });
+rysuj(T);
+
+// ---------------------------------------------------------------- wykres: skan
+(function () {
+  const karta = document.getElementById('karta-skan');
+  if (!DANE.skan.length) { karta.style.display = 'none'; return; }
+  const s = document.getElementById('skan');
+  const kurierzy = [...new Set(DANE.skan.map(r => r.kurierzy))];
+  const nieob = [...new Set(DANE.skan.map(r => r.nieobecnosc))];
+  const kolory = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
+  document.getElementById('skan-opis').textContent =
+    `Odsetek zgłoszeń, które dotarły do punktu przy domu w ciągu ${par.dni} dni. Średnia z kilku losowych miast, ${par.zgloszenia} zgłoszeń w każdym.`;
+  const L = 50, R = 120, T0 = 16, B = 40, w = 620 - L - R, h = 300 - T0 - B;
+  const x = i => L + i * w / (kurierzy.length - 1), y = v => T0 + h - v * h;
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    el('line', { x1: L, x2: L + w, y1: y(v), y2: y(v), stroke: 'var(--grid)' }, s);
+    el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, s).textContent = `${v * 100}%`;
+  }
+  kurierzy.forEach((k, i) => { el('text', { x: x(i), y: T0 + h + 20, 'text-anchor': 'middle' }, s).textContent = k; });
+  el('text', { x: L + w / 2, y: 296, 'text-anchor': 'middle' }, s).textContent = 'sąsiadów z rutynami';
+  nieob.forEach((n, j) => {
+    const pkt = kurierzy.map((k, i) => [x(i), y(DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n).dotarlo)]);
+    el('path', { d: 'M' + pkt.map(p => p.join(',')).join(' L'), fill: 'none', stroke: kolory[j], 'stroke-width': 2, 'stroke-linejoin': 'round' }, s);
+    pkt.forEach(([px, py]) => el('circle', { cx: px, cy: py, r: 4, fill: kolory[j], stroke: 'var(--surface-1)', 'stroke-width': 2 }, s));
+    const [lx, ly] = pkt[pkt.length - 1];
+    el('text', { x: lx + 10, y: ly + 4 + (j - 1) * 13, style: 'fill:var(--text-primary)' }, s).textContent = `${Math.round(n * 100)}% nie przychodzi`;
+  });
+  // crosshair + tooltip po kolumnach
+  const kreska = el('line', { y1: T0, y2: T0 + h, stroke: 'var(--text-tertiary)', opacity: 0 }, s);
+  kurierzy.forEach((k, i) => {
+    const pas = el('rect', { x: x(i) - w / (kurierzy.length - 1) / 2, y: T0, width: w / (kurierzy.length - 1), height: h, fill: 'transparent' }, s);
+    pas.addEventListener('mousemove', e => {
+      kreska.setAttribute('x1', x(i)); kreska.setAttribute('x2', x(i)); kreska.setAttribute('opacity', 1);
+      pokaz(e, `<b>${k} sąsiadów</b><br>` + nieob.map(n => {
+        const r = DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n);
+        return `${Math.round(n * 100)}% nie przychodzi: <b>${Math.round(r.dotarlo * 100)}%</b> dotarło${r.mediana != null ? `, mediana ${godz(r.mediana)}` : ''}`;
+      }).join('<br>'));
+    });
+    pas.addEventListener('mouseleave', () => { kreska.setAttribute('opacity', 0); schowaj(); });
+  });
+  document.getElementById('skan-legenda').innerHTML = nieob.map((n, j) =>
+    `<span><i class="sw" style="background:${kolory[j]}"></i>${Math.round(n * 100)}% kursów: kurier nie przychodzi</span>`).join('');
+  document.getElementById('skan-tabela').innerHTML =
+    `<tr><th>sąsiadów</th>${nieob.map(n => `<th>${Math.round(n * 100)}% nie przychodzi</th>`).join('')}</tr>` +
+    kurierzy.map(k => `<tr><td>${k}</td>${nieob.map(n => {
+      const r = DANE.skan.find(r => r.kurierzy === k && r.nieobecnosc === n);
+      return `<td>${Math.round(r.dotarlo * 100)}%${r.mediana != null ? ` · ${godz(r.mediana)}` : ''}</td>`;
+    }).join('')}</tr>`).join('');
+})();
+
+// ---------------------------------------------------------------- wykres: histogram
+(function () {
+  const s = document.getElementById('hist');
+  const przedzialy = [[0, 4], [4, 8], [8, 12], [12, 24], [24, 36], [36, 48], [48, 72]];
+  const ile = przedzialy.map(([a, b]) => DANE.czasy.filter(c => c >= a * 60 && c < b * 60).length);
+  const posort = [...DANE.czasy].sort((a, b) => a - b);
+  const med = posort[Math.floor(posort.length / 2)];
+  document.getElementById('hist-opis').textContent =
+    `Od zgłoszenia do paczki w punkcie przy domu, scenariusz z mapy (${DANE.czasy.length} dostarczonych z ${pod.zgloszen}).`;
+  const L = 40, R = 10, T0 = 16, B = 40, w = 620 - L - R, h = 300 - T0 - B;
+  const maks = Math.max(1, ...ile);
+  const krokY = maks > 10 ? 5 : maks > 4 ? 2 : 1;
+  for (let v = 0; v <= maks; v += krokY) {
+    el('line', { x1: L, x2: L + w, y1: T0 + h - v / maks * h, y2: T0 + h - v / maks * h, stroke: 'var(--grid)' }, s);
+    el('text', { x: L - 8, y: T0 + h - v / maks * h + 4, 'text-anchor': 'end' }, s).textContent = v;
+  }
+  const bw = w / przedzialy.length;
+  przedzialy.forEach(([a, b], i) => {
+    const bh = ile[i] / maks * h, bx = L + i * bw + 2, by = T0 + h - bh;
+    if (ile[i]) el('path', { d: `M${bx},${T0 + h} V${by + 4} Q${bx},${by} ${bx + 4},${by} H${bx + bw - 8} Q${bx + bw - 4},${by} ${bx + bw - 4},${by + 4} V${T0 + h} Z`, fill: 'var(--series-1)' }, s);
+    if (ile[i]) el('text', { x: bx + (bw - 4) / 2, y: by - 6, 'text-anchor': 'middle', style: 'fill:var(--text-primary)' }, s).textContent = ile[i];
+    el('text', { x: bx + (bw - 4) / 2, y: T0 + h + 20, 'text-anchor': 'middle' }, s).textContent = `${a}–${b} h`;
+    const hit = el('rect', { x: L + i * bw, y: T0, width: bw, height: h, fill: 'transparent' }, s);
+    hit.addEventListener('mousemove', e => pokaz(e, `<b>${a}–${b} h</b><br>${ile[i]} ${ile[i] === 1 ? 'paczka' : 'paczek'}`));
+    hit.addEventListener('mouseleave', schowaj);
+  });
+  el('line', { x1: L, x2: L + w, y1: T0 + h, y2: T0 + h, stroke: 'var(--line)' }, s);
+  el('text', { x: L + w / 2, y: 296, 'text-anchor': 'middle' }, s).textContent = 'godziny czekania';
+
+  const proc = v => `${Math.round(100 * v)}%`;
+  const najw = DANE.skan.length ? DANE.skan.reduce((a, b) => (b.kurierzy > a.kurierzy || (b.kurierzy === a.kurierzy && b.nieobecnosc > a.nieobecnosc)) ? b : a) : null;
+  const wnioski = [
+    `<b>${proc(pod.dotarlo / pod.zgloszen)}</b> zgłoszeń dotarło do punktu przy domu, mediana czekania <b>${med != null ? godz(med) : '–'}</b>.`,
+    `Paczkę przewiozło <b>${pod.sasiadowWozilo}</b> z ${par.kurierzy} sąsiadów, średnio <b>${pod.odcinkowSrednio.toFixed(1)}</b> odcinka sztafety na paczkę.`,
+    `<b>${pod.nieprzyszli + pod.nieDamRady}</b> razy kurier wypadł (${pod.nieDamRady} × „Nie dam rady”), a paczka i tak jechała dalej: zapasowym albo nową trasą.`,
+    najw ? `Przy <b>${najw.kurierzy}</b> sąsiadach nawet ${proc(najw.nieobecnosc)} nieobecnych kurierów daje <b>${proc(najw.dotarlo)}</b> dostarczonych.` : null,
+    `To nie jest szybka dostawa: ludzie jeżdżą swoimi trasami raz dziennie. Pasuje do leków stałych; w zagrożeniu życia: 112.`,
+  ].filter(Boolean);
+  document.getElementById('wnioski').innerHTML = wnioski.map(t => `<li>${t}</li>`).join('');
+})();
+</script>
+</body>
+</html>

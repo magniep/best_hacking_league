@@ -386,7 +386,7 @@ CSA z przesiadką, oś czasu, „brak trasy”.
 ## 9. Scenariusz demo
 
 Dane demo (zrobione): **Letrox 75 zamiast insuliny**, dyżur w Aptece – Grochów (P10,
-8:00–20:00) i rutyna Zosi P10 → P02 (9:00–9:40), żeby dwie apteki mogły się zgłosić.
+8:00–20:00) i rutyna Zosi P10 → P02 (9:30–10:10), żeby dwie apteki mogły się zgłosić.
 Inwentarz demo: P01 i P10 mają Letrox 75 (na razie wpisywany ręcznie na ekranie
 „Apteka: inwentarz”). **Trzy laptopy z Linuksem** sparowane przez Bluetooth, w łańcuchu
 A–B–C (A zna tylko B, C zna tylko B: `POMOC_SASIEDZI`), role przełączane w aplikacji.

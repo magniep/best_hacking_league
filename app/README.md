@@ -32,6 +32,50 @@ z folderami platform. Jest nieszkodliwy; można go zostawić albo cofnąć.
 Do budowania na Windows potrzebne jest **Visual Studio z obciążeniem C++**
 (szczegóły w `docs/technologie.md`).
 
+## Symulator demo (bez UI)
+
+`tool/symulator_demo.dart` przechodzi cały scenariusz demo (finalny_plan.md,
+rozdział 9) na prawdziwej logice aplikacji i wypisuje w konsoli, co w każdym
+kroku widzi każdy laptop: automat i farmaceuta apteki, Zosia, Anna, Bartek,
+Marek, dyżurni punktów i oś czasu zgłaszającego. Obejmuje też kuriera
+zapasowego, odbiór na hasło i zgłoszenie bez trasy. Przydaje się jako zapas na
+prezentację, gdyby zawiodły laptopy albo Bluetooth.
+
+```
+cd app
+dart run tool/symulator_demo.dart
+```
+
+Do tego wystarczy Flutter (zawiera Darta). Bez Fluttera `dart pub get`
+w `app/` się nie uda, bo pubspec wymaga SDK Flutter. Wtedy trzeba skopiować
+`lib/dane`, `lib/logika` i `tool/` (bez plików, które importują `flutter`)
+do osobnego pakietu Dart o nazwie `pomoc_sasiedzka`, z zależnościami `uuid`,
+`crypto` i `latlong2`.
+
+## Symulacja miasta (hipotetyczny kryzys, większe dane)
+
+`tool/symulacja_miasta.dart` generuje Warszawę z 24 punktami (w tym 5 aptek),
+kilkudziesięcioma sąsiadami z rutynami (dom → praca → dom, czasem sprawunki),
+dyżurami i zgłoszeniami w ciągu dnia. Potem przez 3 doby, co 5 minut zegara, odgrywa
+ludzi na prawdziwej logice aplikacji:
+- automat aptek wysyła gotowość, farmaceuta nadaje po „Spakuj”,
+- dyżurny wydaje paczkę głównemu albo zapasowemu kurierowi,
+- część kurierów nie przychodzi, z „Nie dam rady” albo bez,
+- paczka dociera o godzinie z rutyny, odbiorca przychodzi z hasłem.
+
+Na końcu raport: ile zgłoszeń dotarło, ile czekano (histogram), ilu sąsiadów coś
+przewiozło, dlaczego część zgłoszeń nie dostała apteki, najbardziej ruchliwe punkty
+i przykładowa oś czasu. Jeden scenariusz liczy się około 30 s.
+
+```
+dart run tool/symulacja_miasta.dart
+dart run tool/symulacja_miasta.dart --kurierzy 120 --nieobecnosc 0.3 --zgloszenia 60 --ziarno 7
+dart run tool/symulacja_miasta.dart --skan
+```
+
+`--skan` porównuje 15/30/60/120 sąsiadów przy 0/20/40% nieobecności (kilka minut).
+`--dziennik N` wypisuje pierwszych N wpisów dziennika zdarzeń.
+
 ## Struktura i właściciele
 
 | Folder            | Osoba | Co tam jest |

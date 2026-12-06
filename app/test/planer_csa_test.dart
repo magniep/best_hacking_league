@@ -70,7 +70,7 @@ void main() {
     });
 
     test('po odjeździe Zosi trasa z Grochowa idzie jutro (dyżury demo są na 7 dni)', () {
-      final p = csa.zaplanuj(zPunktu: 'P10', doPunktu: 'P04', od: _o('09:30'), rutyny: _rutyny, dyzury: _dyzury);
+      final p = csa.zaplanuj(zPunktu: 'P10', doPunktu: 'P04', od: _o('09:45'), rutyny: _rutyny, dyzury: _dyzury);
       expect(p!.najblizszy.dzien, DateTime(2026, 12, 7));
       expect(_ids(p), ['demo-rutyna-zosia', 'demo-rutyna-anna', 'demo-rutyna-marek']);
     });

@@ -85,7 +85,7 @@ void main() {
     }
     expect(gdzieNadano(z, id), 'P10');
 
-    // 3. Sztafeta: Zosia (odjazd 9:00, tolerancja 30 min) jest główna.
+    // 3. Sztafeta: Zosia (odjazd 9:30, po nadaniu paczki) jest główna.
     expect(glownyIRezerwowy(z, id, teraz: _o('09:16'), planer: _planer)!.glowny!.rutyna.id, 'demo-rutyna-zosia');
     expect(kursyZPunktu(z, 'P10', teraz: _o('09:17')).map((k) => k.idKursu), contains('demo-rutyna-zosia'));
     dodaj('demo-dyzurny-P10', '09:17', const TrescOdebrane(punktId: 'P10', kodPaczki: kod, idKursu: 'demo-rutyna-zosia'),
@@ -94,18 +94,18 @@ void main() {
 
     // Przyjęcie w Wierzbnie (logika A).
     final wP02 = przyjmij(z, punktId: 'P02', kod: kod) as PrzyjmijPaczke;
-    dodaj('demo-dyzurny-P02', '09:45', wP02.tresc, zgloszenie: wP02.idZgloszenia);
-    expect(etapy('09:50').last, 'W punkcie Parafia – Wierzbno');
+    dodaj('demo-dyzurny-P02', '10:10', wP02.tresc, zgloszenie: wP02.idZgloszenia);
+    expect(etapy('10:11').last, 'W punkcie Parafia – Wierzbno');
 
     // Anna główna klika „Biorę”, Bartek zapasowy.
-    final anna = powiadomieniaKuriera(z, autor: 'demo-anna', teraz: _o('10:00'), planer: _planer).single;
+    final anna = powiadomieniaKuriera(z, autor: 'demo-anna', teraz: _o('10:15'), planer: _planer).single;
     expect(anna.rola, RolaKuriera.glowny);
-    dodaj('demo-anna', '10:01',
+    dodaj('demo-anna', '10:16',
         TrescBiore(zPunktu: 'P02', doPunktu: 'P03', odbior: anna.odcinek.odjazd, idRutyny: anna.odcinek.idKursu),
         zgloszenie: id);
-    expect(powiadomieniaKuriera(z, autor: 'demo-bartek', teraz: _o('10:02'), planer: _planer).single.rola,
+    expect(powiadomieniaKuriera(z, autor: 'demo-bartek', teraz: _o('10:17'), planer: _planer).single.rola,
         RolaKuriera.rezerwowy);
-    expect(etapy('10:02').last, startsWith('Kurier potwierdził'));
+    expect(etapy('10:17').last, startsWith('Kurier potwierdził'));
 
     // 4. Anna nie przychodzi; dyżurny wydaje paczkę Bartkowi, Anna widzi „Nie jedź”.
     dodaj('demo-dyzurny-P02', '12:30', const TrescOdebrane(punktId: 'P02', kodPaczki: kod, idKursu: 'demo-rutyna-bartek'),

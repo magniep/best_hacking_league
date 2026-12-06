@@ -246,10 +246,32 @@ Przydzial? _przydzial(
   final wykluczone = wykluczoneKursy(zdarzenia, idZgloszenia, rozklad.wszystkieRutyny);
   bool nieDaRady(Rutyna r, DateTime dzien) => wykluczone.contains((podpisRutyny(r), _polnoc(dzien)));
 
-  PlanTrasy? zaplanuj(WykluczKurs wyklucz) => planer.zaplanuj(
+  // Punkty, w których paczka już była: trasa do nich nie wraca (inaczej po wypadnięciu
+  // kurierów paczka potrafi krążyć tam i z powrotem). Gdy bez nich trasy nie ma, wolno wrócić.
+  final odwiedzone = {
+    for (final z in zdarzenia)
+      if (z.idZgloszenia == idZgloszenia && z.tresc is TrescPrzekazane) (z.tresc as TrescPrzekazane).punktId,
+  };
+  bool wraca(Rutyna r) => odwiedzone.contains(r.doPunktu);
+
+  // Kurs liczy się od „teraz − tolerancja” (kurier może się spóźnić), ale nie wcześniej
+  // niż paczka dotarła do punktu: kto odjechał przed nią, nie mógł jej zabrać.
+  final odKiedy = teraz.subtract(tolerancjaSpoznienia);
+  final od = odKiedy.isBefore(stan.od) ? stan.od : odKiedy;
+
+  PlanTrasy? zaplanuj(WykluczKurs wyklucz) =>
+      planer.zaplanuj(
         zPunktu: stan.punktId,
         doPunktu: cel,
-        od: teraz.subtract(tolerancjaSpoznienia),
+        od: od,
+        rutyny: rozklad.rutyny,
+        dyzury: rozklad.dyzury,
+        wyklucz: (r, d) => wyklucz(r, d) || wraca(r),
+      ) ??
+      planer.zaplanuj(
+        zPunktu: stan.punktId,
+        doPunktu: cel,
+        od: od,
         rutyny: rozklad.rutyny,
         dyzury: rozklad.dyzury,
         wyklucz: wyklucz,
