@@ -11,6 +11,8 @@ import 'package:crypto/crypto.dart';
 import 'waznosc.dart';
 import 'zdarzenie.dart';
 
+/// Zbiór zdarzeń urządzenia. Na demo jedyna implementacja to `MagazynWPamieci`
+/// (restart aplikacji kasuje dane).
 abstract class MagazynZdarzen {
   /// Dodaje zdarzenie. Zwraca false, jeśli już było (to samo `id`).
   Future<bool> dodaj(Zdarzenie z);

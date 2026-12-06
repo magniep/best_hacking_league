@@ -12,7 +12,7 @@ import 'zdarzenia_builder.dart';
 /// „W punkcie: przyjęcie paczki”). Kurier przynosi paczkę, dyżurny przepisuje kod
 /// z paczki i klika „Przyjmij”: powstaje PRZEKAZANE w tym punkcie.
 ///
-/// Logika: `logika/punkt.dart` (`przyjmij`). UWAGA: napisany bez Fluttera, niesprawdzony.
+/// Logika: `logika/punkt.dart` (`przyjmij`).
 class DyzurnyPrzyjmij extends StatefulWidget {
   const DyzurnyPrzyjmij({super.key, required this.punktId});
 

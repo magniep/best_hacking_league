@@ -16,7 +16,7 @@ import 'zdarzenia_builder.dart';
 /// finalny_plan.md, rozdział 5 „Oś czasu zgłaszającego”). Etapy z godzinami,
 /// szacowany czas odbioru i szczery komunikat, gdy brak apteki albo trasy.
 ///
-/// Logika: `logika/os_czasu.dart`. UWAGA: napisany bez Fluttera, niesprawdzony.
+/// Logika: `logika/os_czasu.dart`.
 class EkranOsiCzasu extends StatelessWidget {
   const EkranOsiCzasu({super.key});
 

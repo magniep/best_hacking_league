@@ -24,7 +24,7 @@ import 'zdarzenia_builder.dart';
 ///   „Nie wysyłaj, odłóż na półkę”: inna apteka nadała pierwsza,
 ///   czekające: apteka zgłosiła gotowość, ale bliższa ma jeszcze czas.
 ///
-/// Logika: `logika/apteka.dart`. UWAGA: napisany bez Fluttera, niesprawdzony.
+/// Logika: `logika/apteka.dart`.
 class EkranApteki extends StatefulWidget {
   const EkranApteki({super.key});
 

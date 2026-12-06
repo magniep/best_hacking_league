@@ -11,6 +11,8 @@ import '../dane/model.dart';
 /// „Nie dam rady” albo szukamy kursu rezerwowego bez kursu głównego.
 typedef WykluczKurs = bool Function(Rutyna rutyna, DateTime dzien);
 
+/// Wyznacza trasę paczki. Implementacje: `PlanerCsa` (z przesiadkami)
+/// i atrapa `PlanerBezPrzesiadek`.
 abstract class Planer {
   /// Null, gdy trasy nie ma (np. żadna rutyna nie prowadzi do celu)
   /// albo gdy `zPunktu == doPunktu`.

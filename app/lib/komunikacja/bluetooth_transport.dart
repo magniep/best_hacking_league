@@ -21,12 +21,14 @@ import '../dane/magazyn_zdarzen.dart';
 import '../dane/zdarzenie.dart';
 import 'transport.dart';
 
+/// Urządzenie (adres Bluetooth albo `tcp:host:port`), z którym pomost się wymienia.
 class Sasiad {
   final String adres;
   final String nazwa;
   const Sasiad(this.adres, this.nazwa);
 }
 
+/// `Transport` przez Bluetooth (pomost w Pythonie, opis na górze pliku).
 class BluetoothTransport implements Transport {
   BluetoothTransport({
     required this.sciezkaSkryptu,

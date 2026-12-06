@@ -9,6 +9,8 @@ import '../dane/zdarzenie.dart';
 import 'bluetooth_transport.dart';
 import 'transport.dart';
 
+/// Co `okres` (domyślnie 10 s) wymienia zdarzenia przez `transport`
+/// i trzyma stan wymiany do pokazania na ekranie.
 class Synchronizator extends ChangeNotifier {
   Synchronizator({required this.magazyn, this.transport, this.okres = const Duration(seconds: 10), this.teraz});
 

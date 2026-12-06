@@ -6,12 +6,12 @@ Czarne tło, duże białe przyciski, minimum kliknięć.
 
 | Plik | Co to jest |
 |---|---|
-| `ekran_startowy.dart` | ramka „Moje zadanie” i cztery przyciski: Potrzebuję leku (bordowy), Apteka: inwentarz, Edytuj rutyny, Dyżur w punkcie (trzy ostatnie z serduszkiem) |
+| `ekran_startowy.dart` | ramka „Moje zadanie”, cztery przyciski: Potrzebuję pomocy, Apteka / Magazyn punktu, Moje rutyny, Dyżur w punkcie; pasek Zgłoszenia / Kursy / Dyżur, „Kim jestem”, zegar demo i stan wymiany |
 | `moje_zadanie.dart` | ramka „Moje zadanie”; treść liczy `najblizszeZadanie` z `logika/moje_zadanie.dart` ze zdarzeń (dyżur, przewóz; stan paczki ze zdarzeń dyżurnych) |
-| `potrzebuje_formularz.dart` | zgłoszenie potrzebnego leku (dawka, ilość, punkt docelowy), zapisuje `TrescZlecenie` i pokazuje hasło odbioru |
-| `ekran_apteki.dart` | farmaceuta: „Spakuj” (kod paczki, „Nadane” / „Nie mam”), „Nie wysyłaj”, czekające; logika w `logika/apteka.dart` (niesprawdzony Flutterem) |
-| `dyzurny_przyjmij.dart`, `dyzurny_odbior.dart` | zakładki dyżurnego osoby A: przyjęcie po kodzie i wydanie na hasło; logika w `logika/punkt.dart` (niesprawdzone Flutterem) |
-| `os_czasu.dart` | „Moje zgłoszenia”: oś czasu, szacunek, „brak apteki / trasy”, anulowanie; logika w `logika/os_czasu.dart` (niesprawdzony Flutterem) |
+| `potrzebuje_formularz.dart` | zgłoszenie (lek z dawką albo żywność / higiena, ilość, punkt docelowy), zapisuje `TrescZlecenie` i pokazuje hasło odbioru |
+| `ekran_apteki.dart` | farmaceuta: „Spakuj” (kod paczki, „Nadane” / „Nie mam”), „Nie wysyłaj”, czekające; logika w `logika/apteka.dart` |
+| `dyzurny_przyjmij.dart`, `dyzurny_odbior.dart` | zakładki dyżurnego osoby A: przyjęcie po kodzie i wydanie na hasło; logika w `logika/punkt.dart` |
+| `os_czasu.dart` | „Moje zgłoszenia”: oś czasu, szacunek, „brak apteki / trasy”, anulowanie; logika w `logika/os_czasu.dart` |
 | `inwentarz_apteki.dart` | inwentarz apteki: lokalny stan leków (`Inwentarz`), niesynchronizowany |
 | `edytuj_rutyny_formularz.dart` | lista moich rutyn: edycja, usuwanie (`TrescRezygnacja`), dodawanie |
 | `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
@@ -21,6 +21,7 @@ Czarne tło, duże białe przyciski, minimum kliknięć.
 | `stan_wymiany.dart` | napis na dole ekranu startowego: stan wymiany przez Bluetooth i ostatnio odebrane zdarzenie |
 | `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
+| `lista_artykulow.dart` | listy żywności i higieny do wyboru w zgłoszeniu i w magazynie punktu (bez dawki) |
 | `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i w inwentarzu apteki: 81 leków bez kontrolowanych ratujących i podtrzymujących życie, bez kategorii |
 | `kim_jestem.dart` | „Kim jestem”: laptop gra osobę z danych demo (kuriera, dyżurnego, farmaceutę); ustawia `Urzadzenie` |
 | `ekran_kuriera.dart` | „Moje kursy”: kurs główny („Biorę” / „Nie dam rady”), zapasowy, zapowiedzi, „Nikogo nie ma w punkcie” |
@@ -46,14 +47,14 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 | `text_input.dart` | `TextInput`: białe pole do wpisywania |
 | `point_picker.dart` | `PointPicker`: wybór punktu przekazania (na bazie `SearchSingleChoice`) |
 | `quantity_stepper.dart` | `QuantityStepper`: liczba sztuk z minusem i plusem |
-| `dose_input.dart` | `DoseInput`: dawka jako liczba i jednostka (mg, µg, j.m., ml); `dawkaTekst` daje wspólny zapis, np. „75 µg” |
+| `dose_input.dart` | `DoseInput`: dawka jako liczba i jednostka (mg, µg, j.m., ml); wspólny zapis, np. „75 µg”, daje `dawkaTekst` z `dane/dawka.dart` |
 | `time_button.dart` | `TimeButton`: przycisk z godziną, otwiera wybór godziny |
+| `category_chip.dart` | `CategoryChip`: mała kolorowa etykieta kategorii na karcie paczki, np. „LEKI” |
 | `form_page.dart` | `FormPage` (szablon strony formularza z przyciskiem zapisu) i `FormSection` (jedno pytanie) |
 
 ## Czego jeszcze nie ma
 
-- lista zgłoszeń (własnych i odebranych od innych) i oś czasu zamawiającego,
-- powiadomienia i potwierdzenie odbioru,
-- wybór punktu z mapy (czeka na `lib/mapa/`).
+- wybór punktu z mapy: mapy w aplikacji nie ma (`lib/mapa/README.md`), punkt
+  wybiera się z listy (`PointPicker`).
 
 Ekranów nie pokrywamy testami automatycznymi; sprawdzamy je ręcznie.

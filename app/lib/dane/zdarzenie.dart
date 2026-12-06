@@ -59,6 +59,7 @@ abstract final class Priorytet {
   static const zamkniecie = 2;
 }
 
+/// Jedno niezmienne zdarzenie: nagłówek (ID, autor, czasy, priorytet) i `tresc`.
 class Zdarzenie {
   /// Unikalne ID zdarzenia (UUID; w danych demo stałe `demo-...`).
   final String id;
@@ -170,6 +171,7 @@ int domyslnyPriorytet(Tresc tresc) => switch (tresc) {
 // Nowe pola dopisujemy jako OPCJONALNE, żeby stare zdarzenia dalej się wczytywały.
 // ---------------------------------------------------------------------------
 
+/// Treść zdarzenia; podklasa wyznacza `typ` (np. `TrescZlecenie`, `TrescBiore`).
 sealed class Tresc {
   const Tresc();
 

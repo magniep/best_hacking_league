@@ -1,5 +1,5 @@
 // WSPÓLNY KONTRAKT (osoba B → osoba A): stan paczki ze zdarzeń dyżurnych.
-// finalny_plan.md, rozdział 5 („Pojęcia”), robocze/podzial-pracy.md („Punkty styku”).
+// finalny_plan.md, rozdział 5 („Pojęcia”), podzial-pracy.md („Punkty styku”).
 //
 // Ruch paczki zapisuje tylko dyżurny punktu:
 //   PRZEKAZANE w X  -> paczka leży w punkcie X (w aptece: nadana),
@@ -14,6 +14,7 @@ import '../dane/zdarzenie.dart';
 import 'planer.dart';
 import 'rutyny.dart';
 
+/// Gdzie jest paczka zgłoszenia; liczy go `stanPaczki` ze zdarzeń dyżurnych.
 sealed class StanPaczki {
   const StanPaczki();
 }

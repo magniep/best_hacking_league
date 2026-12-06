@@ -14,8 +14,7 @@ import 'zdarzenia_builder.dart';
 /// (albo sąsiad) podaje 4-cyfrowe hasło, dyżurny je wpisuje: DOSTARCZONE.
 /// Najpierw paczki odbiorców, którzy nie mogą wyjść.
 ///
-/// Logika: `logika/punkt.dart` (`doOdbioru`, `odbior`). UWAGA: napisany bez
-/// Fluttera, niesprawdzony.
+/// Logika: `logika/punkt.dart` (`doOdbioru`, `odbior`).
 class DyzurnyOdbior extends StatelessWidget {
   const DyzurnyOdbior({super.key, required this.punktId});
 

@@ -3,6 +3,10 @@
 Aplikacja „Pomoc sąsiedzka”: model zdarzeń, logika (wybór źródła, CSA, sztafeta),
 ekrany i wymiana przez Bluetooth. Opis technologii: [`docs/technologie.md`](../docs/technologie.md).
 
+Komentarze w kodzie odwołują się czasem do dokumentów roboczych, np.
+„finalny_plan.md, rozdział 5”. Te dokumenty są na gałęzi `archiwum-robocze`,
+w folderze `robocze/`.
+
 Aplikacja jest skompilowana i uruchomiona na Linuksie (Flutter 3.50):
 `flutter analyze` nie zgłasza błędów, a `flutter test` przechodzi. Całe demo
 przeszło przez prawdziwy Bluetooth. Na Windows wymiana przez Bluetooth nie
@@ -93,10 +97,10 @@ Szablon strony: `tool/wizualizacja/szablon.html` (dane wstawiane w miejsce `/*DA
 |-------------------|-------|-------------|
 | `lib/dane/`       | 2     | `zdarzenie.dart` (model zdarzenia, **wspólny kontrakt**), `magazyn_zdarzen.dart` (interfejs + magazyn w pamięci), `model.dart` (punkt, rutyna, dyżur), `dane_demo.dart`, `urzadzenie.dart` (losowe ID urządzenia = `autor` zdarzeń), `inwentarz.dart` (lokalny stan apteki, poza zdarzeniami), `haslo_odbioru.dart` (4 cyfry i ich skrót) |
 | `lib/komunikacja/`| 1     | `transport.dart` (interfejs), `bluetooth_transport.dart` (wymiana przez Bluetooth na Linuksie), `synchronizator.dart` (wymiana co 10 s i jej stan dla ekranu) |
-| `pomost/`         | 1     | `pomost_bluetooth.py`: skrypt w Pythonie, który prowadzi wymianę przez Bluetooth; aplikacja uruchamia go sama. Opis: „Wymiana przez Bluetooth” w [głównym README](../README.md) |
-| `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera i `PlanerCsa`), `rutyny.dart` (`aktywneRutyny`, rozkład jazdy, odnawianie), `sztafeta.dart` (stan paczki, główny i rezerwowy kurier, zapowiedzi, „Do wydania”), `walidacja.dart`, `moje_zadanie.dart`. Czysta logika bez Fluttera |
+| `pomost/`         | 1     | `pomost_bluetooth.py`: skrypt w Pythonie, który prowadzi wymianę przez Bluetooth; aplikacja uruchamia go sama. Opis: docstring na początku skryptu (tryby, opcje, protokół) i „Wymiana przez Bluetooth” w [głównym README](../README.md) |
+| `lib/logika/`     | 2, 4  | `planer.dart` (interfejs planera i `PlanerCsa`), `rutyny.dart` (`aktywneRutyny`, rozkład jazdy, odnawianie), `sztafeta.dart` (stan paczki, główny i rezerwowy kurier, zapowiedzi, „Do wydania”), `walidacja.dart` (napisana i przetestowana, ale nigdzie niewywoływana), `moje_zadanie.dart`. Czysta logika bez Fluttera |
 | `lib/ui/`         | 3     | Ekran startowy („Potrzebuję pomocy”, „Moje rutyny”, „Dyżur w punkcie”), ekrany apteki i magazynu, kuriera, dyżurnego i oś czasu, `components/` (własne przyciski i pola). Spis: [`lib/ui/README.md`](lib/ui/README.md) |
-| `lib/mapa/`       | 4     | Mapa punktów |
+| `lib/mapa/`       | 4     | Na razie tylko opis planowanej mapy; w aplikacji jej nie ma. Prototyp w przeglądarce: [`map/`](../map/README.md) |
 | `test/`           | wszyscy | Testy wspólnej części |
 
 ## Zasady dla wspólnych plików
