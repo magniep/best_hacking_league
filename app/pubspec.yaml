@@ -24,3 +24,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Pomost Bluetooth uruchamiany przez aplikację (lib/komunikacja/bluetooth_transport.dart).
+    - pomost/pomost_bluetooth.py

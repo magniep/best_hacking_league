@@ -15,6 +15,8 @@ Czarne tło, duże białe przyciski, minimum kliknięć. Zakres docelowy:
 | `dodaje_rutyne_formularz.dart` | formularz jednej rutyny (nowa albo edytowana), zapisuje `TrescRutyna` |
 | `zdarzenia_builder.dart` | `ZdarzeniaBuilder`: przebudowuje widget po każdej zmianie w magazynie |
 | `pomoc_w_punkcie_formularz.dart` | nowy dyżur w punkcie, zapisuje `TrescDyzur` |
+| `stan_wymiany.dart` | napis na dole ekranu startowego: stan wymiany przez Bluetooth i ostatnio odebrane zdarzenie |
+| `opis_zdarzenia.dart` | `opisZdarzenia`: jedno zdanie o zdarzeniu, do pokazania człowiekowi |
 | `zapis.dart` | `zapiszIWroc`: wspólny zapis zdarzenia do `MagazynZdarzen` z potwierdzeniem |
 | `lista_lekow.dart` | jedyna lista do wyboru w „Potrzebuję” i „Posiadam”: 85 leków ratujących i podtrzymujących życie, bez kategorii |
 
@@ -26,6 +28,7 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 | Plik | Co to jest |
 |---|---|
 | `app_colors.dart` | `AppColors`: stałe kolory, w tym bordowy akcent |
+| `sync_status.dart` | `SyncStatus`: mały napis ze stanem wymiany, z kropką albo kółkiem postępu; klikalny |
 | `task_frame.dart` | `TaskFrame`: ramka „Moje zadanie” z szarą obwódką |
 | `big_choice_button.dart` | `BigChoiceButton`: duży przycisk z tytułem i opisem, biały albo w podanym kolorze, opcjonalnie z serduszkiem; `onPressed: null` = wyłączony |
 | `option_button.dart` | `OptionButton`: opcja do wyboru, ciemnoszara, po wybraniu biała; wariant `outlined` na ciemne karty |
@@ -39,9 +42,8 @@ przycisku albo pola dodajemy jako osobny plik w tym folderze.
 
 ## Czego jeszcze nie ma
 
-- lista zapisanych zgłoszeń i oś czasu zamawiającego,
+- lista zgłoszeń (własnych i odebranych od innych) i oś czasu zamawiającego,
 - ekran kuriera („Biorę”, „Zostawiłem w punkcie”, „Nikogo nie ma”, „nie jedź”),
-- pasek synchronizacji („Synchronizuj teraz”, „laptopy są blisko”),
 - powiadomienia i potwierdzenie odbioru,
 - wybór punktu z mapy (czeka na `lib/mapa/`).
 

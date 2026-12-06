@@ -7,6 +7,7 @@ import 'moje_zadanie.dart';
 import 'pomoc_w_punkcie_formularz.dart';
 import 'posiadam_formularz.dart';
 import 'potrzebuje_formularz.dart';
+import 'stan_wymiany.dart';
 
 class EkranStartowy extends StatelessWidget {
   const EkranStartowy({super.key});
@@ -31,7 +32,7 @@ class EkranStartowy extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -61,6 +62,8 @@ class EkranStartowy extends StatelessWidget {
                     heart: true,
                     onPressed: () => _otworz(context, const PomocWPunkcieFormularz()),
                   )),
+                  const SizedBox(height: 8),
+                  const StanWymiany(),
                 ],
               ),
             ),
