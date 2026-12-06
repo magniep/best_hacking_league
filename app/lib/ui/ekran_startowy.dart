@@ -20,7 +20,7 @@ import 'zegar_demo.dart';
 class EkranStartowy extends StatelessWidget {
   const EkranStartowy({super.key});
 
-  static const _wysokoscPrzycisku = 92.0;
+  static const _wysokoscPrzycisku = 84.0;
 
   void _otworz(BuildContext context, Widget strona) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => strona));
