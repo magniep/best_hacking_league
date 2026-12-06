@@ -69,12 +69,21 @@ zbiorów, nic się nie nadpisuje. Wymiana: porównanie skrótu bazy, a gdy się 
 brakujące zdarzenia, najważniejsze pierwsze. Bluetooth RFCOMM na Linuksie; cała logika
 to czyste funkcje z testami.
 
+**Laptopy to tylko demo, telefony to nie problem.** Ten sam kod Flutter działa na Androidzie:
+logika, dane i ekrany zostają bez zmian. Wymiana danych jest schowana za jednym interfejsem
+(`Transport`), więc na telefonie podmieniamy tylko warstwę przesyłania: zamiast pomostu
+Bluetooth na Linuksie wchodzi Google Nearby Connections. Laptopy wybraliśmy, bo są pewniejsze
+na scenie.
+
 ## Potencjał rozwoju
 
 - **Inne produkty:** woda, jedzenie, rzeczy dla dzieci. Ta sama sztafeta, inne źródło
   (magazyn pomocy zamiast apteki).
-- **Telefony:** Android przez Google Nearby Connections (Bluetooth + Wi-Fi Direct),
-  iPhone jako kolejny krok. Logika i protokół zostają te same, zmienia się tylko transport.
+- **Telefony:** Android przez Google Nearby Connections (Bluetooth + Wi-Fi Direct).
+  Logika i protokół zostają te same, zmienia się tylko transport.
+- **Android i iPhone razem:** własna, uniwersalna warstwa Bluetooth Low Energy, żeby telefony
+  obu systemów wymieniały się danymi bezpośrednio. Uczciwie: iPhone w tle ogranicza Bluetooth,
+  więc tam wymiana działa głównie przy otwartej aplikacji.
 - **Gdy wraca internet:** serwer jest zwykłym partnerem wymiany, bez własnej logiki;
   wiele serwerów synchronizuje się między sobą.
 - **Bezpieczeństwo:** koordynator punktu podpisuje dyżurnemu certyfikat na zmianę;
